@@ -1,17 +1,27 @@
-/* vip.js — convite, Área VIP e as novidades exclusivas: orçamento em imagem, mensagens do seu jeito,
-   relatório do mês e temas. Quem decide se a conta é VIP é o banco (função meu_vip). */
+/* vip.js — convite, sisteminhas liberados, planos, Área VIP de cada um e as novidades VIP da maquiagem:
+   orçamento em imagem, mensagens do seu jeito, relatório do mês e temas.
+   Quem decide o que a conta tem é o banco (função meu_vip). */
 (()=>{'use strict';
 const MK=window.MK,{esc,brl,pad,parsePrice,MESES,hhmm}=MK.u;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const App=()=>MK.app;
 const DIA=86400000;
+const {AREAS,ORDEM,PRECOS,ZAP_DEV}=MK.areas;
+const areaAtual=()=>(App()&&App().area)?App().area():'make';
+const reais=v=>'R$ '+v.toFixed(2).replace('.',',');
 
 /* ---------- convite e presente que chegaram pelo link ---------- */
 const CHAVE='make-convite',CHAVE_P='make-presente';
 const codigoOk=c=>/^[a-z0-9]{6,16}$/.test(c);
+let areaDoLink='';
 (function capturar(){
  try{
   const u=new URL(location.href);let mexeu=false;
+  if(u.searchParams.has('s')){
+   const v=(u.searchParams.get('s')||'').trim().toLowerCase();
+   areaDoLink={make:'make',maquiagem:'make',cabelo:'cabelo',unhas:'unhas',unha:'unhas'}[v]||'';
+   u.searchParams.delete('s');mexeu=true;
+  }
   for(const [param,chave] of [['convite',CHAVE],['presente',CHAVE_P]]){
    if(!u.searchParams.has(param))continue;
    const c=(u.searchParams.get(param)||'').trim().toLowerCase();
@@ -26,19 +36,43 @@ const codigoGuardado=chave=>({
  limpar(){try{localStorage.removeItem(chave)}catch(e){}}
 });
 const convite=codigoGuardado(CHAVE),presente=codigoGuardado(CHAVE_P);
-/* false só quando o banco diz que o presente não vale mais; sem internet, segue com ele */
-presente.valido=async()=>{
- const c=presente.ler();if(!c)return false;
- try{if(await MK.http('/rest/v1/rpc/presente_valido',{method:'POST',body:{codigo_presente:c},auth:false})===false){presente.limpar();return false}}catch(e){}
- return true;
+/* que presente é esse: 'vip', 'semana' ou 'mes' (os 3 sisteminhas). null = o banco disse que não vale mais; '' = não deu pra saber */
+presente.tipo=async()=>{
+ const c=presente.ler();if(!c)return'';
+ try{
+  const t=await MK.http('/rest/v1/rpc/presente_tipo',{method:'POST',body:{codigo_presente:c},auth:false});
+  if(t===null){presente.limpar();return null}
+  return['vip','semana','mes'].includes(t)?t:'';
+ }catch(e){return''}
 };
+/* já logada com um código guardado: o dos 3 sisteminhas vale também pra quem já tem conta */
+async function resgatar(){
+ const c=presente.ler();if(!c)return;
+ try{
+  const r=await MK.http('/rest/v1/rpc/resgatar_presente',{method:'POST',body:{codigo_presente:c}});
+  presente.limpar();
+  if(r&&r.ok===false&&r.motivo==='usado')App().toast('Esse presente já foi usado 🥺');
+  else if(r&&r.ok===false&&r.motivo==='conta_nova')App().toast('O presente de VIP é só pra conta nova 💗');
+ }catch(e){if(e&&e.status===404)presente.limpar()} // sem internet: tenta de novo na próxima vez
+}
 
 /* ---------- situação da conta ---------- */
 let dados=null,disponivel=false,buscando=null,buscandoDe='',ultima=0;
 const uid=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
 const chaveCache=()=>'make-vip-'+uid();
-const ativo=()=>!!(disponivel&&dados&&dados.vip_ate&&new Date(dados.vip_ate)>new Date());
-const ate=()=>{const d=new Date(dados.vip_ate);return d.getDate()+' de '+MESES[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():'')};
+const futuro=d=>!!d&&new Date(d)>new Date();
+const info=a=>(dados&&dados.areas&&dados.areas[a])||null;
+const vipAte=a=>{if(!dados)return null;const i=info(a);return i?i.vip_ate:(!dados.areas&&a==='make'?dados.vip_ate:null)};
+const ativo=a=>!!(disponivel&&futuro(vipAte(a||areaAtual())));
+const gratis=()=>disponivel&&dados&&AREAS[dados.area_gratis]?dados.area_gratis:'';
+/* true/false pelo que o banco disse; null = ainda não sei (sem internet na primeira vez) */
+const acesso=a=>{
+ if(!disponivel||!dados)return null;
+ if(!dados.areas)return a==='make';
+ if(a===dados.area_gratis)return true;
+ const i=info(a);return!!(i&&futuro(i.acesso_ate));
+};
+const porExtenso=iso=>{const d=new Date(iso);return d.getDate()+' de '+MESES[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():'')};
 
 function pintarBotao(){
  const b=$('#btn-vip');if(!b)return;
@@ -47,15 +81,24 @@ function pintarBotao(){
 let assinatura='';
 function aplicar(){
  pintarBotao();if(!App().ajustesAbertos())App().aplicarMarca(); // não desfaz a prévia de cor nos Ajustes
- const nova=disponivel+'|'+ativo(),campo=document.activeElement;
+ const a=areaAtual(),nova=[disponivel,a,ativo(a),acesso(a)].join('|'),campo=document.activeElement;
  // só redesenha a tela quando algo muda, e nunca por cima de quem está escrevendo as anotações
  if(nova!==assinatura&&!(campo&&campo.id==='wn')){assinatura=nova;App().render()}
 }
+/* o que ela ganhou desde a última olhada: avisa com festa */
+function novidades(antes){
+ if(!antes)return;
+ const quando=(d,a,campo)=>{const i=d&&d.areas&&d.areas[a];const v=i?i[campo]:(campo==='vip_ate'&&a==='make'&&d?d.vip_ate:null);return Date.parse(v||'')||0};
+ for(const [campo,texto] of [['vip_ate',a=>'Você ganhou VIP '+AREAS[a].nome+'! 👑'],['acesso_ate',a=>AREAS[a].nome+' liberado! '+AREAS[a].icone]]){
+  const a=ORDEM.find(x=>{const v=quando(dados,x,campo);return v>Date.now()&&v>quando(antes,x,campo)});
+  if(a){App().toast(texto(a));App().som('done');window.Nuvi&&Nuvi.confete(40);return}
+ }
+}
 
-async function carregar(){
+async function carregar(forcar){
  if(!uid())return;
  const quem=uid();
- if(buscando&&buscandoDe===quem)return buscando;
+ if(buscando&&buscandoDe===quem&&!forcar)return buscando;
  buscandoDe=quem;
  let guardado=null;try{guardado=JSON.parse(localStorage.getItem(chaveCache())||'null')}catch(e){}
  if(guardado&&!dados){dados=guardado;disponivel=true;aplicar()}
@@ -64,11 +107,10 @@ async function carregar(){
    const r=await MK.http('/rest/v1/rpc/meu_vip',{method:'POST',body:{}});
    if(quem!==uid())return;
    if(!r||!r.codigo){disponivel=false;dados=null;aplicar();return}
-   const antes=guardado?Date.parse(guardado.vip_ate)||0:null;
    dados=r;disponivel=true;ultima=Date.now();
    try{localStorage.setItem(chaveCache(),JSON.stringify(r))}catch(e){}
    aplicar();
-   if(antes!==null&&ativo()&&Date.parse(r.vip_ate)>antes){App().toast('Você ganhou VIP! 👑');App().som('done');window.Nuvi&&Nuvi.confete(40)}
+   novidades(guardado);
   }catch(e){
    // 404: o banco ainda não tem o VIP. Sem internet: fica com o que o aparelho guardou.
    if(e&&e.status===404){disponivel=false;dados=null;aplicar()}
@@ -81,7 +123,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid()&&Da
 
 /* ---------- link de convite ---------- */
 const linkConvite=()=>MK.appURL()+'?convite='+dados.codigo;
-const textoConvite=()=>'Amiga, tô usando o Painel da Make pra organizar agenda, clientes e Pix 💗 Cria a sua conta por esse link: '+linkConvite()+'\n\n(Se pedir código de convite: '+dados.codigo+')';
+const textoConvite=()=>'Amiga, tô usando o Painel da Beleza pra organizar agenda, clientes e Pix 💗 Cria a sua conta por esse link: '+linkConvite()+'\n\n(Se pedir código de convite: '+dados.codigo+')';
 async function copiar(texto,campo){
  try{await navigator.clipboard.writeText(texto);return true}catch(e){}
  try{campo.focus();campo.select();return document.execCommand('copy')}catch(e){return false}
@@ -89,44 +131,100 @@ async function copiar(texto,campo){
 
 const COROA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l4 4 4-6 4 6 4-4-1.6 9H5.6z"/><path d="M6 20h12"/></svg>';
 
-/* ---------- Área VIP ---------- */
+/* ---------- Área VIP (uma por sisteminha) ---------- */
 const DEGRAUS=[[2,1],[5,2],[10,3]]; // [convidadas confirmadas, meses somados]
-/* VIP pago: combina no WhatsApp do desenvolvedor e é liberado pelo painel dos sócios */
-const ZAP_DEV='5551981947979',PRECO='R$ 19,90';
-function pedidoVip(){
+/* tudo é pago no combinado: ela pede no WhatsApp e os sócios liberam pelo painel */
+function zapPedido(frase){
  const s=MK.session(),p=App().perfil(),email=(s&&s.user&&s.user.email)||'',nome=String((p&&p.display_name)||'').trim();
- const t=`Oi, Mateus! 👑 Tenho interesse em obter o VIP do Painel da Make (${PRECO} por mês).`+(nome?`\nMeu nome: ${nome}`:'')+(email?`\nMeu e-mail no app: ${email}`:'');
+ const t=`Oi, Mateus! ${frase}`+(nome?`\nMeu nome: ${nome}`:'')+(email?`\nMeu e-mail no app: ${email}`:'');
  return'https://wa.me/'+ZAP_DEV+'?text='+encodeURIComponent(t);
 }
-const NOVIDADES=[
- {k:'orcamento',ic:'🧾',n:'Orçamento em imagem',d:'Um cartão lindo, com a sua marca, pra mandar no WhatsApp'},
- {k:'mensagens',ic:'💬',n:'Mensagens do seu jeito',d:'Escreva a confirmação, o lembrete, o retorno e o parabéns'},
- {k:'relatorio',ic:'📊',n:'Relatório do mês',d:'O que entrou, melhores clientes e planilha pra baixar'},
- {k:'temas',ic:'🎨',n:'Temas VIP',d:'Ouro rosé, preto e ouro, lilás e vinho'}
-];
+function linkPedido(tipo,a){
+ const n=a&&AREAS[a].nome;
+ if(tipo==='vip')return zapPedido(`👑 Tenho interesse em obter o VIP ${n} do Painel da Beleza (${reais(PRECOS.vip[a])} por mês).`+(acesso(a)===false?`\nQuero liberar o sisteminha de ${n} junto.`:''));
+ if(tipo==='um')return zapPedido(`Quero liberar o sisteminha de ${n} no Painel da Beleza (mais ${reais(PRECOS.maisUm)} por mês).`);
+ if(tipo==='tres')return zapPedido(`Quero ter acesso aos 3 sisteminhas do Painel da Beleza (${reais(PRECOS.osTres)} por mês).`);
+ return zapPedido(`Quero o Tudo Liberado do Painel da Beleza: os 3 sisteminhas com VIP (${reais(PRECOS.tudo)} por mês).`);
+}
+const botaoPlano=(tipo,a,titulo,sub,preco,forte)=>`<button type="button" class="plano${forte?' forte':''}" data-vip="pedir" data-tipo="${tipo}" data-a="${a||''}"><span><b>${titulo}</b><small>${sub}</small></span><em>${reais(preco)}<i>/mês</i></em></button>`;
+const trocarBtn=(a,texto,cls)=>`<button type="button" class="btn sm${cls?' '+cls:''}" data-act="area" data-area="${a}">${texto}</button>`;
+
+function semVip(){App().toast('Ainda não consegui ver seus planos. Confira a internet.');carregar(true)}
+
+/* os três, com o que ela tem em cada um */
+function sisteminhas(){
+ if(!disponivel){semVip();return}
+ const g=gratis()||'make',atual=areaAtual();
+ const ordem=[g,...ORDEM.filter(a=>a!==g)];
+ App().openSheet(`<div id="vip"><h2>Meus sisteminhas</h2>
+  <div class="hint">A mesma conta, cada trabalho no seu cantinho: clientes e agenda separadas.</div>
+  ${ordem.map(a=>{
+   const A=AREAS[a],tem=acesso(a),i=info(a);
+   const situacao=a===g?'Grátis pra sempre ✓':tem?'Liberado até '+porExtenso(i.acesso_ate):'Não liberado · '+reais(PRECOS.maisUm)+'/mês';
+   const vip=ativo(a)?'👑 VIP até '+porExtenso(vipAte(a)):'VIP '+reais(PRECOS.vip[a])+'/mês';
+   const botoes=a===atual?`<span class="aqui">Aberto agora</span>`:tem?trocarBtn(a,'Abrir'):`<button type="button" class="btn sm" data-vip="oferta" data-a="${a}">Liberar</button>${trocarBtn(a,'Ver','ghost')}`;
+   return`<div class="sist${a===atual?' on':''}" data-s="${a}"><i>${A.icone}</i><div><b>${A.nome}</b><small>${situacao}</small><small class="v">${vip}</small></div><div class="sist-b">${botoes}</div></div>`}).join('')}
+  <div class="actions"><button type="button" class="btn ghost" data-vip="planos">💳 Ver planos e preços</button></div>
+ </div>`);
+}
+/* ela quis abrir um que não está liberado */
+function oferta(a){
+ if(!disponivel){semVip();return}
+ const A=AREAS[a],outros=ORDEM.filter(x=>x!==gratis()&&x!==a&&acesso(x));
+ App().openSheet(`<div id="vip"><h2>Liberar ${A.nome} ${A.icone}</h2>
+  <div class="vip-trava">🔒 O seu sisteminha grátis é o de <b>${AREAS[gratis()||'make'].nome}</b>. Pra usar o de ${A.nome} é só liberar.</div>
+  <div class="sec2">Escolha como quer</div>
+  ${botaoPlano('um',a,'Só '+A.nome,'Mais um sisteminha',PRECOS.maisUm,true)}
+  ${botaoPlano('tres','','Os 3 sisteminhas',outros.length?'Você fica com todos':'Maquiagem, cabelo e unhas',PRECOS.osTres)}
+  ${botaoPlano('tudo','','Tudo Liberado 👑','Os 3 sisteminhas + os 3 VIPs',PRECOS.tudo)}
+  <div class="hint">Por mês, sem cobrança automática: você pede no WhatsApp, paga e a gente libera.</div>
+  <div class="actions"><button type="button" class="btn ghost" data-vip="sisteminhas">Voltar</button>${areaAtual()===a?'':trocarBtn(a,'Só dar uma olhada','ghost')}</div>
+ </div>`);
+}
+function planos(){
+ if(!disponivel){semVip();return}
+ const g=gratis()||'make',faltam=ORDEM.filter(a=>a!==g&&!acesso(a));
+ App().openSheet(`<div id="vip"><h2>Planos 💳</h2>
+  <div class="card accent vip-status"><b>${AREAS[g].icone} ${AREAS[g].nome} é grátis pra você</b><div class="sub">Pra sempre. Os planos abaixo são opcionais.</div></div>
+  <div class="sec2">Mais sisteminhas</div>
+  ${ORDEM.filter(a=>a!==g).map(a=>botaoPlano('um',a,'+ '+AREAS[a].nome,acesso(a)?'Renovar mais 1 mês':'Um sisteminha a mais',PRECOS.maisUm)).join('')}
+  ${botaoPlano('tres','','Os 3 sisteminhas',faltam.length>1?'Sai mais em conta que um por um':'Maquiagem, cabelo e unhas',PRECOS.osTres)}
+  <div class="sec2">VIP de cada um 👑</div>
+  ${ORDEM.map(a=>botaoPlano('vip',a,'VIP '+AREAS[a].nome,AREAS[a].vip.map(v=>v.n).join(' · '),PRECOS.vip[a])).join('')}
+  <div class="sec2">Tudo de uma vez</div>
+  ${botaoPlano('tudo','','Tudo Liberado 👑','Os 3 sisteminhas + os 3 VIPs',PRECOS.tudo,true)}
+  <div class="hint">Por mês, sem cobrança automática: você pede no WhatsApp, paga e a gente libera. O VIP de um sisteminha não vale nos outros.</div>
+  <div class="actions"><button type="button" class="btn ghost" data-vip="sisteminhas">Meus sisteminhas</button></div>
+ </div>`);
+}
+
 function abrir(travado){
  if(!disponivel){App().toast('A Área VIP ainda não está disponível. Tente mais tarde.');return}
  // confere de novo no banco: uma amiga pode ter confirmado agora há pouco
  if(Date.now()-ultima>15000){const antes=JSON.stringify(dados);carregar().then(()=>{if(disponivel&&App().folhaAberta()&&$('#vip-link')&&JSON.stringify(dados)!==antes)abrir(travado)})}
+ const a=areaAtual(),A=AREAS[a],g=gratis()||'make',emCasa=a===g,eVip=ativo(a),ate=vipAte(a),preco=reais(PRECOS.vip[a]);
  const n=dados.confirmadas||0,prox=DEGRAUS.find(d=>d[0]>n),falta=prox?prox[0]-n:0;
  const faltam=falta===1?'Falta 1':'Faltam '+falta;
  const amigas=falta===1?'amiga':'amigas';
- const situacao=ativo()?`<b>Você é VIP 💗</b><div class="sub">Liberado até ${ate()}.</div>`
-  :!dados.vip_ate?`<b>Ganhe 1 mês VIP de presente</b><div class="sub">${n?`${faltam} ${amigas} pra liberar.`:'É só 2 amigas criarem a conta pelo seu link.'}</div>`
-  :`<b>Seu VIP terminou</b><div class="sub">${prox?`${faltam} ${amigas} pra ganhar mais 1 mês.`:'Você já ganhou todos os meses de convite.'}</div>`;
- App().openSheet(`<div id="vip"><h2>Área VIP 👑</h2>
-  ${travado?`<div class="vip-trava">🔒 <b>${esc(travado)}</b> é só pra VIP.${prox?' Convide pelo seu link ou assine e libere!':' Assine e libere!'}</div>`:''}
+ const situacao=eVip?`<b>Você é VIP ${A.nome} 💗</b><div class="sub">Liberado até ${porExtenso(ate)}.</div>`
+  :ate?`<b>Seu VIP ${A.nome} terminou</b><div class="sub">${emCasa&&prox?`${faltam} ${amigas} pra ganhar mais 1 mês.`:`Assine de novo por ${preco}/mês.`}</div>`
+  :emCasa?`<b>Ganhe 1 mês VIP de presente</b><div class="sub">${n?`${faltam} ${amigas} pra liberar.`:'É só 2 amigas criarem a conta pelo seu link.'}</div>`
+  :`<b>VIP ${A.nome}</b><div class="sub">${preco} por mês, só pra este sisteminha.</div>`;
+ App().openSheet(`<div id="vip"><h2>VIP ${A.nome} 👑</h2>
+  ${travado?`<div class="vip-trava">🔒 <b>${esc(travado)}</b> é só pra VIP ${A.nome}.${emCasa&&prox?' Convide pelo seu link ou assine e libere!':' Assine e libere!'}</div>`:''}
   <div class="card accent vip-status">${situacao}</div>
-  <button type="button" class="btn vip-comprar" data-vip="comprar">👑 ${ativo()?'Quero mais 1 mês':'Quero o VIP agora'} · ${PRECO}</button>
-  <div class="hint">${PRECO} por mês. O pagamento e a liberação são combinados pelo WhatsApp.</div>
+  <button type="button" class="btn vip-comprar" data-vip="comprar">👑 ${eVip?'Quero mais 1 mês':'Quero o VIP agora'} · ${preco}</button>
+  <div class="hint">${preco} por mês. O pagamento e a liberação são combinados pelo WhatsApp.</div>
+  <div class="sec2">O que o VIP ${A.nome} libera</div>
+  ${A.vip.map(v=>`<button type="button" class="vip-item" data-vip="${v.k}"><i>${v.ic}</i><span><b>${v.n}</b><small>${v.d}</small></span><em>${eVip?'›':'🔒'}</em></button>`).join('')}
   <div class="sec2">Seu link de convite</div>
+  ${emCasa?'':`<div class="hint">Os meses grátis dos convites valem no seu sisteminha grátis (${AREAS[g].nome}).</div>`}
   <input id="vip-link" readonly value="${esc(linkConvite())}">
   <div class="actions" style="margin-top:8px"><button class="btn zap" data-vip="zap">Mandar no WhatsApp</button><button class="btn ghost" data-vip="copiar">Copiar link</button></div>
   <div class="vip-escada">${DEGRAUS.map(([q,m])=>`<div class="${n>=q?'feito':''}"><b>${q}</b><span>${q===1?'amiga':'amigas'}</span><em>${m} ${m===1?'mês':'meses'}</em></div>`).join('')}</div>
   <div class="hint">${n} confirmada${n===1?'':'s'}${dados.pendentes?` · ${dados.pendentes} esperando confirmar o e-mail`:''}. ${prox?`${faltam} pra chegar em ${prox[1]} ${prox[1]===1?'mês':'meses'}.`:'Você chegou no máximo de meses grátis: 3! 🏆'}</div>
-  <div class="hint">Vale quando ela cria a conta pelo seu link e confirma o e-mail. Os meses grátis vão somando, até 3 no total.</div>
-  <div class="sec2">O que o VIP libera</div>
-  ${NOVIDADES.map(v=>`<button type="button" class="vip-item" data-vip="${v.k}"><i>${v.ic}</i><span><b>${v.n}</b><small>${v.d}</small></span><em>${ativo()?'›':'🔒'}</em></button>`).join('')}
+  <div class="hint">Vale quando ela cria a conta pelo seu link e confirma o e-mail. Os meses grátis vão somando, até 3 no total, no VIP ${AREAS[g].nome}.</div>
+  <div class="actions"><button type="button" class="btn ghost" data-vip="sisteminhas">Meus sisteminhas</button><button type="button" class="btn ghost" data-vip="planos">💳 Planos</button></div>
  </div>`);
 }
 const exigir=nome=>{if(ativo())return true;abrir(nome);return false};
@@ -143,7 +241,7 @@ const meus=()=>{const p=App().perfil();return(p&&p.modules&&p.modules.msgs)||{}}
 const preencher=(t,v)=>t.replace(/\{(\w+)\}/g,(x,k)=>Object.prototype.hasOwnProperty.call(VAZIAS,k)?(v[k]||''):x).replace(/ {2,}/g,' ').trim();
 /* devolve null quando vale a mensagem padrão do app */
 function mensagem(tipo,vars){
- if(!ativo())return null;
+ if(areaAtual()!=='make'||!ativo())return null;
  const t=(meus()[tipo]||'').trim();
  return t?preencher(t,vars):null;
 }
@@ -169,7 +267,7 @@ const TEMAS=[
  {id:'vinho',n:'Vinho luxo',cor:'#c0244c',fundo:'#170509'}
 ];
 /* o tema só vale enquanto a conta é VIP; depois disso volta o visual normal (a escolha fica guardada) */
-const tema=()=>{if(!ativo())return null;const p=App().perfil(),id=p&&p.modules&&p.modules.tema;return(id&&TEMAS.find(t=>t.id===id))||null};
+const tema=()=>{if(areaAtual()!=='make'||!ativo())return null;const p=App().perfil(),id=p&&p.modules&&p.modules.tema;return(id&&TEMAS.find(t=>t.id===id))||null};
 function temas(){
  if(!exigir('Temas VIP'))return;
  const atual=(tema()||TEMAS[0]).id;
@@ -264,16 +362,18 @@ function baixar(blob,nome){
   const f=new File([blob],nome,{type:blob.type});
   if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
  }const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function mandarImagem(blob,nome,compartilhar){
+ if(!blob){App().toast('Só um instante, ainda estou desenhando…');return}
+ if(compartilhar){
+  const f=new File([blob],nome,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+ }
+ baixar(blob,nome);if(!(App().isIOS()&&App().isStandalone()))App().toast('Imagem baixada ✓ Agora é só anexar no WhatsApp.');
+}
 function usarImagem(compartilhar){
  const d=lerOrcamento();
  if(!d.itens.length){App().toast('Escreva pelo menos um serviço.');return}
- if(!orcBlob){App().toast('Só um instante, ainda estou desenhando…');return}
- const nome='orcamento.png';
- if(compartilhar){
-  const f=new File([orcBlob],nome,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
- }
- baixar(orcBlob,nome);if(!(App().isIOS()&&App().isStandalone()))App().toast('Imagem baixada ✓ Agora é só anexar no WhatsApp.');
+ mandarImagem(orcBlob,'orcamento.png',compartilhar);
 }
 
 /* ---------- relatório do mês ---------- */
@@ -315,13 +415,15 @@ function csv(){
 }
 
 /* ---------- toques ---------- */
-const ABRE={abrir:()=>abrir(),mensagens,temas,relatorio:()=>relatorio(0),orcamento:el=>orcamento(el.dataset.id)};
+const ABRE={abrir:()=>abrir(),sisteminhas,planos,oferta:el=>oferta(el.dataset.a),mensagens,temas,relatorio:()=>relatorio(0),orcamento:el=>orcamento(el.dataset.id)};
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-vip]');if(!el||el.disabled)return;
- const k=el.dataset.vip,A=App();
+ const k=el.dataset.vip,A=App(),extra=MK.extras[A.area()];
  if(ABRE[k]){A.som('tap');ABRE[k](el)}
+ else if(extra&&extra.vip&&extra.vip[k]){A.som('tap');extra.vip[k](el)}
+ else if(k==='pedir')A.openWA(linkPedido(el.dataset.tipo,el.dataset.a));
  else if(k==='zap')A.openWA('https://wa.me/?text='+encodeURIComponent(textoConvite()));
- else if(k==='comprar')A.openWA(pedidoVip());
+ else if(k==='comprar')A.openWA(linkPedido('vip',A.area()));
  else if(k==='copiar'){const ok=await copiar(linkConvite(),$('#vip-link'));A.toast(ok?'Link copiado ✓':'Segure no link pra copiar.')}
  else if(k==='modelo'){const t=$('#m-'+el.dataset.k);if(!t.value.trim())t.value=MSGS[el.dataset.k].ex;t.focus()}
  else if(k==='salvar-msgs')salvarMensagens();
@@ -335,6 +437,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#o-previa,#vip')&&$('#o-previa'))desenharOrcamento()});
 
-window.Vip={convite,presente,carregar,sair,ativo,mensagem,tema,abrir,orcamento,relatorio,
+window.Vip={convite,presente,resgatar,carregar,sair,ativo,acesso,gratis,vipAte,aplicar,mensagem,tema,abrir,exigir,sisteminhas,planos,oferta,orcamento,relatorio,
+ quebrar,baixar,mandarImagem,areaDoLink:()=>areaDoLink,
  get disponivel(){return disponivel},get dados(){return dados}};
 })();

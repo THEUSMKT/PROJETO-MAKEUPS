@@ -4,6 +4,10 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const ZAP='5551981947979'; // WhatsApp do desenvolvedor
 const App=()=>MK.app;
 const zapURL=t=>'https://wa.me/'+ZAP+'?text='+encodeURIComponent(t);
+const {AREAS,ORDEM,PRECOS}=MK.areas;
+const area=()=>App().area();
+const reais=v=>'R$ '+v.toFixed(2).replace('.',',');
+const NOME_APP='Painel da Beleza';
 
 /* ---------- onde ficam as coisas dentro dos Ajustes ---------- */
 const q=s=>()=>$$(s).filter(Boolean);
@@ -17,15 +21,51 @@ const blocoModulos=()=>{ // do título "Módulos" até antes de "Pix do sinal"
 const iosSemInstalar=()=>App().isIOS()&&!App().isStandalone();
 const temVip=()=>!!(window.Vip&&Vip.disponivel);
 
-/* ---------- roteiro do primeiro acesso ---------- */
+/* ---------- roteiro do primeiro acesso (um jeito pra cada sisteminha) ---------- */
+const FALAS={
+ make:{
+  ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>maquiagem</b>: sua agenda, suas clientes e seu dinheiro num lugar só. Posso te mostrar tudinho?',
+  telas:['Suas quatro telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas e <b>Números</b> quanto entrou.'],
+  receita:['Receita da make 💄','Guarda tom, tipo de pele, alergias e os produtos usados em cada cliente. Na próxima vez, é só repetir.'],
+  recall:['Cliente sumida? 🥺','Com <b>Chamar de volta</b>, eu aviso quem está há um tempo sem voltar ou faz aniversário, com a mensagem pronta no WhatsApp.'],
+  horas:'depois de quantos dias eu sugiro <b>chamar a cliente de volta</b>',
+  vip:'Libera orçamento em imagem, mensagens do seu jeito e mais.',
+  fim:'Desejo agenda cheia e muita make linda! 💗'
+ },
+ cabelo:{
+  ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>cabelo</b>: agenda, fórmulas, cronograma capilar e seu dinheiro. Posso te mostrar tudinho?',
+  telas:['Suas cinco telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas, <b>Salão</b> as ferramentas e <b>Números</b> quanto entrou.'],
+  studio:['A aba Salão ✂️','Aqui ficam o <b>cronograma capilar</b>, as fórmulas anotadas e as ferramentas VIP: custo e lucro, antes e depois e encaixe na pausa.'],
+  receita:['Ficha e fórmula 🎨','Guarda o tipo de fio, as alergias e a fórmula de cada química. Na próxima vez, é só repetir.'],
+  recall:['Hora do retoque 🔁','Com <b>Retoque e aniversário</b>, eu aviso quem está chegando na hora de retocar a raiz, com a mensagem pronta no WhatsApp.'],
+  horas:'depois de quantos dias da coloração eu sugiro <b>chamar pro retoque</b>',
+  vip:'Libera a calculadora de lucro, o antes e depois com a sua marca e o encaixe na pausa da tinta.',
+  fim:'Desejo agenda cheia e muito cabelo lindo! 💗'
+ },
+ unhas:{
+  ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>unhas</b>: agenda, cores de cada cliente, seus esmaltes e seu dinheiro. Posso te mostrar tudinho?',
+  telas:['Suas cinco telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas, <b>Esmaltes</b> sua maleta e <b>Números</b> quanto entrou.'],
+  studio:['A aba Esmaltes 🧴','Anote o que tem na maleta, marque o que está acabando e mande a <b>lista de compras</b>. As ferramentas VIP também ficam aqui.'],
+  receita:['Cor e formato 💅','Guarda formato, cor e decoração de cada cliente. Na próxima vez, é só repetir igualzinho.'],
+  recall:['Hora da manutenção 🔁','Com <b>Manutenção e aniversário</b>, eu aviso quem está chegando na hora de voltar, com a mensagem pronta no WhatsApp.'],
+  horas:'depois de quantos dias eu sugiro <b>chamar pra manutenção</b>',
+  vip:'Libera o cartão fidelidade digital e a tabela de preços em imagem.',
+  fim:'Desejo agenda cheia e muita unha linda! 💗'
+ }
+};
+/* quem já fez o tutorial num sisteminha vê só o que muda no outro */
+const veterana=()=>{const m=(App().perfil()&&App().perfil().modules)||{};return ORDEM.some(a=>a!==area()&&(a==='make'?m.guia:m[a]&&m[a].guia))};
+const CURTO=['ola','telas','studio-tab','noiva','receita','recall','meta','salvar','vip','fim'];
 function roteiro(){
- const A=App();
- return[
- {id:'ola',humor:'animado',acao:'acenar',efeito:'coracoes',titulo:'Oii! Eu sou a Nuvi 💗',
-  texto:'Que alegria te ver aqui! Este é o <b>Painel da Make</b>: sua agenda, suas clientes e seu dinheiro num lugar só. Posso te mostrar tudinho?',
+ const A=App(),k=area(),F=FALAS[k],curto=veterana();
+ const passos=[
+ {id:'ola',humor:'animado',acao:'acenar',efeito:'coracoes',titulo:curto?'Sisteminha novo! '+AREAS[k].icone:'Oii! Eu sou a Nuvi 💗',
+  texto:curto?`Esse é o de <b>${AREAS[k].nome.toLowerCase()}</b>. Te mostro rapidinho só o que muda?`:F.ola,
   botoes:[['pular','Agora não'],['ir','Vamos! ✨']]},
- {id:'telas',aba:'hoje',alvo:q('#nav'),humor:'sorrindo',olhar:[0,.9],titulo:'Suas quatro telas',
-  texto:'<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas e <b>Números</b> quanto entrou.'},
+ {id:'telas',aba:'hoje',alvo:q('#nav'),humor:'sorrindo',olhar:[0,.9],titulo:F.telas[0],texto:F.telas[1]},
+ ...(F.studio?[{id:'studio-tab',aba:'studio',alvo:q('#nav .tab[data-tab="studio"]'),humor:'animado',olhar:[.3,.9],titulo:F.studio[0],texto:F.studio[1]}]:[]),
+ {id:'areas',aba:'hoje',alvo:q('#area-chip'),modo:'perto',humor:'piscando',olhar:[-.8,-.9],titulo:'Seus sisteminhas 🔁',
+  texto:'Aqui você troca entre <b>Maquiagem</b>, <b>Cabelo</b> e <b>Unhas</b>. O primeiro é grátis; os outros dá pra liberar quando quiser.'},
  {id:'mais',aba:'hoje',alvo:q('#fab'),humor:'piscando',olhar:[.8,.8],titulo:'O botão +',
   texto:'É por ele que você marca um atendimento: nome da cliente, dia, hora e valor. Prontinho!'},
  {id:'botao',aba:'hoje',alvo:q('#btn-set'),modo:'perto',toque:true,avancaNoToque:true,humor:'atento',acao:'apontar',olhar:[.9,-.9],titulo:'Olha esse botãozinho! 👆',
@@ -37,16 +77,14 @@ function roteiro(){
   texto:'Escreva o nome do studio ou o seu. Ele aparece no topo do app e nas mensagens para as clientes.'},
  {id:'cor',tela:'ajustes',alvo:()=>{const c=$('#s-colors');return c?[c.previousElementSibling,c]:[]},toque:true,humor:'apaixonado',efeito:'coracoes',titulo:'A cor do app',
   texto:'Já vem em <b>rosa choque</b>, meu favorito. Se quiser outra, é só tocar numa bolinha.'},
- {id:'noiva',tela:'ajustes',alvo:modulo('noiva'),toque:true,humor:'apaixonado',depois:'sorrindo',titulo:'Modo Noiva 👰‍♀️',
-  texto:'Monta o cronograma do grande dia de trás pra frente, a partir da hora da cerimônia. Não atende noivas? Pode desligar.'},
- {id:'receita',tela:'ajustes',alvo:modulo('receita'),toque:true,humor:'piscando',titulo:'Receita da make 💄',
-  texto:'Guarda tom, tipo de pele, alergias e os produtos usados em cada cliente. Na próxima vez, é só repetir.'},
+ ...(k==='make'?[{id:'noiva',tela:'ajustes',alvo:modulo('noiva'),toque:true,humor:'apaixonado',depois:'sorrindo',titulo:'Modo Noiva 👰‍♀️',
+  texto:'Monta o cronograma do grande dia de trás pra frente, a partir da hora da cerimônia. Não atende noivas? Pode desligar.'}]:[]),
+ {id:'receita',tela:'ajustes',alvo:modulo('receita'),toque:true,humor:'piscando',titulo:F.receita[0],texto:F.receita[1]},
  {id:'vespera',tela:'ajustes',alvo:modulo('vespera'),toque:true,humor:'surpreso',depois:'sorrindo',efeito:'exclamacao',titulo:'Avisos no celular 🔔',
   texto:'Resumo do dia seguinte e lembrete antes de cada atendimento. Também liga o <b>kit do dia</b>, pra você não esquecer nada.'},
  {id:'deslocamento',tela:'ajustes',alvo:modulo('deslocamento'),toque:true,humor:'pensativo',titulo:'Deslocamento 🚗',
   texto:'Você informa o tempo de trânsito e o app mostra a hora de sair e avisa quando dois horários ficam apertados.'},
- {id:'recall',tela:'ajustes',alvo:modulo('recall'),toque:true,humor:'triste',depois:'animado',titulo:'Cliente sumida? 🥺',
-  texto:'Com <b>Chamar de volta</b>, eu aviso quem está há um tempo sem voltar ou faz aniversário, com a mensagem pronta no WhatsApp.'},
+ {id:'recall',tela:'ajustes',alvo:modulo('recall'),toque:true,humor:'triste',depois:'animado',titulo:F.recall[0],texto:F.recall[1]},
  {id:'pix',tela:'ajustes',alvo:modulo('pix'),toque:true,humor:'animado',efeito:'estrelas',titulo:'Sinal por Pix 💸',
   texto:'Cria o Pix copia e cola do sinal e mostra quem ainda não pagou. Ótimo pra garantir o horário.'},
  {id:'link',tela:'ajustes',alvo:modulo('link'),humor:'sono',titulo:'Link de agendamento 😴',
@@ -58,22 +96,24 @@ function roteiro(){
  {id:'antes',tela:'ajustes',alvo:()=>{const s=$('#s-lead');return s?[$('label[for="s-lead"]'),s,s.nextElementSibling]:[]},toque:true,humor:'feliz',titulo:'Lembrete antes ⏰',
   texto:'Escolha com quanto tempo de antecedência quer ser avisada. Se tiver trânsito, eu somo o tempo do caminho.'},
  {id:'horas',tela:'ajustes',alvo:()=>{const r=$('#s-rem');return r?[r.closest('.row2')]:[]},toque:true,humor:'sorrindo',titulo:'Dois ajustes rápidos',
-  texto:'À esquerda, a hora do <b>resumo da véspera</b>. À direita, depois de quantos dias eu sugiro <b>chamar a cliente de volta</b>.'},
+  texto:`À esquerda, a hora do <b>resumo da véspera</b>. À direita, ${F.horas}.`},
  {id:'meta',tela:'ajustes',alvo:campo('s-goal'),toque:true,humor:'animado',efeito:'estrelas',titulo:'Sua meta do mês 🎯',
   texto:'Quanto você quer faturar? Na tela <b>Números</b> aparece uma barrinha mostrando quanto já entrou.'},
  {id:'salvar',tela:'ajustes',alvo:q('#sheet-body [data-act="save-set"]'),humor:'sorrindo',titulo:'Salvar ajustes ✅',
   texto:'Mexeu em alguma coisa? É esse botão que guarda. Pode deixar que eu salvo pra você agora.',
   botoes:[['voltar','Voltar'],['salvar','Salvar e continuar']]},
  {id:'dados',tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');if(!b)return[];const out=[];let n=b.parentElement.previousElementSibling;while(n){out.push(n);n=n.nextElementSibling}return out},humor:'tranquilo',titulo:'Seus dados 🔒',
-  texto:'Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar todos os dados</b>: não tem volta.'},
- ...(temVip()?[{id:'vip',aba:'hoje',alvo:q('#btn-vip'),modo:'perto',humor:'apaixonado',efeito:'estrelas',titulo:'Área VIP 👑',
-  texto:'Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague R$ 19,90 por mês. Libera orçamento em imagem, mensagens do seu jeito e mais.'}]:[]),
+  texto:`Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar tudo</b> de ${AREAS[k].nome.toLowerCase()}: não tem volta.`},
+ ...(temVip()?[{id:'vip',aba:'hoje',alvo:q('#btn-vip'),modo:'perto',humor:'apaixonado',efeito:'estrelas',titulo:`VIP ${AREAS[k].nome} 👑`,
+  texto:Vip.gratis()===k?`Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague ${reais(PRECOS.vip[k])} por mês. ${F.vip}`
+   :`O VIP deste sisteminha é ${reais(PRECOS.vip[k])} por mês. ${F.vip}`}]:[]),
  {id:'ajuda',aba:'hoje',alvo:q('#nvajuda'),humor:'piscando',acao:'acenar',olhar:[-.8,.8],titulo:'Bateu uma dúvida? 🙋‍♀️',
   texto:'Me chama aqui no cantinho, em <b>Posso ajudar?</b>. Respondo as dúvidas mais comuns e, se precisar, te levo pro WhatsApp do desenvolvedor.'},
  {id:'fim',aba:'hoje',humor:'animado',acao:'festa',confete:true,titulo:'Prontinho! 🎉',
-  texto:'Agora o app é todo seu. Desejo agenda cheia e muita make linda! 💗',
+  texto:(curto?'':'Agora o app é todo seu. ')+F.fim,
   botoes:A.semDados()?[['exemplo','Ver exemplo'],['fim','Começar']]:[['fim','Começar a usar']]}
  ];
+ return curto?passos.filter(p=>CURTO.includes(p.id)):passos;
 }
 
 /* ---------- camada do tutorial ---------- */
@@ -232,9 +272,44 @@ const onde={
  dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Baixar, apagar exemplos e sair ficam aqui.',toque:true},
  instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
+ areas:{aba:'hoje',alvo:q('#area-chip'),modo:'perto',titulo:'Seus sisteminhas',texto:'Toque aqui pra trocar de sisteminha.',olhar:[-.8,-.9],toque:true,fechaNoToque:'#area-chip'},
+ studio:{aba:'studio',alvo:q('#nav .tab[data-tab="studio"]'),titulo:'É nessa aba',texto:'As ferramentas ficam aqui.',olhar:[.3,.9],toque:true},
  vip:{aba:'hoje',alvo:q('#btn-vip'),titulo:'A coroa 👑',texto:'Toque nela para abrir a <b>Área VIP</b>.',olhar:[.9,-.9],toque:true,fechaNoToque:'#btn-vip'}
 };
-const FAQ=[
+/* perguntas que mudam de um sisteminha pro outro */
+const DA_AREA={
+ make:{
+  anotar:['Onde anoto receita e alergias?','Com <b>Receita da make</b> ligada, a ficha da cliente guarda tom, pele e alergias, e cada atendimento guarda os produtos usados. Dá pra tocar em <b>Usar a última receita dela</b>.','modulos','produtos base tom pele'],
+  voltar:['Como chamo de volta quem sumiu?','Com <b>Chamar de volta</b> ligado, quem passou do número de dias escolhido nos Ajustes aparece na tela Hoje, em <b>Precisa de atenção</b>. Aniversários também aparecem ali.','modulos','retorno recuperar aniversario'],
+  grupo:['Noiva, kit e semana',[
+   ['Como uso o Modo Noiva?','Marque um atendimento com o serviço <b>Noiva</b>. No <b>Cronograma da noiva</b>, informe a hora da cerimônia e quem vai se maquiar. O app calcula de trás pra frente e você pode usar <b>Mandar pra noiva</b>.','mais','casamento cronograma madrinha']]],
+  libera:'Orçamento em imagem para o WhatsApp, mensagens escritas do seu jeito, relatório do mês com planilha e temas de cor.',
+  tags:'tema orcamento relatorio mensagem'
+ },
+ cabelo:{
+  anotar:['Onde anoto a fórmula da cor?','Com <b>Ficha e fórmula</b> ligada, marque o atendimento como <b>Coloração</b>, <b>Mechas</b> ou <b>Alisamento</b>: aparece o campo da fórmula e os tempos. Dá pra tocar em <b>Repetir a última fórmula</b>. Todas ficam na aba <b>Salão</b>.','studio','formula tinta tom oxidante receita alergia'],
+  voltar:['Como aviso quem precisa retocar?','Com <b>Retoque e aniversário</b> ligado, quem está chegando no prazo aparece na tela Hoje, em <b>Precisa de atenção</b>. Dá pra mudar o prazo nos Ajustes ou na ficha de cada cliente.','modulos','retorno raiz retoque chamar volta'],
+  grupo:['Cabelo, kit e semana',[
+   ['Como faço o cronograma capilar?','Na aba <b>Salão</b>, toque em <b>Cronograma capilar</b> e escolha a cliente. Marque como o cabelo está, ajuste o texto e mande no WhatsApp.','studio','hidratacao nutricao reconstrucao'],
+   ['Como calculo o custo de uma química?','É do VIP: abra o atendimento e toque em <b>Custo e lucro</b>. Informe o preço do pacote, quanto vem e quanto usou. O app lembra os produtos da próxima vez.','studio','lucro preco material calculadora'],
+   ['Como encaixo cliente na pausa da tinta?','É do VIP: anote os minutos de <b>Aplicação</b> e <b>Pausa</b> na química. A tela Hoje mostra o horário livre com o botão <b>Encaixar</b>.','studio','encaixe tempo livre']]],
+  libera:'A calculadora de custo e lucro, o antes e depois com a sua marca e o encaixe na pausa da tinta.',
+  tags:'calculadora lucro antes depois encaixe foto'
+ },
+ unhas:{
+  anotar:['Onde anoto a cor e o formato?','Com <b>Cor, formato e decoração</b> ligado, cada atendimento guarda o que foi feito. Dá pra tocar em <b>Repetir o último dela</b>. As preferências ficam na ficha da cliente.','modulos','esmalte decoracao formato alergia'],
+  voltar:['Como aviso quem precisa de manutenção?','Com <b>Manutenção e aniversário</b> ligado, quem está chegando no prazo aparece na tela Hoje, em <b>Precisa de atenção</b>. Dá pra mudar o prazo nos Ajustes ou na ficha de cada cliente.','modulos','retorno manutencao chamar volta'],
+  grupo:['Esmaltes, kit e semana',[
+   ['Como controlo meus esmaltes?','Na aba <b>Esmaltes</b>, toque no <b>+</b>. Depois é só tocar na etiqueta pra marcar <b>Acabando</b> ou <b>Acabou</b> e mandar a lista de compras.','studio','estoque gel maleta compras'],
+   ['Como funciona o cartão fidelidade?','É do VIP: cada atendimento concluído vira um carimbo. Em <b>Cartão fidelidade</b> você escolhe quantos carimbos e o prêmio, e manda o cartão pra cliente.','studio','carimbo premio brinde'],
+   ['Como faço minha tabela de preços?','É do VIP: na aba <b>Esmaltes</b>, toque em <b>Tabela de preços em imagem</b>, preencha e compartilhe.','studio','imagem status valores']]],
+  libera:'O cartão fidelidade digital e a tabela de preços em imagem pra postar.',
+  tags:'fidelidade tabela precos carimbo'
+ }
+};
+function perguntas(){
+ const k=area(),D=DA_AREA[k],A=AREAS[k],preco=reais(PRECOS.vip[k]);
+ return[
  ['Atendimentos',[
   ['Como marco um atendimento?','Toque no <b>+</b> (embaixo, à direita), preencha cliente, serviço, data, hora e valor e toque em <b>Salvar</b>. Se a cliente for nova, a ficha dela é criada sozinha.','mais','agendar horario novo marcar'],
   ['Como edito, cancelo ou apago?','Toque em cima do atendimento na tela Hoje ou Agenda. Para cancelar, escolha a situação <b>Cancelado</b> e salve. Para apagar de vez, toque duas vezes em <b>Apagar atendimento</b>, no fim.','','mudar horario excluir remarcar desmarcar'],
@@ -245,8 +320,7 @@ const FAQ=[
  ['Clientes e mensagens',[
   ['Como cadastro uma cliente?','Na tela <b>Clientes</b>, toque no <b>+</b>. Ou marque um atendimento com o nome dela, que a ficha é criada sozinha.','clientes','ficha contato'],
   ['Como mando confirmação ou lembrete no WhatsApp?','No atendimento <b>Aguardando</b>, toque em <b>WhatsApp</b>. No <b>Confirmado</b>, toque em <b>Lembrar cliente</b>. A mensagem já vem pronta, é só enviar. Para ir direto pra ela, salve o número na ficha.','','mensagem zap avisar'],
-  ['Onde anoto receita e alergias?','Com <b>Receita da make</b> ligada, a ficha da cliente guarda tom, pele e alergias, e cada atendimento guarda os produtos usados. Dá pra tocar em <b>Usar a última receita dela</b>.','modulos','produtos base tom pele'],
-  ['Como chamo de volta quem sumiu?','Com <b>Chamar de volta</b> ligado, quem passou do número de dias escolhido nos Ajustes aparece na tela Hoje, em <b>Precisa de atenção</b>. Aniversários também aparecem ali.','modulos','retorno recuperar aniversario']
+  D.anotar,D.voltar
  ]],
  ['Pix e dinheiro',[
   ['Como cobro o sinal por Pix?','1) Nos Ajustes, ligue <b>Sinal por Pix</b>, preencha chave e cidade e salve. 2) No atendimento, informe o valor do <b>Sinal</b> e salve. 3) Toque em <b>Cobrar Pix</b> na tela Hoje, ou em <b>Pix</b> dentro do atendimento.','chave','sinal copia e cola pagamento'],
@@ -254,8 +328,8 @@ const FAQ=[
   ['Onde vejo quanto ganhei?','Na tela <b>Números</b>: recebido no mês, previsto, a receber, ticket médio e últimos 6 meses.','numeros','faturamento lucro relatorio'],
   ['Como coloco uma meta?','Nos Ajustes, em <b>Meta mensal</b>. A barrinha aparece na tela Números.','meta','objetivo faturar']
  ]],
- ['Noiva, kit e semana',[
-  ['Como uso o Modo Noiva?','Marque um atendimento com o serviço <b>Noiva</b>. No <b>Cronograma da noiva</b>, informe a hora da cerimônia e quem vai se maquiar. O app calcula de trás pra frente e você pode usar <b>Mandar pra noiva</b>.','mais','casamento cronograma madrinha'],
+ [D.grupo[0],[
+  ...D.grupo[1],
   ['Onde fica o kit do dia?','Dentro do atendimento, quando <b>Avisos no celular</b> está ligado. Marque o que já separou e salve.','','checklist maleta material'],
   ['Pra que servem as anotações da semana?','São lembretes soltos, no fim da aba <b>Semana</b> da Agenda. Elas salvam sozinhas.','semana','bloco nota recado']
  ]],
@@ -265,10 +339,17 @@ const FAQ=[
   ['Como instalo o app no celular?','Nos Ajustes, em <b>App na tela inicial</b>, toque em <b>iPhone</b> ou <b>Android</b> e siga o passo a passo. Os mesmos botões aparecem na tela de entrada.','instalar','baixar icone tela inicial iphone android adicionar'],
   ['Funciona sem internet?','Dá pra consultar o que você já abriu. Para salvar qualquer coisa, precisa de internet.','','offline conexao']
  ]],
+ ['Sisteminhas e planos',[
+  ['Como troco de sisteminha?','Toque na etiqueta com o nome do sisteminha, no topo. Maquiagem, Cabelo e Unhas usam a mesma conta e senha.','areas','mudar cabelo unhas maquiagem outro'],
+  ['Quanto custa ter mais de um?',`O primeiro é grátis. Mais um sai por <b>${reais(PRECOS.maisUm)} por mês</b>, os três por <b>${reais(PRECOS.osTres)} por mês</b>, e o <b>Tudo Liberado</b> (três sisteminhas e três VIPs) por <b>${reais(PRECOS.tudo)} por mês</b>.`,'areas','preco valor plano assinar liberar'],
+  ['As clientes aparecem nos três?','Não. Cada sisteminha tem suas clientes, agenda e números. Nome do studio, cor, chave Pix e avisos são os mesmos.','','separado dados misturar'],
+  ['E se o meu acesso vencer?','Nada é apagado. O sisteminha fica só pra consulta até você liberar de novo. O seu sisteminha grátis continua normal.','areas','venceu bloqueado acabou travado']
+ ]],
  ['VIP e convites',[
-  ['Como ganho o VIP?','Toque na <b>coroa 👑</b>, no topo, e mande o seu link de convite. Quando <b>2 amigas</b> criam a conta por ele e confirmam o e-mail, você ganha <b>1 mês</b>. Com 5 amigas são 2 meses e com 10 são 3, que é o máximo grátis.','vip','convite convidar indicar amiga premio gratis'],
-  ['Posso pagar pelo VIP?','Pode! São <b>R$ 19,90 por mês</b>. Toque na <b>coroa 👑</b> e depois em <b>Quero o VIP agora</b>: o WhatsApp abre com a mensagem pronta.','vip','assinar assinatura preco valor comprar quanto custa'],
-  ['O que o VIP libera?','Orçamento em imagem para o WhatsApp, mensagens escritas do seu jeito, relatório do mês com planilha e temas de cor. Tudo o que o app já fazia continua liberado para todo mundo.','vip','coroa exclusivo tema orcamento relatorio mensagem premium'],
+  ['Como ganho o VIP?','Toque na <b>coroa 👑</b>, no topo, e mande o seu link de convite. Quando <b>2 amigas</b> criam a conta por ele e confirmam o e-mail, você ganha <b>1 mês</b>. Com 5 amigas são 2 meses e com 10 são 3, que é o máximo grátis. Esses meses valem no seu sisteminha grátis.','vip','convite convidar indicar amiga premio gratis'],
+  ['Posso pagar pelo VIP?',`Pode! O VIP ${A.nome} é <b>${preco} por mês</b>. Toque na <b>coroa 👑</b> e depois em <b>Quero o VIP agora</b>: o WhatsApp abre com a mensagem pronta.`,'vip','assinar assinatura preco valor comprar quanto custa'],
+  ['O que o VIP libera?',`No ${A.nome}: ${D.libera} Tudo o que o app já fazia continua liberado para todo mundo.`,'vip','coroa exclusivo premium '+D.tags],
+  ['O VIP vale nos três?','Não. Cada sisteminha tem o seu VIP, com vantagens diferentes. No <b>Tudo Liberado</b> você leva os três.','vip','separado cada um'],
   ['Convidei e não contou','A amiga precisa criar a conta pelo seu link (ou digitar o seu código no cadastro) e <b>confirmar o e-mail</b>. Quem já tinha conta não conta. Na <b>coroa 👑</b> dá pra ver quantas ainda estão esperando confirmar.','vip','convite nao funcionou codigo link'],
   ['O e-mail de confirmação não chegou','Olhe no spam e nas promoções. Na tela de entrada, tente entrar: vai aparecer <b>Reenviar e-mail de confirmação</b>. Se ainda assim não chegar, chame o desenvolvedor no WhatsApp.','','confirmar cadastro codigo link conta']
  ]],
@@ -276,22 +357,23 @@ const FAQ=[
   ['Como mudo o nome e a cor?','Toque no botão de ajustes, no topo, mude em <b>Sua marca</b> e toque em <b>Salvar ajustes</b>.','marca','studio logo tema'],
   ['Como apago os exemplos?','Nos Ajustes, em <b>Seus dados</b>, toque em <b>Apagar exemplos</b>.','dados','demo teste limpar'],
   ['Esqueci minha senha','Na tela de entrada, digite seu e-mail e toque em <b>Esqueci minha senha</b>. Se o e-mail não chegar, chame o desenvolvedor no WhatsApp.','','login entrar acesso'],
-  ['Como faço uma cópia dos meus dados?','Nos Ajustes, toque em <b>Baixar meus dados</b>. Cada conta enxerga apenas os próprios dados.','dados','backup exportar seguranca privacidade'],
+  ['Como faço uma cópia dos meus dados?','Nos Ajustes, toque em <b>Baixar meus dados</b>: vem tudo, dos três sisteminhas. Cada conta enxerga apenas os próprios dados.','dados','backup exportar seguranca privacidade'],
   ['Como desligo os sons?','Toque no ícone de som, no topo da tela.','som','barulho volume mudo']
  ]]
-];
+ ];
+}
 const limpa=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/<[^>]+>/g,'');
 let nvAj=null;
 function ajuda(){
  if(modo)return;
  let n=0;
- const grupos=FAQ.filter(([g])=>g!=='VIP e convites'||temVip()).map(([g,itens])=>`<div class="aj-g"><div class="sec2">${g}</div>${itens.map(([p,r,o,tags])=>{
+ const grupos=perguntas().filter(([g])=>(g!=='VIP e convites'&&g!=='Sisteminhas e planos')||temVip()).map(([g,itens])=>`<div class="aj-g"><div class="sec2">${g}</div>${itens.map(([p,r,o,tags])=>{
   const id=n++;
   return`<details class="aj-item" data-p="${p.replace(/"/g,'&quot;')}" data-b="${limpa(p+' '+r+' '+(tags||'')).replace(/"/g,'')}"><summary>${p}</summary><div class="aj-r"><p>${r}</p>${o?`<button type="button" class="btn ghost sm" data-aj="onde" data-o="${o}">👀 Me mostra onde</button>`:''}
    <div class="aj-ok" id="aj-ok-${id}"><span>Isso te ajudou?</span><button type="button" class="chip" data-aj="sim">Sim 💗</button><button type="button" class="chip" data-aj="nao">Ainda não</button></div></div></details>`}).join('')}</div>`).join('');
  App().openSheet(`<div class="aj" id="aj">
   <div class="aj-topo"><div class="aj-nuvi" id="aj-nuvi"></div><div><h2>Posso ajudar? 😊</h2><div class="sub" id="aj-fala">Escolha sua dúvida ou procure abaixo.</div></div></div>
-  <input class="search" id="aj-q" type="search" placeholder="Ex.: pix, noiva, aviso…" autocomplete="off" aria-label="Procurar dúvida">
+  <input class="search" id="aj-q" type="search" placeholder="Ex.: pix, aviso, plano…" autocomplete="off" aria-label="Procurar dúvida">
   ${grupos}
   <div class="card accent aj-nada" id="aj-nada" hidden>Não achei essa por aqui. Fale direto com o desenvolvedor 👇</div>
   <div class="actions"><button type="button" class="btn zap" data-aj="zap">💬 Não achei minha dúvida: chamar no WhatsApp</button></div>
@@ -317,9 +399,9 @@ document.addEventListener('click',e=>{
  const c=b.dataset.aj,item=b.closest('.aj-item'),A=App();
  if(c==='sim'){$('.aj-ok',item).innerHTML='<span>Que bom! Fico feliz 💗</span>';falar('Oba! 🎉','apaixonado');nvAj&&nvAj.efeito('coracoes');A.som('done')}
  else if(c==='nao'){
-  $('.aj-ok',item).innerHTML=`<span>Poxa! Chama o desenvolvedor que ele te ajuda.</span><a class="btn zap sm" target="_blank" rel="noopener" href="${zapURL(`Oi! Estou usando o Painel da Make e ainda tenho dúvida sobre: "${item.dataset.p}"`)}">💬 Chamar no WhatsApp</a>`;
+  $('.aj-ok',item).innerHTML=`<span>Poxa! Chama o desenvolvedor que ele te ajuda.</span><a class="btn zap sm" target="_blank" rel="noopener" href="${zapURL(`Oi! Estou usando o ${NOME_APP} (${AREAS[area()].nome}) e ainda tenho dúvida sobre: "${item.dataset.p}"`)}">💬 Chamar no WhatsApp</a>`;
   falar('Vamos resolver juntas.','preocupado');A.som('tap')}
- else if(c==='zap'){const t=($('#aj-q').value||'').trim();A.openWA(zapURL('Oi! Estou usando o Painel da Make e preciso de ajuda'+(t?` com: "${t}"`:'.')))}
+ else if(c==='zap'){const t=($('#aj-q').value||'').trim();A.openWA(zapURL(`Oi! Estou usando o ${NOME_APP} (${AREAS[area()].nome}) e preciso de ajuda`+(t?` com: "${t}"`:'.')))}
  else if(c==='tour'){A.closeSheet();setTimeout(iniciar,360)}
  else if(c==='onde'){const alvo=onde[b.dataset.o];A.closeSheet();setTimeout(()=>dica(alvo),360)}
 });
@@ -350,29 +432,55 @@ async function avisoPush(){
  folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado');
  return true;
 }
+/* quantos dias de calendário faltam */
+const faltamDias=iso=>{const meiaNoite=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());return Math.round((meiaNoite(new Date(iso))-meiaNoite(new Date()))/864e5)};
+const quandoAcaba=n=>n<=0?'hoje':n===1?'amanhã':'em 2 dias';
+const dados=()=>window.Vip&&Vip.disponivel?Vip.dados:null;
+const botaoPedir=(tipo,a,t)=>`<button type="button" class="btn" data-vip="pedir" data-tipo="${tipo}" data-a="${a}">${t}</button>`;
+/* uma vez por dia por vencimento */
+function jaAvisou(chave,fim){const marca=MK.u.dayKey(new Date())+'|'+fim;if(lido(chave)===marca)return true;anota(chave,marca);return false}
 function avisoVip(){
- const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d)return false;
- const meiaNoite=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),fim=new Date(d.vip_ate);
- const faltam=Math.round((meiaNoite(fim)-meiaNoite(new Date()))/864e5);
- if(faltam>2)return false;
- const chave='make-vip-aviso-'+eu(),marca=MK.u.dayKey(new Date())+'|'+d.vip_ate; // uma vez por dia
- if(lido(chave)===marca)return false;
- anota(chave,marca);
- const quando=faltam<=0?'hoje':faltam===1?'amanhã':'em 2 dias';
- folhaNuvi(`Seu VIP acaba ${quando} 👑`,`Depois disso, orçamento em imagem, mensagens do seu jeito, relatório e temas ficam trancados. Pra continuar são <b>R$ 19,90 por mês</b>.`,'<button type="button" class="btn" data-vip="comprar">👑 Renovar meu VIP</button>','preocupado');
+ const d=dados();if(!d)return false;
+ const a=ORDEM.find(x=>Vip.ativo(x)&&faltamDias(Vip.vipAte(x))<=2);if(!a)return false;
+ if(jaAvisou('make-vip-aviso-'+(a==='make'?'':a+'-')+eu(),Vip.vipAte(a)))return false;
+ folhaNuvi(`Seu VIP ${AREAS[a].nome} acaba ${quandoAcaba(faltamDias(Vip.vipAte(a)))} 👑`,`Depois disso, ${AREAS[a].vipFrase} ficam trancados. Pra continuar são <b>${reais(PRECOS.vip[a])} por mês</b>.`,botaoPedir('vip',a,'👑 Renovar meu VIP'),'preocupado');
+ return true;
+}
+function avisoAcesso(){
+ const d=dados();if(!d||!d.areas)return false;
+ const fim=a=>d.areas[a]&&d.areas[a].acesso_ate;
+ const v=ORDEM.filter(x=>x!==d.area_gratis&&fim(x)&&new Date(fim(x))>new Date()&&faltamDias(fim(x))<=2);if(!v.length)return false;
+ const a=v[0],dois=v.length>1; // o presente dos 3 vence junto: um aviso só
+ if(jaAvisou('beleza-acesso-aviso-'+v.join('-')+'-'+eu(),fim(a)))return false;
+ folhaNuvi(`${dois?'Seus acessos a '+v.map(x=>AREAS[x].nome).join(' e ')+' acabam':'Seu acesso a '+AREAS[a].nome+' acaba'} ${quandoAcaba(faltamDias(fim(a)))} ${dois?'💗':AREAS[a].icone}`,
+  `Nada é apagado: ${dois?'eles só ficam':'ele só fica'} pra consulta. Pra continuar marcando ${dois?'nos três':''} são <b>${reais(dois?PRECOS.osTres:PRECOS.maisUm)} por mês</b>.`,
+  botaoPedir(dois?'tres':'um',a,dois?'Quero os 3':'Renovar o acesso'),'preocupado');
+ return true;
+}
+function avisoPacote(d){
+ const dur=d.presente_pacote==='mes'?32:8;
+ if(!d.areas||Date.now()-new Date(d.presente_em)>dur*864e5)return false;
+ const fins=ORDEM.filter(a=>a!==d.area_gratis).map(a=>d.areas[a]&&d.areas[a].acesso_ate).filter(x=>x&&new Date(x)>new Date()).sort();
+ if(!fins.length)return false;
+ const chave='beleza-pacote-visto-'+eu()+'-'+d.presente_em;if(lido(chave))return false;
+ anota(chave,'1');
+ const fim=new Date(fins[0]);
+ folhaNuvi('Seu presente chegou! 🎁',`Os <b>3 sisteminhas</b> estão liberados pra você até <b>${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}</b>. Toque no nome do sisteminha lá no topo pra conhecer os outros.`,'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>','apaixonado');
  return true;
 }
 function avisoPresente(){
- const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d||!d.presente)return false;
- const fim=new Date(d.vip_ate);if(fim-Date.now()>7*864e5+36e5)return false; // já somou mais VIP: não é mais "uma semana"
+ const d=dados();if(!d||!d.presente)return false;
+ if(d.presente_pacote)return avisoPacote(d);
+ const a=Vip.gratis()||'make';if(!Vip.ativo(a))return false;
+ const fim=new Date(Vip.vipAte(a));if(fim-Date.now()>7*864e5+36e5)return false; // já somou mais VIP: não é mais "uma semana"
  const chave='make-presente-visto-'+eu();if(lido(chave))return false;
  anota(chave,'1');
- folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}: orçamento em imagem, mensagens do seu jeito, relatório do mês e temas.`,'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>','apaixonado');
+ folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP ${AREAS[a].nome}</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}: ${AREAS[a].vipFrase}.`,a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
  return true;
 }
 async function avisar(){
  if(olhando||!livre())return;olhando=true;
- try{if(!await avisoPush()&&livre()&&!avisoPresente())avisoVip()}catch(e){}
+ try{if(!await avisoPush()&&livre()&&!avisoPresente()&&!avisoVip())avisoAcesso()}catch(e){}
  olhando=false;
 }
 const avisarDaqui=ms=>{clearTimeout(agenda);agenda=setTimeout(avisar,ms)};
@@ -385,7 +493,7 @@ document.addEventListener('click',async e=>{
   catch(err){A.closeSheet();A.toast((err&&err.message)||'Não consegui ativar. Tente em Ajustes.')}
   avisarDaqui(2600);
  }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');avisarDaqui(900)}
- else if(b.dataset.vip==='comprar')setTimeout(()=>A.closeSheet(),0);
+ else if(b.dataset.vip==='pedir')setTimeout(()=>A.closeSheet(),0);
 });
 
 /* ---------- ligação com o app ---------- */

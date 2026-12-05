@@ -7,17 +7,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Make">
+<meta name="apple-mobile-web-app-title" content="Beleza">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Painel da Make</title>
+<title>Painel da Beleza</title>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Painel da Make">
+<meta property="og:site_name" content="Painel da Beleza">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Painel da Make 💄 A agenda das maquiadoras">
-<meta property="og:description" content="Clientes, noivas, Pix do sinal e lembretes no seu bolso. Feito pra quem vive de maquiagem.">
+<meta property="og:title" content="Painel da Beleza ✨ Maquiagem, cabelo e unhas">
+<meta property="og:description" content="Agenda, clientes, Pix do sinal e lembretes no seu bolso. Um sisteminha pra cada trabalho.">
 <meta property="og:image" content="https://theusmkt.github.io/PROJETO-MAKEUPS/img/previa-app.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -106,8 +106,8 @@ input.bad{border-color:var(--bad);animation:shake .3s}
 input[disabled]{opacity:.6}
 select option{background:#1d0f19}
 .search{margin-bottom:12px}
-nav{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:rgba(28,13,24,.94);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
-nav .pill{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:16px}
+nav{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);background:rgba(28,13,24,.94);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+nav .pill{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/var(--tabs,4));border-radius:16px}
 .tab{position:relative;z-index:1;border:0;background:none;color:var(--mu);padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:650;cursor:pointer;transition:color .25s}
 .tab.on{color:#fff}
 .tab svg{width:22px;height:22px}
@@ -252,8 +252,26 @@ select option{background:#24081a}
 .auth .link{display:block;margin-left:auto;margin-right:auto}
 .auth-inst{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mu)}
 .auth .inst2 .btn{margin-top:0}
-@media (max-height:850px){.auth{padding-top:calc(16px + env(safe-area-inset-top))}.auth-nuvi{width:134px;margin-bottom:6px}.auth-inst{margin-top:8px;padding-top:12px}}
-@media (max-height:700px){.auth-nuvi{width:120px}}
+/* ===== os três sisteminhas ===== */
+.auth-nuvi{width:132px;margin-bottom:4px}
+.auth .marca{margin:0 0 6px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ouro)}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.areas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mu);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:transform .15s var(--ease),border-color .2s,background .2s,color .2s}
+.areas button span{font-size:24px;line-height:1.1}
+.areas button:active{transform:scale(.95)}
+.areas button.on{color:#fff;border-color:rgba(var(--ouro-rgb),.8);background:linear-gradient(180deg,rgba(var(--acc-rgb),.45),rgba(var(--acc-rgb),.18));box-shadow:0 12px 26px -14px rgba(var(--acc-rgb),.95)}
+#auth-areas-hint{text-align:center;margin:7px 2px 14px}
+#a-outro{margin-top:4px}
+header{flex-wrap:wrap;row-gap:4px}
+.loja{display:flex;align-items:center;gap:8px;flex-basis:100%;min-width:0}
+.loja .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.area-chip{flex:none;border:1px solid rgba(var(--ouro-rgb),.45);background:rgba(var(--acc-rgb),.16);color:var(--tx);font:inherit;font-size:12px;font-weight:650;line-height:1.3;padding:3px 10px;border-radius:99px;cursor:pointer}
+.area-chip:active{transform:scale(.95)}
+.tab span{white-space:nowrap}
+.trava{display:flex;gap:12px;align-items:center;justify-content:space-between;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.09)}
+@media (max-width:360px){.tab{font-size:10px}header h1{font-size:26px}}
+@media (max-height:850px){.auth{padding-top:calc(16px + env(safe-area-inset-top))}.auth-nuvi{width:108px;margin-bottom:2px}.auth h1{font-size:26px}.auth p{margin-bottom:12px}.areas button{padding:8px 4px 7px}.areas button span{font-size:21px}.auth-inst{margin-top:8px;padding-top:12px}}
+@media (max-height:700px){.auth-nuvi{width:90px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="guia.css">
@@ -265,13 +283,21 @@ select option{background:#24081a}
 <div class="auth" id="auth">
  <div class="box">
   <div class="auth-nuvi" id="auth-nuvi"></div>
-  <h1 id="auth-h">Sua agenda de maquiagem, no bolso.</h1>
-  <p id="auth-p">Agenda, clientes, sinal por Pix e aviso na véspera. Entre ou crie sua conta.</p>
+  <div class="marca">Painel da Beleza</div>
+  <h1 id="auth-h">Sua agenda de beleza, no bolso.</h1>
+  <p id="auth-p">Um sisteminha pra cada trabalho. Escolha o seu.</p>
+  <div class="areas" id="auth-areas" role="radiogroup" aria-label="Qual é o seu trabalho?">
+   <button type="button" role="radio" aria-checked="false" data-act="auth-area" data-area="make"><span aria-hidden="true">💄</span>Maquiagem</button>
+   <button type="button" role="radio" aria-checked="false" data-act="auth-area" data-area="cabelo"><span aria-hidden="true">✂️</span>Cabelo</button>
+   <button type="button" role="radio" aria-checked="false" data-act="auth-area" data-area="unhas"><span aria-hidden="true">💅</span>Unhas</button>
+  </div>
+  <div class="hint" id="auth-areas-hint"></div>
   <div class="convite-aviso" id="convite-aviso" hidden>💌 <b>Você foi convidada!</b> Crie a sua conta pra começar.</div>
   <div class="seg" id="auth-seg"><div class="pill"></div><button data-act="auth-mode" data-mode="in" class="on">Entrar</button><button data-act="auth-mode" data-mode="up">Criar conta</button></div>
   <div id="a-quem" hidden><label for="a-nome">Seu nome</label><input id="a-nome" autocomplete="name" maxlength="80" placeholder="Como você se chama">
   <label for="a-zap">Seu WhatsApp</label><input id="a-zap" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(51) 99999-9999"><div class="hint">Usamos pra te dar suporte e chamar sobre o app.</div></div>
   <label for="a-mail">E-mail</label><input id="a-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="voce@email.com">
+  <button type="button" class="link" id="a-outro" data-act="auth-outro" hidden>Usar outro e-mail</button>
   <label for="a-pass">Senha</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
   <div id="a-cod-wrap" hidden><label for="a-cod">Código de convite (se tiver)</label><input id="a-cod" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Pode deixar em branco"></div>
   <div class="err" id="a-err" role="alert"></div>
@@ -284,15 +310,17 @@ select option{background:#24081a}
 
 <div class="app" id="app" hidden>
   <header>
-    <div class="ttl"><h1 id="title">Hoje</h1><div class="sub" id="shopname"></div></div>
+    <div class="ttl"><h1 id="title">Hoje</h1></div>
     <button class="ibtn" data-vip="abrir" id="btn-vip" aria-label="Área VIP" hidden></button>
     <button class="ibtn" data-act="sound" id="btn-sound" aria-label="Som"></button>
     <button class="ibtn" data-act="settings" id="btn-set" aria-label="Ajustes"></button>
+    <div class="loja"><button type="button" class="area-chip" id="area-chip" data-act="areas"></button><div class="sub" id="shopname"></div></div>
   </header>
   <main>
     <section class="screen" id="s-hoje"></section>
     <section class="screen" id="s-agenda"></section>
     <section class="screen" id="s-clientes"></section>
+    <section class="screen" id="s-studio"></section>
     <section class="screen" id="s-numeros"></section>
   </main>
   <div class="fade"></div>
@@ -305,9 +333,12 @@ select option{background:#24081a}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="core.js"></script>
+<script src="areas.js"></script>
 <script src="nuvi.js"></script>
 <script src="guia.js"></script>
 <script src="vip.js"></script>
+<script src="cabelo.js"></script>
+<script src="unhas.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

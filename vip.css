@@ -42,6 +42,49 @@
 .o-item .x{border:1px solid var(--line);width:34px;height:44px;border-radius:12px}
 #o-previa{display:block;width:100%;max-width:320px;margin:16px auto 0;border-radius:16px;border:1px solid var(--line);min-height:120px}
 
+/* cabelo e unhas: esmaltes, fórmulas, calculadora, imagens */
+.prod{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.prod-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.prod-m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-m small{font-size:12px;color:var(--mu)}
+.prod button.badge{font:inherit;font-size:12px;padding:7px 11px;cursor:pointer;background-color:rgba(255,255,255,.04);flex:none}
+.prod .x{border:1px solid var(--line);flex:none}
+.prod .x.armed{background:#e11d48;color:#fff}
+.cor-bola{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.55);box-shadow:inset -4px -5px 8px rgba(0,0,0,.28),inset 3px 3px 6px rgba(255,255,255,.35)}
+.cor-bola.sem{border-style:dashed;box-shadow:none}
+.cor-linha{display:flex;align-items:center;gap:10px}
+.cor-linha input{width:72px;flex:none}
+.previa{display:block;width:100%;max-width:320px;margin:16px auto 0;border-radius:16px;border:1px solid var(--line);min-height:120px}
+.formula{cursor:pointer;white-space:pre-wrap;word-break:break-word}
+.encaixe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(var(--ouro-rgb),.55);background:rgba(var(--ouro-rgb),.08);font-size:13px}
+.calc-item{margin-top:8px;padding:10px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.calc-topo{display:flex;gap:8px;align-items:center}
+.calc-topo .x{flex:none;border:1px solid var(--line);width:34px;height:44px;border-radius:12px}
+.calc-item label{margin:8px 0 4px;font-size:11px}
+#k-res{margin-top:14px}
+#cr-texto{min-height:260px;font-size:15px}
+.ad-fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ad-slot{display:grid;place-items:center;min-height:86px;margin:0;border-radius:16px;border:1px dashed rgba(var(--ouro-rgb),.55);background:rgba(255,255,255,.03);color:var(--tx);font-size:14px;font-weight:650;cursor:pointer;text-align:center}
+.ad-slot.ok{border-style:solid;background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.5)}
+button.vip-entrada{border:1px solid var(--line)}
+
+/* meus sisteminhas e planos */
+.sist{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.sist.on{border-color:rgba(var(--ouro-rgb),.65);background:rgba(var(--acc-rgb),.12)}
+.sist>i{font-style:normal;font-size:28px;flex:none}
+.sist>div:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sist small{font-size:12px;color:var(--mu)}
+.sist small.v{color:var(--ouro)}
+.sist-b{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.aqui{font-size:12px;color:var(--ouro);font-weight:650}
+.plano{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.plano:active{transform:scale(.98)}
+.plano span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.plano small{font-size:12px;color:var(--mu)}
+.plano em{flex:none;font-style:normal;font-weight:750;color:var(--ouro);text-align:right;font-variant-numeric:tabular-nums}
+.plano em i{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--mu)}
+.plano.forte{border-color:rgba(var(--ouro-rgb),.7);background:linear-gradient(180deg,rgba(var(--ouro-rgb),.18),rgba(var(--ouro-rgb),.04))}
+
 /* convite na tela de entrada */
 .convite-aviso{margin:0 0 14px;padding:11px 13px;border-radius:14px;border:1px solid rgba(var(--ouro-rgb),.5);background:rgba(var(--ouro-rgb),.12);text-align:center;font-size:14px}
 
@@ -62,3 +105,5 @@ html[data-tema] nav{background:var(--t-nav)}
 html[data-tema] .toast{background:var(--t-aviso)}
 html[data-tema] select option{background:var(--t-baixo)}
 html[data-tema] .fade{background:linear-gradient(180deg,transparent,var(--bg) 88%)}
+.atalhos{margin-bottom:10px}
+.atalhos .btn{flex:1;font-size:13.5px;padding-left:8px;padding-right:8px}

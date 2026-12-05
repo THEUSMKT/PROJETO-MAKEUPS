@@ -1,5 +1,5 @@
-const CACHE='make-v6';
-const SHELL=['./','index.html','core.js','nuvi.js','guia.js','guia.css','vip.js','vip.css','ui.js','manifest.webmanifest','icon-192.png','icon-512.png',
+const CACHE='make-v7';
+const SHELL=['./','index.html','core.js','areas.js','nuvi.js','guia.js','guia.css','vip.js','vip.css','cabelo.js','unhas.js','ui.js','manifest.webmanifest','icon-192.png','icon-512.png',
   'img/nuvi-corpo.webp','img/nuvi-inteiro.webp','img/nuvi-pata-d.webp','img/nuvi-pata-e.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -9,8 +9,8 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{});return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });
 self.addEventListener('push',e=>{
-  let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'Painel da Make',body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Painel da Make',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'make',data:{url:d.url||'./'}}));
+  let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'Painel da Beleza',body:e.data&&e.data.text()}}
+  e.waitUntil(self.registration.showNotification(d.title||'Painel da Beleza',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'make',data:{url:d.url||'./'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();

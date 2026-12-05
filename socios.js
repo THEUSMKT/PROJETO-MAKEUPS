@@ -11,40 +11,47 @@ const zapURL=(num,texto)=>{let d=digitos(num);if(d.length===10||d.length===11)d=
 const guarda={ler:(s,k)=>{try{return s().getItem(k)||''}catch(e){return''}},por:(s,k,v)=>{try{v?s().setItem(k,v):s().removeItem(k)}catch(e){}}};
 const SESSAO=()=>sessionStorage,LOCAL=()=>localStorage;
 
-/* ---------- mensagens prontas: {nome} {quem} {dias} {link} ---------- */
+/* os três sisteminhas e os preços por mês (os mesmos do app) */
+const AREAS={make:{n:'Maquiagem',i:'💄',coisa:'make',vip:'19,90'},cabelo:{n:'Cabelo',i:'✂️',coisa:'cabelo',vip:'24,90'},unhas:{n:'Unhas',i:'💅',coisa:'unhas',vip:'14,90'}};
+const ORDEM=['make','cabelo','unhas'];
+const VENCENDO=3; // dias
+
+/* ---------- mensagens prontas: {nome} {quem} {dias} {link} {coisa} {icone} {itens} ---------- */
 const MODELOS={
  confirmar:['Falta confirmar o e-mail',[
-  ['Olhar a caixa de entrada','Oi, {nome}! 💗 Aqui é {quem} do Painel da Make. Vi que faltou confirmar o seu e-mail. Dá uma olhada na caixa de entrada e no spam. Se não achar, me avisa que eu te ajudo 😉'],
-  ['Conta quase pronta','Oi, {nome}! Sua conta no Painel da Make está quase pronta ✨ Só falta tocar no link que chegou no seu e-mail. Depois é entrar aqui: {link}']]],
+  ['Olhar a caixa de entrada','Oi, {nome}! 💗 Aqui é {quem} do Painel da Beleza. Vi que faltou confirmar o seu e-mail. Dá uma olhada na caixa de entrada e no spam. Se não achar, me avisa que eu te ajudo 😉'],
+  ['Conta quase pronta','Oi, {nome}! Sua conta no Painel da Beleza está quase pronta ✨ Só falta tocar no link que chegou no seu e-mail. Depois é entrar aqui: {link}']]],
  nunca:['Criou a conta e não entrou',[
-  ['Oferecer ajuda pra começar','Oi, {nome}! 💗 Aqui é {quem} do Painel da Make. Vi que sua conta está criada, mas você ainda não entrou. Quer uma mãozinha pra começar? É rapidinho: {link}'],
-  ['Agenda te esperando','Oi, {nome}! Sua agenda de make está te esperando ✨ Entre com o seu e-mail aqui: {link}\nSe travar em alguma coisa, me chama que eu te ajudo.']]],
+  ['Oferecer ajuda pra começar','Oi, {nome}! 💗 Aqui é {quem} do Painel da Beleza. Vi que sua conta está criada, mas você ainda não entrou. Quer uma mãozinha pra começar? É rapidinho: {link}'],
+  ['Agenda te esperando','Oi, {nome}! Sua agenda de {coisa} está te esperando ✨ Entre com o seu e-mail aqui: {link}\nSe travar em alguma coisa, me chama que eu te ajudo.']]],
  leve:['Parada há 2 ou 3 dias',[
-  ['Anotar a semana','Oi, {nome}! 💗 Aqui é {quem} do Painel da Make. Tudo certo por aí? Já anotou os atendimentos desta semana? {link}'],
+  ['Anotar a semana','Oi, {nome}! 💗 Aqui é {quem} do Painel da Beleza. Tudo certo por aí? Já anotou os atendimentos desta semana? {link}'],
   ['Conferir amanhã','{nome}, tira 1 minutinho hoje pra conferir a agenda de amanhã no app ✨ {link}'],
   ['Confirmar cliente','Oi, {nome}! Tem cliente pra confirmar esses dias? No app você manda a mensagem de confirmação em um toque 😉 {link}']]],
  media:['Parada há 4 a 7 dias',[
-  ['Ficou com dúvida?','Oi, {nome}! Aqui é {quem} do Painel da Make. Faz {dias} dias que você não aparece por lá 👀 Ficou alguma dúvida? Me conta que eu te ajudo.'],
-  ['Organizar a semana','{nome}, bora organizar a semana? Anote os próximos atendimentos e deixe tudo num lugar só 💄 {link}'],
+  ['Ficou com dúvida?','Oi, {nome}! Aqui é {quem} do Painel da Beleza. Faz {dias} dias que você não aparece por lá 👀 Ficou alguma dúvida? Me conta que eu te ajudo.'],
+  ['Organizar a semana','{nome}, bora organizar a semana? Anote os próximos atendimentos e deixe tudo num lugar só {icone} {link}'],
   ['Pix do sinal','Oi, {nome}! Você já testou o Pix do sinal no app? Ajuda um monte contra furo de cliente 💸 {link}']]],
  longa:['Parada há 8 a 14 dias',[
-  ['O que faltou?','Oi, {nome}! Aqui é {quem} do Painel da Make. Faz {dias} dias que não te vejo por lá 🥹 O que faltou no app pra te ajudar de verdade? Sua opinião vale ouro.'],
+  ['O que faltou?','Oi, {nome}! Aqui é {quem} do Painel da Beleza. Faz {dias} dias que não te vejo por lá 🥹 O que faltou no app pra te ajudar de verdade? Sua opinião vale ouro.'],
   ['Voltar hoje','Oi, {nome}! Que tal voltar hoje? Cadastre só o seu próximo atendimento e vá no seu ritmo ✨ {link}']]],
  sumida:['Parada há 15 dias ou mais',[
-  ['Mostrar de novo','Oi, {nome}! 💗 Aqui é {quem} do Painel da Make. Faz um tempinho que você não entra. Quer que eu te mostre de novo, em 5 minutinhos, como ele pode te poupar trabalho?'],
-  ['Por que parou?','{nome}, tudo bem? Estou melhorando o Painel da Make e queria te ouvir: o que fez você parar de usar? Pode ser bem sincera 🙏']]]
+  ['Mostrar de novo','Oi, {nome}! 💗 Aqui é {quem} do Painel da Beleza. Faz um tempinho que você não entra. Quer que eu te mostre de novo, em 5 minutinhos, como ele pode te poupar trabalho?'],
+  ['Por que parou?','{nome}, tudo bem? Estou melhorando o Painel da Beleza e queria te ouvir: o que fez você parar de usar? Pode ser bem sincera 🙏']]],
+ renovar:['Plano acabando',[
+  ['Lembrar de renovar','Oi, {nome}! 💗 Aqui é {quem} do Painel da Beleza. Passando pra avisar: {itens}. Quer renovar por mais 1 mês? É só me responder por aqui 😉']]]
 };
 const faixa=p=>!p.confirmada?'confirmar':!p.ultimo?'nunca':p.parada<=3?'leve':p.parada<=7?'media':p.parada<=14?'longa':'sumida';
 const primeiro=n=>String(n||'').trim().split(/\s+/)[0];
 function preencher(modelo,p,eu){
- const nome=primeiro(p.nome),v={nome,dias:String(p.parada),link:APP,quem:eu?eu+',':'a equipe'};
+ const nome=primeiro(p.nome),g=AREAS[p.area_gratis]||AREAS.make,v={nome,dias:String(p.parada),link:APP,quem:eu?eu+',':'a equipe',coisa:g.coisa,icone:g.i,itens:listaVencendo(p)};
  let t=modelo;
  if(!nome)t=t.replace(/, \{nome\}/g,'').replace(/^\{nome\}, (.)/,(m,l)=>l.toUpperCase());
- return t.replace(/\{(nome|dias|link|quem)\}/g,(m,k)=>v[k]);
+ return t.replace(/\{(nome|dias|link|quem|coisa|icone|itens)\}/g,(m,k)=>v[k]);
 }
 
 /* ---------- banco ---------- */
-const ERROS={senha:'Senha errada. Confira as letras maiúsculas.',espere:'Muitas tentativas erradas. Espere uns 15 minutos.',whatsapp:'Número inválido. Use DDD + número.',pessoa:'Essa conta não existe mais.'};
+const ERROS={gratis:'Esse é o sisteminha grátis dela: não precisa de acesso.',item:'O banco não reconheceu o pedido. Atualize a página.',senha:'Senha errada. Confira as letras maiúsculas.',espere:'Muitas tentativas erradas. Espere uns 15 minutos.',whatsapp:'Número inválido. Use DDD + número.',pessoa:'Essa conta não existe mais.'};
 let senha='',pessoas=[],hoje='',filtro='todas',lidoEm=0,atual=null;
 async function chamar(fn,corpo){
  let r;
@@ -62,22 +69,44 @@ async function carregar(){
 
 /* ---------- tela ---------- */
 const curta=d=>d.slice(8,10)+'/'+d.slice(5,7)+(d.slice(0,4)===hoje.slice(0,4)?'':'/'+d.slice(2,4));
-const restam=p=>Math.round((Date.parse(p.vip_ate)-Date.parse(hoje))/864e5);
+const falta=d=>Math.round((Date.parse(d)-Date.parse(hoje))/864e5);
 const diasDe=data=>Math.max(0,Math.round((Date.parse(hoje)-Date.parse(data))/864e5));
 const parada=p=>p.parada>=2;
-const FILTROS=[['todas','Todas',()=>true],['paradas','Paradas 2+ dias',parada],['ativas','Ativas',p=>!parada(p)&&!!p.ultimo],['vip','👑 VIP',p=>!!p.vip_ate]];
+const plano=(p,a)=>(p.planos&&p.planos[a])||{};
+const temAcesso=(p,a)=>p.area_gratis===a||!!plano(p,a).acesso_ate;
+const quantos=p=>ORDEM.filter(a=>temAcesso(p,a)).length;
+const temVip=p=>ORDEM.some(a=>plano(p,a).vip_ate);
+/* o que está pra acabar (acesso pago ou VIP), do mais urgente pro menos */
+const vencendo=p=>ORDEM.flatMap(a=>{const x=plano(p,a),l=[];
+ if(a!==p.area_gratis&&x.acesso_ate&&falta(x.acesso_ate)<=VENCENDO)l.push({a,tipo:'acesso',ate:x.acesso_ate});
+ if(x.vip_ate&&falta(x.vip_ate)<=VENCENDO)l.push({a,tipo:'vip',ate:x.vip_ate});return l}).sort((x,y)=>falta(x.ate)-falta(y.ate));
+const quandoAcaba=d=>{const r=falta(d);return r<=0?'acaba hoje':r===1?'acaba amanhã':'acaba em '+r+' dias'};
+const listaVencendo=p=>vencendo(p).map(v=>(v.tipo==='vip'?'seu VIP '+AREAS[v.a].n:'seu acesso a '+AREAS[v.a].n)+' '+quandoAcaba(v.ate)).join(' e ');
+const prazo=(ate,desde)=>{const r=falta(ate),n=desde?diasDe(desde):null;
+ return(r<=0?'acaba hoje':r===1?'falta 1 dia':'faltam '+r+' dias')+' (até '+curta(ate)+')'+(n===null?'':n===0?' · começou hoje':' · ativo há '+dia(n))};
+const primeiroFim=(p,f)=>Math.min(...f(p).map(falta),9999);
+const fimVip=p=>ORDEM.map(a=>plano(p,a).vip_ate).filter(Boolean);
+const FILTROS=[['todas','Todas',()=>true],['paradas','Paradas 2+ dias',parada],['ativas','Ativas',p=>!parada(p)&&!!p.ultimo],['vip','👑 VIP',temVip],['vencendo','⏳ Acabando',p=>vencendo(p).length>0],
+ ...ORDEM.map(a=>[a,AREAS[a].i+' '+AREAS[a].n,p=>temAcesso(p,a)])];
 function selo(p){
  const c=p.parada>=8?'bad':p.parada>=2?'warn':'ok';
  const t=!p.ultimo?'Nunca entrou':p.parada===0?'Acessou hoje':p.parada===1?'Acessou ontem':'Parada há '+dia(p.parada);
  return`<span class="selo ${!p.ultimo&&c==='ok'?'warn':c}">${t}</span>`;
 }
-const rotuloVip=p=>p.vip_ate?'👑 Somar +1 mês de VIP':'👑 Ativar VIP (1 mês)';
+function linhaArea(p,a){
+ const x=plano(p,a),ac=temAcesso(p,a);
+ const acesso=p.area_gratis===a?'<span class="tag gratis">Grátis dela</span>'
+  :x.acesso_ate?`<span class="tag ${falta(x.acesso_ate)<=VENCENDO?'alerta':'gratis'}">Acesso: ${esc(prazo(x.acesso_ate,x.acesso_desde))}</span>`
+  :'<span class="tag">Sem acesso</span>';
+ const vip=x.vip_ate?`<span class="tag ${falta(x.vip_ate)<=VENCENDO?'alerta':'fogo'}">👑 VIP: ${esc(prazo(x.vip_ate,x.vip_desde))}</span>`:'';
+ const aviso=x.vip_ate&&!ac?'<span class="tag alerta">⚠️ VIP sem acesso: libere o acesso</span>':'';
+ return`<div class="sis${ac?'':' fechado'}" data-sis="${a}"><b>${AREAS[a].i} ${AREAS[a].n}</b><div class="tags">${acesso}${vip}${aviso}</div></div>`;
+}
 function cartao(p){
  const desde=diasDe(p.desde),tags=[];
  tags.push(`<span class="tag">${p.ultimo?(desde===0?'Começou hoje':'Usa há '+dia(desde)):'Conta criada '+(desde===0?'hoje':'há '+dia(desde))}</span>`);
  tags.push(`<span class="tag${p.sequencia>0?' fogo':''}">${p.sequencia>0?'🔥 Sequência: '+dia(p.sequencia):'Sem sequência'}</span>`);
  if(p.dias>0)tags.push(`<span class="tag">Abriu em ${dia(p.dias)}</span>`);
- if(p.vip_ate){const r=restam(p);tags.push(`<span class="tag ${r<=2?'alerta':'fogo'}">👑 VIP: ${r<=0?'acaba hoje':r===1?'falta 1 dia':'faltam '+r+' dias'} (até ${esc(curta(p.vip_ate))})</span>`)}
  if(!p.confirmada)tags.push('<span class="tag alerta">E-mail não confirmado</span>');
  if(p.contatada){const n=diasDe(p.contatada);tags.push(`<span class="tag">✓ Chamada ${n===0?'hoje':'há '+dia(n)}</span>`)}
  return`<article class="card" data-id="${esc(p.id)}">
@@ -85,7 +114,8 @@ function cartao(p){
    <div class="sub">${p.studio?esc(p.studio)+' · ':''}${esc(p.email)}</div>
    <div class="sub">${p.whatsapp?'WhatsApp: '+esc(fone(p.whatsapp)):'Sem WhatsApp salvo'}</div></div>${selo(p)}</div>
   <div class="tags">${tags.join('')}</div>
-  <div class="acoes">${parada(p)?'<button type="button" class="btn" data-faz="msg">💬 Chamar no WhatsApp</button>':''}<button type="button" class="mini" data-faz="vip">${rotuloVip(p)}</button><button type="button" class="mini" data-faz="ficha">Editar contato</button></div>
+  <div class="sistemas"><div class="sub">Sisteminhas liberados: <strong>${quantos(p)} de 3</strong></div>${ORDEM.map(a=>linhaArea(p,a)).join('')}</div>
+  <div class="acoes">${parada(p)?'<button type="button" class="btn" data-faz="msg">💬 Chamar no WhatsApp</button>':''}${vencendo(p).length?'<button type="button" class="btn ouro" data-faz="renovar">⏳ Lembrar de renovar</button>':''}<button type="button" class="mini" data-faz="planos">💳 Liberar planos</button><button type="button" class="mini" data-faz="ficha">Editar contato</button></div>
  </article>`;
 }
 function desenhar(){
@@ -93,6 +123,7 @@ function desenhar(){
  $('#atualizado').textContent='Atualizado às '+new Date(lidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
  const n=f=>pessoas.filter(f).length;
  $('#nums').innerHTML=[[pessoas.length,'contas'],[n(p=>p.ultimo&&p.parada===0),'hoje'],[n(parada),'paradas 2+'],[n(p=>!p.ultimo),'nunca entrou']].map(([v,t])=>`<div class="num"><b>${v}</b><span>${t}</span></div>`).join('');
+ $('#porarea').textContent=ORDEM.map(a=>`${AREAS[a].i} ${n(p=>temAcesso(p,a))}`).join('   ')+`   👑 ${n(temVip)} com VIP   ➕ ${n(p=>quantos(p)>1)} com 2 ou mais`;
  $('#filtros').innerHTML=FILTROS.map(([k,t,f])=>`<button type="button" data-filtro="${k}" class="${k===filtro?'on':''}">${t} (${n(f)})</button>`).join('');
  listar();
 }
@@ -101,8 +132,12 @@ function listar(){
  const f=FILTROS.find(x=>x[0]===filtro)[2];
  const L=pessoas.filter(p=>f(p)&&(!q||[p.nome,p.studio,p.email].some(v=>String(v||'').toLowerCase().includes(q))||(qd.length>=4&&digitos(p.whatsapp).includes(qd))));
  const chamadaHoje=p=>p.contatada===hoje?1:0;
- L.sort(filtro==='vip'?(a,b)=>restam(a)-restam(b):filtro==='paradas'?(a,b)=>chamadaHoje(a)-chamadaHoje(b)||a.parada-b.parada:(a,b)=>a.parada-b.parada||b.sequencia-a.sequencia);
- $('#lista').innerHTML=L.length?L.map(cartao).join(''):`<div class="vazio">${q?'Ninguém com essa busca.':filtro==='paradas'?'Ninguém parada há 2 dias ou mais 🎉':filtro==='vip'?'Ninguém com VIP ativo agora.':'Nenhuma conta por aqui ainda.'}</div>`;
+ L.sort(filtro==='vip'?(a,b)=>primeiroFim(a,fimVip)-primeiroFim(b,fimVip)
+  :filtro==='vencendo'?(a,b)=>chamadaHoje(a)-chamadaHoje(b)||falta(vencendo(a)[0].ate)-falta(vencendo(b)[0].ate)
+  :filtro==='paradas'?(a,b)=>chamadaHoje(a)-chamadaHoje(b)||a.parada-b.parada
+  :(a,b)=>a.parada-b.parada||b.sequencia-a.sequencia);
+ const nada={paradas:'Ninguém parada há 2 dias ou mais 🎉',vip:'Ninguém com VIP ativo agora.',vencendo:'Nada acabando nos próximos '+VENCENDO+' dias 🎉'};
+ $('#lista').innerHTML=L.length?L.map(cartao).join(''):`<div class="vazio">${q?'Ninguém com essa busca.':nada[filtro]||(AREAS[filtro]?'Ninguém com esse sisteminha ainda.':'Nenhuma conta por aqui ainda.')}</div>`;
 }
 
 /* ---------- mensagem de follow-up ---------- */
@@ -114,12 +149,13 @@ function escreverMsg(){
  const [k,i]=$('#modelo').value.split(':');
  $('#texto').value=preencher(MODELOS[k][1][+i][1],atual,$('#assina').value.trim());ligarZap();
 }
-function abrirMsg(p){
+function abrirMsg(p,renovar){
  atual=p;
- $('#msg-t').textContent='Chamar '+(primeiro(p.nome)||p.email);
- $('#msg-sub').textContent=(p.ultimo?'Parada há '+dia(p.parada):'Ainda não entrou no app')+(p.whatsapp?' · '+fone(p.whatsapp):' · sem WhatsApp salvo');
+ const acabando=vencendo(p).length>0;
+ $('#msg-t').textContent=(renovar?'Renovar: ':'Chamar ')+(primeiro(p.nome)||p.email);
+ $('#msg-sub').textContent=(renovar?listaVencendo(p):!p.ultimo?'Ainda não entrou no app':p.parada===0?'Acessou hoje':p.parada===1?'Acessou ontem':'Parada há '+dia(p.parada))+(p.whatsapp?' · '+fone(p.whatsapp):' · sem WhatsApp salvo');
  $('#assina').value=guarda.ler(LOCAL,'make-socios-assina');
- const sugerida=faixa(p),ordem=[sugerida,...Object.keys(MODELOS).filter(k=>k!==sugerida)];
+ const sugerida=renovar&&acabando?'renovar':faixa(p),ordem=[sugerida,...Object.keys(MODELOS).filter(k=>k!==sugerida&&(k!=='renovar'||acabando))];
  $('#modelo').innerHTML=ordem.map(k=>`<optgroup label="${esc(MODELOS[k][0]+(k===sugerida?' (indicada)':''))}">${MODELOS[k][1].map((m,i)=>`<option value="${k}:${i}">${esc(m[0])}</option>`).join('')}</optgroup>`).join('');
  $('#msg-aviso').textContent='';escreverMsg();$('#msg').showModal();
 }
@@ -128,58 +164,117 @@ async function marcarChamada(p){
  try{await chamar('socios_chamei',{senha,pessoa:p.id})}catch(e){$('#msg-aviso').textContent='Não consegui marcar como chamada: '+e.message}
 }
 
-/* ---------- VIP pago (R$ 19,90 por mês): cada ativação soma 1 mês; dois toques pra não ativar sem querer ---------- */
-async function liberarVip(p,b){
- if(!b.dataset.certeza){
-  b.dataset.certeza='1';b.textContent='Toque de novo pra confirmar';
-  setTimeout(()=>{delete b.dataset.certeza;b.textContent=rotuloVip(p)},4000);return;
- }
+/* ---------- planos pagos: cada toque em + vale 1 mês; dois toques pra não mexer sem querer ---------- */
+function ajuste(titulo,preco,item,podeTirar,nome=titulo){
+ return`<div class="ajuste"><span>${titulo}<small>${preco}</small></span>
+  <button type="button" class="mini" data-item="${item}" data-m="-1" data-rotulo="−1" aria-label="Tirar 1 mês: ${nome}"${podeTirar?'':' disabled'}>−1</button>
+  <button type="button" class="mini mais" data-item="${item}" data-m="1" data-rotulo="+1 mês" aria-label="Somar 1 mês: ${nome}">+1 mês</button></div>`;
+}
+function pintarPlanos(){
+ const p=atual;
+ $('#pl-t').textContent='Planos de '+(primeiro(p.nome)||p.email);
+ $('#pl-sub').textContent=p.email+' · '+quantos(p)+' de 3 sisteminhas liberados';
+ $('#pl-areas').innerHTML=ORDEM.map(a=>{
+  const x=plano(p,a),g=p.area_gratis===a;
+  return`<div class="plano-area" data-sis="${a}"><b>${AREAS[a].i} ${AREAS[a].n}</b>
+   <div class="sub">${g?'Acesso: grátis dela, pra sempre':x.acesso_ate?'Acesso: '+esc(prazo(x.acesso_ate,x.acesso_desde)):'Sem acesso'}<br>${x.vip_ate?'VIP: '+esc(prazo(x.vip_ate,x.vip_desde)):'Sem VIP'}</div>
+   ${g?'':ajuste('Acesso','+ R$ 9,90/mês','acesso_'+a,!!x.acesso_ate,'acesso '+AREAS[a].n)}
+   ${ajuste('VIP','R$ '+AREAS[a].vip+'/mês','vip_'+a,!!x.vip_ate,'VIP '+AREAS[a].n)}</div>`}).join('');
+ const algumPago=ORDEM.some(a=>a!==p.area_gratis&&plano(p,a).acesso_ate);
+ $('#pl-pacotes').innerHTML=ajuste('Os 3 sisteminhas','R$ 14,90/mês','acesso_todos',algumPago)+ajuste('Tudo Liberado (3 + os 3 VIPs)','R$ 49,90/mês','tudo',algumPago||temVip(p));
+ $('#pl-gratis').value=p.area_gratis;
+}
+function abrirPlanos(p){atual=p;$('#pl-erro').textContent='';$('#pl-aviso').textContent='';pintarPlanos();$('#planos').showModal()}
+function certeza(b,rotulo){
+ if(b.dataset.certeza)return true;
+ b.dataset.certeza='1';b.textContent='Confirmar?';
+ setTimeout(()=>{delete b.dataset.certeza;b.textContent=rotulo},4000);return false;
+}
+const NOMES_ITEM=item=>item==='tudo'?'Tudo Liberado':item==='acesso_todos'?'os 3 sisteminhas':(item.startsWith('vip_')?'VIP ':'acesso ')+AREAS[item.split('_')[1]].n;
+async function ajustar(b){
+ if(!certeza(b,b.dataset.rotulo))return;
+ const p=atual,item=b.dataset.item,meses=+b.dataset.m;
+ b.disabled=true;$('#pl-erro').textContent='';$('#pl-aviso').textContent='';
+ try{
+  const r=await chamar('socios_ajustar',{senha,pessoa:p.id,item,meses});
+  p.area_gratis=r.area_gratis;p.planos=r.planos;desenhar();pintarPlanos();
+  $('#pl-aviso').textContent=(meses>0?'Somei 1 mês: ':'Tirei 1 mês: ')+NOMES_ITEM(item)+' ✓';
+ }catch(e){b.disabled=false;delete b.dataset.certeza;b.textContent=b.dataset.rotulo;$('#pl-erro').textContent=e.message}
+}
+async function trocarGratis(){
+ const p=atual,b=$('#pl-trocar'),nova=$('#pl-gratis').value;
+ $('#pl-erro').textContent='';$('#pl-aviso').textContent='';
+ if(nova===p.area_gratis){$('#pl-aviso').textContent='Esse já é o grátis dela.';return}
+ if(!certeza(b,'Trocar'))return;
  b.disabled=true;
- try{const r=await chamar('socios_liberar_vip',{senha,pessoa:p.id});p.vip_ate=r.vip_ate;listar();$('#atualizado').textContent='VIP de '+(primeiro(p.nome)||p.email)+' liberado até '+curta(r.vip_ate)+' ✓'}
- catch(e){b.disabled=false;$('#atualizado').textContent=e.message}
+ try{
+  await chamar('socios_area_gratis',{senha,pessoa:p.id,nova});
+  p.area_gratis=nova;desenhar();pintarPlanos();$('#pl-aviso').textContent='Agora o grátis dela é '+AREAS[nova].n+' ✓';
+ }catch(e){$('#pl-erro').textContent=e.message}
+ b.disabled=false;delete b.dataset.certeza;b.textContent='Trocar';
 }
 
-/* ---------- convite com 1 semana de VIP: um link por pessoa ---------- */
-const linkPresente=c=>APP+'presente.html?c='+c;
+/* ---------- presentes: um link por pessoa ---------- */
+const PRESENTES={
+ pac_semana:{nome:'3 sisteminhas por 1 semana',pagina:'presente-semana.html',img:'previa-presente-semana.jpg',args:{pacote_alvo:'semana'},
+  oferta:'1 semana com os 3 sisteminhas liberados (maquiagem, cabelo e unhas) ✨\n\nÉ só abrir esse link (vale também se você já tem conta):'},
+ pac_mes:{nome:'3 sisteminhas por 1 mês',pagina:'presente-mes.html',img:'previa-presente-mes.jpg',args:{pacote_alvo:'mes'},
+  oferta:'1 mês com os 3 sisteminhas liberados (maquiagem, cabelo e unhas) ✨\n\nÉ só abrir esse link (vale também se você já tem conta):'},
+ vip_make:{nome:'1 semana de VIP · Maquiagem',pagina:'presente.html',img:'previa-presente.jpg',args:{area_alvo:'make'},
+  oferta:'1 semana de VIP no app que organiza agenda, clientes e Pix de maquiadora ✨\n\nÉ só criar a sua conta por esse link:'},
+ vip_cabelo:{nome:'1 semana de VIP · Cabelo',pagina:'presente-cabelo.html',img:'previa-presente-cabelo.jpg',args:{area_alvo:'cabelo'},
+  oferta:'1 semana de VIP no app que organiza agenda, fórmulas e Pix de quem faz cabelo ✨\n\nÉ só criar a sua conta por esse link:'},
+ vip_unhas:{nome:'1 semana de VIP · Unhas',pagina:'presente-unhas.html',img:'previa-presente-unhas.jpg',args:{area_alvo:'unhas'},
+  oferta:'1 semana de VIP no app que organiza agenda, esmaltes e Pix de quem faz unhas ✨\n\nÉ só criar a sua conta por esse link:'}
+};
+const tipoDe=c=>c.pacote?'pac_'+c.pacote:'vip_'+(c.area||'make');
 let presenteZap='';
-function textoPresente(codigo,nome){
- const n=primeiro(nome),eu=guarda.ler(LOCAL,'make-socios-assina');
- return`Oi${n?', '+n:''}! 💗 Aqui é ${eu?eu+',':'a equipe'} do Painel da Make. Separei um presente pra você: 1 semana de VIP no app que organiza agenda, clientes e Pix de maquiadora ✨\n\nÉ só criar a sua conta por esse link:\n${linkPresente(codigo)}`;
+function textoPresente(tipo,codigo,nome){
+ const n=primeiro(nome),eu=guarda.ler(LOCAL,'make-socios-assina'),t=PRESENTES[tipo];
+ return`Oi${n?', '+n:''}! 💗 Aqui é ${eu?eu+',':'a equipe'} do Painel da Beleza. Separei um presente pra você: ${t.oferta}\n${APP+t.pagina}?c=${codigo}`;
 }
 function ligarPresente(){
  const a=$('#p-enviar');a.href=zapURL(presenteZap,$('#p-texto').value);
  a.textContent=presenteZap?'Mandar no WhatsApp':'Escolher o contato no WhatsApp';
 }
-function mostrarPresente(codigo,nome){
- $('#p-texto').value=textoPresente(codigo,nome);ligarPresente();$('#p-pronto').hidden=false;$('#p-aviso').textContent='';
+function mostrarPresente(tipo,codigo,nome){
+ $('#p-previa').src='img/'+PRESENTES[tipo].img;
+ $('#p-texto').value=textoPresente(tipo,codigo,nome);ligarPresente();$('#p-pronto').hidden=false;$('#p-aviso').textContent='';
+}
+function explicarTipo(){
+ $('#p-regra').textContent=$('#p-tipo').value.startsWith('pac_')
+  ?'Cada link vale para uma pessoa só, com conta nova ou que já tem conta. Libera o acesso (sem VIP) e o tempo começa quando ela entrar.'
+  :'Cada link vale para uma conta nova. A semana começa quando ela confirmar o e-mail.';
+ $('#p-pronto').hidden=true;$('#p-aviso').textContent='';
 }
 let convites=[];
 async function listarPresentes(){
  try{
   convites=(await chamar('socios_presentes',{senha})).convites||[];
-  $('#p-lista').innerHTML=convites.length?convites.map((c,i)=>`<div class="convite"><div><b>${esc(c.para||'Sem nome')}</b><div class="sub">${c.usado?'usado em '+esc(curta(c.usado))+(c.email?' por '+esc(c.email):''):'criado em '+esc(curta(c.criado))+' · ainda não usado'}</div></div>${c.usado?'<span class="selo ok">Usado ✓</span>':`<button type="button" class="mini" data-convite="${i}">Ver mensagem</button>`}</div>`).join(''):'<div class="sub">Nenhum convite criado ainda.</div>';
+  $('#p-lista').innerHTML=convites.length?convites.map((c,i)=>`<div class="convite"><div><b>${esc(c.para||'Sem nome')}</b><div class="sub">${esc(PRESENTES[tipoDe(c)].nome)}</div><div class="sub">${c.usado?'usado em '+esc(curta(c.usado))+(c.email?' por '+esc(c.email):''):'criado em '+esc(curta(c.criado))+' · ainda não usado'}</div></div>${c.usado?'<span class="selo ok">Usado ✓</span>':`<button type="button" class="mini" data-convite="${i}">Ver mensagem</button>`}</div>`).join(''):'<div class="sub">Nenhum presente criado ainda.</div>';
  }catch(e){$('#p-lista').innerHTML=`<div class="err">${esc(e.message)}</div>`}
 }
 function abrirPresente(){
- presenteZap='';$('#p-nome').value='';$('#p-zap').value='';$('#p-erro').textContent='';$('#p-aviso').textContent='';$('#p-pronto').hidden=true;
+ presenteZap='';$('#p-nome').value='';$('#p-zap').value='';$('#p-erro').textContent='';explicarTipo();
  $('#p-lista').innerHTML='<div class="sub">Carregando…</div>';$('#presente').showModal();listarPresentes();
 }
 async function criarPresente(){
- const b=$('#p-criar'),nome=$('#p-nome').value.trim(),zap=digitos($('#p-zap').value);
+ const b=$('#p-criar'),nome=$('#p-nome').value.trim(),zap=digitos($('#p-zap').value),tipo=$('#p-tipo').value;
  if(zap&&(zap.length<10||zap.length>13)){$('#p-erro').textContent=ERROS.whatsapp;return}
  b.disabled=true;$('#p-erro').textContent='';
  try{
-  const r=await chamar('socios_presente',{senha,para_quem:nome});
-  presenteZap=zap;mostrarPresente(r.codigo,nome);listarPresentes();
+  const r=await chamar('socios_presente',{senha,para_quem:nome,...PRESENTES[tipo].args});
+  presenteZap=zap;mostrarPresente(tipo,r.codigo,nome);listarPresentes();
  }catch(e){$('#p-erro').textContent=e.message}
  b.disabled=false;
 }
 $('#presentear').addEventListener('click',abrirPresente);
+$('#p-tipo').addEventListener('change',explicarTipo);
 $('#p-criar').addEventListener('click',criarPresente);
 $('#p-texto').addEventListener('input',ligarPresente);
 $('#p-lista').addEventListener('click',e=>{
  const b=e.target.closest('[data-convite]');if(!b)return;
- const c=convites[+b.dataset.convite];presenteZap='';mostrarPresente(c.codigo,c.para);$('#p-pronto').scrollIntoView({block:'nearest'});
+ const c=convites[+b.dataset.convite];presenteZap='';mostrarPresente(tipoDe(c),c.codigo,c.para);$('#p-pronto').scrollIntoView({block:'nearest'});
 });
 $('#p-copiar').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText($('#p-texto').value);$('#p-aviso').textContent='Mensagem copiada ✓'}
@@ -203,7 +298,7 @@ async function salvarFicha(){
 function sair(msg){
  senha='';pessoas=[];guarda.por(SESSAO,'make-socios','');
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- $('#lista').innerHTML='';$('#nums').innerHTML='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];
+ $('#lista').innerHTML='';$('#nums').innerHTML='';$('#porarea').textContent='';$('#pl-areas').innerHTML='';$('#pl-sub').textContent='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];
  $('#painel').hidden=true;$('#porta').hidden=false;$('#senha').value='';$('#erro').textContent=msg||'';
 }
 async function entrar(s){
@@ -226,8 +321,11 @@ $('#filtros').addEventListener('click',e=>{const b=e.target.closest('[data-filtr
 $('#lista').addEventListener('click',e=>{
  const b=e.target.closest('[data-faz]');if(!b)return;
  const p=pessoas.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!p)return;
- if(b.dataset.faz==='vip')liberarVip(p,b);else(b.dataset.faz==='msg'?abrirMsg:abrirFicha)(p);
+ const f=b.dataset.faz;
+ if(f==='planos')abrirPlanos(p);else if(f==='ficha')abrirFicha(p);else abrirMsg(p,f==='renovar');
 });
+$('#planos').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b&&!b.disabled)ajustar(b)});
+$('#pl-trocar').addEventListener('click',trocarGratis);
 $('#modelo').addEventListener('change',escreverMsg);
 $('#assina').addEventListener('input',()=>{guarda.por(LOCAL,'make-socios-assina',$('#assina').value.trim());escreverMsg()});
 $('#texto').addEventListener('input',ligarZap);

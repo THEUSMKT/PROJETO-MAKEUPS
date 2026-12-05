@@ -6,17 +6,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#14030d">
 <title>Presente pra você: 1 semana de VIP 🎁</title>
-<meta name="description" content="Painel da Make, a agenda das maquiadoras 💄 Clientes, noivas, Pix do sinal e lembretes. Crie a sua conta e ganhe 1 semana de VIP.">
+<meta name="description" content="Painel da Beleza, a agenda das maquiadoras 💄 Clientes, noivas, Pix do sinal e lembretes.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Painel da Make">
+<meta property="og:site_name" content="Painel da Beleza">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="🎁 Presente pra você: 1 semana de VIP">
-<meta property="og:description" content="Painel da Make, a agenda das maquiadoras 💄 Clientes, noivas, Pix do sinal e lembretes.">
+<meta property="og:description" content="Painel da Beleza, a agenda das maquiadoras 💄 Clientes, noivas, Pix do sinal e lembretes.">
 <meta property="og:image" content="https://theusmkt.github.io/PROJETO-MAKEUPS/img/previa-presente.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A Nuvi, mascote do Painel da Make, com a agenda de uma maquiadora e 1 semana de VIP de presente">
+<meta property="og:image:alt" content="A Nuvi, mascote do Painel da Beleza: 1 semana de VIP na maquiagem de presente">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -26,13 +26,13 @@ a{display:inline-block;border-radius:13px;padding:13px 24px;font-weight:700;colo
 </style>
 </head>
 <body>
-<img src="img/previa-presente.jpg" width="1200" height="630" alt="Painel da Make: 1 semana de VIP de presente">
+<img src="img/previa-presente.jpg" width="1200" height="630" alt="Painel da Beleza: 1 semana de VIP na maquiagem de presente">
 <a id="abrir" href="./">Abrir meu presente 🎁</a>
 <script>
 // leva o código do presente para o app; os apps de mensagem só leem as etiquetas lá de cima
 (function(){
  var c=(new URLSearchParams(location.search).get('c')||'').trim().toLowerCase();
- var destino=/^[a-z0-9]{12}$/.test(c)?'./?presente='+c:'./';
+ var destino=/^[a-z0-9]{12}$/.test(c)?'./?presente='+c+'&s=make':'./';
  document.getElementById('abrir').href=destino;
  location.replace(destino);
 })();

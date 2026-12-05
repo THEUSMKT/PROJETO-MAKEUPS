@@ -155,9 +155,9 @@ const icsFold=l=>{const out=[];let s=l;while(s.length>73){out.push(s.slice(0,73)
 MK.buildICS=(a,brand)=>{
   const s=new Date(a.starts_at),e=new Date(+s+a.duration_min*60000);
   const f=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Painel da Make//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Painel da Beleza//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
    'UID:'+a.id+'@painel-make','DTSTAMP:'+f(new Date()),'DTSTART:'+f(s),'DTEND:'+f(e),
-   'SUMMARY:'+icsEsc((a.service||'Maquiagem')+' — '+a.client_name),
+   'SUMMARY:'+icsEsc((a.service||'Atendimento')+' — '+a.client_name),
    'LOCATION:'+icsEsc(a.location||''),
    'DESCRIPTION:'+icsEsc([brand||'',a.notes||''].filter(Boolean).join('\n')),
    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Amanhã: '+icsEsc(a.client_name),'END:VALARM',
