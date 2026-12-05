@@ -63,7 +63,10 @@ const loadCache=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null'),s=
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(h,w,t)=>'#'+hex2rgb(h).map(v=>Math.round(v+(w-v)*t).toString(16).padStart(2,'0')).join('');
 function applyBrand(prev){
- const h=/^#[0-9a-f]{6}$/i.test(prev||(P&&P.brand_color))?(prev||P.brand_color):ROSA,r=document.documentElement.style;
+ const tm=!prev&&window.Vip?Vip.tema():null,base=prev||(tm&&tm.cor)||(P&&P.brand_color); // o tema VIP só vale fora da prévia de cor
+ const h=/^#[0-9a-f]{6}$/i.test(base)?base:ROSA,html=document.documentElement,r=html.style;
+ if(tm)html.dataset.tema=tm.id;else delete html.dataset.tema;
+ const mt=$('meta[name="theme-color"]');if(mt)mt.content=tm?tm.fundo:'#14030d';
  r.setProperty('--acc',h);r.setProperty('--acc-rgb',hex2rgb(h).join(','));r.setProperty('--acc2',mix(h,255,.35));r.setProperty('--accA',mix(h,255,.12));r.setProperty('--accB',mix(h,0,.16));
 }
 
@@ -128,10 +131,13 @@ const until=ms=>{const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Ma
 const waURL=(phone,text)=>{const d=digits(phone);const n=d.length>=10?(d.startsWith('55')&&d.length>=12?d:'55'+d):'';return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
 const openWA=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 const depPending=a=>mod('pix')&&a.deposit>0&&!a.deposit_paid&&!a.paid;
-const msgConfirm=a=>`Oi, ${first(a.client_name)}! Aqui é ${brandN()} 💄 Seu horário de ${svcOf(a).toLowerCase()} está reservado para ${dLong(st(a))} às ${hhmm(st(a))}${a.location?', em '+a.location:''}.${depPending(a)?` O sinal de ${brl(a.deposit)} garante o horário — já te mando o Pix 💗`:' Combinado? ✨'}`;
-const msgRemind=a=>{const t=new Date();t.setHours(0,0,0,0);const diff=Math.round((new Date(st(a)).setHours(0,0,0,0)-t)/DAY);return`Oi, ${first(a.client_name)}! Passando pra lembrar do seu horário ${diff===1?'amanhã':diff===0?'hoje':dLong(st(a))} às ${hhmm(st(a))}${a.location?' ('+a.location+')':''}. Vai ficar lindo! ✨ Qualquer coisa é só me chamar.`};
-const msgRecall=(c,days)=>`Oi, ${first(c.name)}! Aqui é ${brandN()} 💄 Faz ${days} dias desde a sua última make. Quer garantir um horário pra renovar o visual?`;
-const msgBday=c=>`Parabéns, ${first(c.name)}! 🎉 Que seu novo ciclo seja lindo. Quer comemorar com uma make especial? Tenho um carinho pra você 💗 — ${brandN()}`;
+const quando=a=>{const t=new Date();t.setHours(0,0,0,0);const diff=Math.round((new Date(st(a)).setHours(0,0,0,0)-t)/DAY);return diff===1?'amanhã':diff===0?'hoje':dLong(st(a))};
+const varsDe=a=>({nome:first(a.client_name),studio:brandN(),servico:svcOf(a).toLowerCase(),data:dLong(st(a)),hora:hhmm(st(a)),local:a.location||'',quando:quando(a),sinal:a.deposit>0?brl(a.deposit):''});
+const minha=(tipo,vars)=>window.Vip?Vip.mensagem(tipo,vars):null; // texto escrito por ela (VIP), se houver
+const msgConfirm=a=>minha('confirm',varsDe(a))||`Oi, ${first(a.client_name)}! Aqui é ${brandN()} 💄 Seu horário de ${svcOf(a).toLowerCase()} está reservado para ${dLong(st(a))} às ${hhmm(st(a))}${a.location?', em '+a.location:''}.${depPending(a)?` O sinal de ${brl(a.deposit)} garante o horário — já te mando o Pix 💗`:' Combinado? ✨'}`;
+const msgRemind=a=>minha('remind',varsDe(a))||`Oi, ${first(a.client_name)}! Passando pra lembrar do seu horário ${quando(a)} às ${hhmm(st(a))}${a.location?' ('+a.location+')':''}. Vai ficar lindo! ✨ Qualquer coisa é só me chamar.`;
+const msgRecall=(c,days)=>minha('recall',{nome:first(c.name),studio:brandN(),dias:String(days)})||`Oi, ${first(c.name)}! Aqui é ${brandN()} 💄 Faz ${days} dias desde a sua última make. Quer garantir um horário pra renovar o visual?`;
+const msgBday=c=>minha('bday',{nome:first(c.name),studio:brandN()})||`Parabéns, ${first(c.name)}! 🎉 Que seu novo ciclo seja lindo. Quer comemorar com uma make especial? Tenho um carinho pra você 💗 — ${brandN()}`;
 
 /* ---------- regras: conflito, recall, aniversário ---------- */
 function conflicts(a){
@@ -293,6 +299,7 @@ function rNumeros(){
  let h=`<div class="card accent"><div class="sub">Recebido em ${MESES[now.getMonth()]}</div><div class="big" data-count="${recebido}" data-money="1">0</div>
   ${P.goal>0?`<div class="meter"><i style="width:${animateNext?0:Math.min(100,recebido/P.goal*100)}%" data-w="${Math.min(100,recebido/P.goal*100)}"></i></div><div class="hint">${Math.round(recebido/P.goal*100)}% da meta de ${brl(P.goal)}</div>`:'<div class="hint">Defina uma meta mensal em Ajustes para acompanhar aqui.</div>'}
   <div class="kpis"><div class="kpi"><b>${brl(previsto)}</b><span>previsto no mês</span></div><div class="kpi"><b>${brl(areceber)}</b><span>ainda a receber</span></div><div class="kpi"><b>${n}</b><span>atendimentos</span></div><div class="kpi"><b>${brl(ticket)}</b><span>ticket médio</span></div></div></div>`;
+ if(window.Vip&&Vip.disponivel)h+=`<button type="button" class="card vip-entrada" data-vip="relatorio"><i>📊</i><span><b>Relatório do mês</b><small>Melhores clientes, serviços e planilha</small></span><em>${Vip.ativo()?'›':'👑'}</em></button>`;
  const months=[];for(let k=5;k>=0;k--){const a=new Date(now.getFullYear(),now.getMonth()-k,1),b=new Date(now.getFullYear(),now.getMonth()-k+1,1);months.push({l:MESES[a.getMonth()].slice(0,3),v:act.filter(x=>st(x)>=a&&st(x)<b).reduce((s,x)=>s+(+x.price||0),0)})}
  const mx=Math.max(1,...months.map(x=>x.v));
  h+=`<h3 class="sec">Últimos 6 meses</h3><div class="card"><div class="bars ${animateNext?'':'go'}" id="bars">${months.map((x,i)=>`<div class="bar" style="--i:${i}"><em>${x.v>=1000?(x.v/1000).toFixed(1).replace('.0','')+'k':x.v?Math.round(x.v):''}</em><i style="height:${Math.max(4,x.v/mx*100)}%"></i><span>${x.l}</span></div>`).join('')}</div></div>`;
@@ -379,7 +386,7 @@ function openAppt(id,pre={}){
   <label for="f-notes">Anotações (aparecem no board da semana)</label><textarea id="f-notes">${esc(a?a.notes||'':'')}</textarea>
   <div class="err" id="cf" role="alert"></div>
   <div class="actions"><button class="btn" id="f-save" data-act="save-appt">Salvar</button></div>
-  ${a?`<div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="cal" data-id="${a.id}">Calendário</button>${mod('pix')?`<button class="btn ghost" data-act="pix" data-id="${a.id}">Pix</button>`:''}<button class="btn ghost" data-act="wa-confirm" data-id="${a.id}">WhatsApp</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="del-appt" data-id="${a.id}">Apagar atendimento</button></div>`:''}`);
+  ${a?`<div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="cal" data-id="${a.id}">Calendário</button>${mod('pix')?`<button class="btn ghost" data-act="pix" data-id="${a.id}">Pix</button>`:''}<button class="btn ghost" data-act="wa-confirm" data-id="${a.id}">WhatsApp</button></div>${window.Vip&&Vip.disponivel?`<div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="orcamento" data-id="${a.id}">👑 Orçamento em imagem</button></div>`:''}<div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="del-appt" data-id="${a.id}">Apagar atendimento</button></div>`:''}`);
  if(F.kind==='noiva'&&mod('noiva'))nvPreview();
 }
 function kitHTML(){return kitItems(F.kind).map(k=>`<label><input type="checkbox" data-kit="${esc(k)}" ${F.checked.has(k)?'checked':''}>${esc(k)}</label>`).join('')}
@@ -521,7 +528,7 @@ async function openSettings(){
  openSheet(`<h2>Ajustes</h2>
   <div class="sec2">Sua marca</div>
   <label for="s-brand">Nome do studio</label><input id="s-brand" value="${esc(P.brand_name||'')}" placeholder="Ex.: Julia Studio Makeup">
-  <label>Cor do app</label><div class="colors" id="s-colors">${PRESETS.map(c=>`<button type="button" class="dot${c.toLowerCase()===String(F.color).toLowerCase()?' on':''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}<input id="s-color" type="color" value="${esc(F.color)}" style="width:48px" aria-label="Outra cor"></div>
+  <label>Cor do app</label><div class="colors" id="s-colors">${PRESETS.map(c=>`<button type="button" class="dot${c.toLowerCase()===String(F.color).toLowerCase()?' on':''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}<input id="s-color" type="color" value="${esc(F.color)}" style="width:48px" aria-label="Outra cor"></div>${window.Vip&&Vip.tema()?'<div class="hint">Um tema VIP está ligado. Escolher uma cor aqui desliga o tema.</div>':''}
   <div class="sec2">Módulos — ligue só o que você usa</div>
   ${MODS.map(x=>`<div class="mod"><div><b>${x.n}</b><span>${x.d}</span></div><button type="button" class="sw${F.mods[x.k]&&!x.soon?' on':''}" data-act="mod" data-k="${x.k}" ${x.soon?'disabled':''} aria-label="${x.n}" aria-pressed="${!!F.mods[x.k]}"></button></div>`).join('')}
   <div class="sec2">Pix do sinal</div>
@@ -534,6 +541,9 @@ async function openSettings(){
   <div class="row2"><div><label for="s-rem">Resumo da véspera às</label><input id="s-rem" type="time" value="${esc(String(P.reminder_time||'20:00').slice(0,5))}"></div><div><label for="s-recall">Chamar de volta após (dias)</label><input id="s-recall" type="number" inputmode="numeric" min="7" value="${P.recall_days||40}"></div></div>
   <label for="s-goal">Meta mensal (R$)</label><input id="s-goal" inputmode="decimal" value="${P.goal?String(P.goal).replace('.',','):''}" placeholder="0">
   <div class="actions"><button class="btn" data-act="save-set">Salvar ajustes</button></div>
+  ${window.Vip&&Vip.disponivel?`<div class="sec2">Área VIP 👑</div>
+  <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="temas">🎨 Temas</button><button type="button" class="btn ghost" data-vip="mensagens">💬 Mensagens</button></div>
+  <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="abrir">👑 Convidar amiga e ganhar VIP</button></div>`:''}
   <div class="sec2">App na tela inicial</div>
   <div id="inst-sec">${isStandalone()?'<div class="hint">Já está instalado neste aparelho ✓</div>':botoesInstalar()}</div>
   <div class="sec2">Seus dados</div>
@@ -553,7 +563,10 @@ async function pushUI(){
  el.textContent='Receba no celular o resumo do dia seguinte, mesmo com o app fechado.';b.innerHTML='<button class="btn" data-act="push-on">Ativar avisos neste aparelho</button>';
 }
 async function saveSettings(manter){
- const patch={brand_name:$('#s-brand').value.trim()||null,brand_color:F.color,modules:{...F.mods,...(P.modules&&P.modules.guia?{guia:true}:{})},pix_key:$('#s-pix').value.trim()||null,pix_city:$('#s-city').value.trim()||null,
+ // msgs, tema e guia são guardados por outras telas: aqui vale sempre o que está no perfil
+ const {msgs,tema,guia,...chaves}=F.mods,modules={...(P.modules||{}),...chaves};
+ if(F.trocouCor&&modules.tema)modules.tema='';
+ const patch={brand_name:$('#s-brand').value.trim()||null,brand_color:F.color,modules,pix_key:$('#s-pix').value.trim()||null,pix_city:$('#s-city').value.trim()||null,
   reminder_time:($('#s-rem').value||'20:00')+':00',recall_days:Math.min(365,Math.max(7,parseInt($('#s-recall').value)||40)),goal:parsePrice($('#s-goal').value),appt_lead_min:parseInt($('#s-lead').value)||60};
  const ok=await mut(()=>{P={...P,...patch}},()=>MK.db.upd('profiles',P.id,patch));
  if(ok===false)return false;
@@ -652,27 +665,52 @@ function showAuth(msg){
  $('#app').hidden=true;$('#auth').classList.add('on');
  if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
  const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}
- if(msg)$('#a-err').textContent=msg;
+ const cv=convidada(),cod=$('#a-cod');if(cod&&cv)cod.value=cv;
+ if(cv)setAuthMode('up'); // chegou pelo link de convite: já abre em "Criar conta"
+ if(msg){$('#a-err').style.color='';$('#a-err').textContent=msg}
  slide($('#auth-seg .pill'),-1,authMode==='in'?0:1);
  if(!MK.configured)$('#a-err').textContent='App ainda não conectado ao banco de dados.';
 }
+const convidada=()=>window.Vip?Vip.convite.ler():'';
+const mostrar=(sel,sim)=>{const e=$(sel);if(e)e.hidden=!sim};
 function setAuthMode(m){
  const prev=authMode==='in'?0:1;authMode=m;
  $$('#auth-seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  slide($('#auth-seg .pill'),prev,m==='in'?0:1);
+ const q=$('#a-quem');if(q)q.hidden=m!=='up';
  $('#a-go').textContent=m==='in'?'Entrar':'Criar minha conta';$('#a-pass').autocomplete=m==='in'?'current-password':'new-password';$('#a-err').textContent='';
+ mostrar('#a-cod-wrap',m==='up');mostrar('#convite-aviso',m==='up'&&!!convidada());mostrar('#a-resend',false);
 }
 async function authGo(){
  const email=$('#a-mail').value.trim(),pass=$('#a-pass').value,err=$('#a-err'),btn=$('#a-go');
  if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Digite um e-mail válido.';$('#a-mail').classList.add('bad');setTimeout(()=>$('#a-mail').classList.remove('bad'),600);return}
  if(pass.length<6){err.textContent='A senha precisa ter pelo menos 6 caracteres.';$('#a-pass').classList.add('bad');setTimeout(()=>$('#a-pass').classList.remove('bad'),600);return}
- err.textContent='';btn.disabled=true;const old=btn.textContent;btn.textContent='Aguarde…';
+ const cod=authMode==='up'&&$('#a-cod')?$('#a-cod').value.trim().toLowerCase():'';
+ if(cod&&!/^[a-z0-9]{6,16}$/.test(cod)){err.style.color='';err.textContent='Esse código de convite não parece certo. Confira ou deixe em branco.';return}
+ const quem={},nm=$('#a-nome'),zp=$('#a-zap');
+ if(authMode==='up'&&nm&&zp){
+  const nome=nm.value.trim(),zap=digits(zp.value),falta=(el,t)=>{err.style.color='';err.textContent=t;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600);el.focus()};
+  if(nome.length<2)return falta(nm,'Digite o seu nome.');
+  if(zap.length<10||zap.length>13)return falta(zp,'Digite o seu WhatsApp com DDD.');
+  quem.nome=nome;quem.whatsapp=zap;
+ }
+ if(cod)quem.convite=cod;
+ err.textContent='';btn.disabled=true;btn.textContent='Aguarde…';
  try{
-  if(authMode==='up'){const r=await MK.signUp(email,pass);if(r.needsConfirm){err.style.color='var(--ok)';err.textContent='Enviamos um e-mail de confirmação. Confirme e volte para entrar.';return}}
+  if(authMode==='up'){const r=await MK.signUp(email,pass,quem);if(r.needsConfirm){
+   if(window.Vip)Vip.convite.limpar(); // o código já seguiu junto com o cadastro
+   setAuthMode('in');err.style.color='var(--ok)';err.textContent=`Quase lá! Mandamos um link para ${email}. Toque nele e depois entre aqui. Olhe também o spam. Se você já tinha conta, é só entrar.`;mostrar('#a-resend',true);SND.save();return}}
   else await MK.signIn(email,pass);
   err.style.color='';SND.done();await enterApp();
- }catch(e){err.style.color='';err.textContent=MK.authMsg(e);SND.warn()}
- finally{btn.disabled=false;btn.textContent=old}
+ }catch(e){err.style.color='';err.textContent=MK.authMsg(e);if(e.message==='Email not confirmed')mostrar('#a-resend',true);SND.warn()}
+ finally{btn.disabled=false;btn.textContent=authMode==='in'?'Entrar':'Criar minha conta'}
+}
+async function resend(){
+ const email=$('#a-mail').value.trim(),err=$('#a-err'),b=$('#a-resend');
+ if(!/^\S+@\S+\.\S+$/.test(email)){err.style.color='';err.textContent='Digite seu e-mail acima e toque de novo.';return}
+ b.disabled=true;
+ try{await MK.resend(email);err.style.color='var(--ok)';err.textContent='E-mail reenviado. Olhe também o spam.'}catch(e){err.style.color='';err.textContent=MK.authMsg(e)}
+ b.disabled=false;
 }
 async function forgot(){
  const email=$('#a-mail').value.trim(),err=$('#a-err');
@@ -684,8 +722,10 @@ function openNewPassword(){
 }
 async function logout(){
  if(window.Guia)Guia.aoSair();
+ if(window.Vip)Vip.sair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};try{localStorage.removeItem(CK)}catch(e){}
+ applyBrand(); // a tela de entrada volta ao visual padrão, sem tema de ninguém
  closeSheet();$('#sheet').classList.remove('on');setAuthMode('in');showAuth();
 }
 
@@ -698,6 +738,9 @@ async function loadAll(){
 }
 async function enterApp(){
  $('#auth').classList.remove('on');$('#app').hidden=false;
+ if(window.Vip)Vip.convite.limpar();
+ await MK.loadUser().catch(()=>{});
+ const vipPronto=window.Vip?Vip.carregar():null;
  const cached=loadCache();
  if(cached){render0()}
  try{await loadAll()}
@@ -707,7 +750,10 @@ async function enterApp(){
   toast('Sem conexão — mostrando o último que você viu');
  }
  render0();
- if(window.Guia)Guia.aoEntrar();
+ if(MK.marcarAcesso)MK.marcarAcesso();
+ // o tutorial precisa saber se a coroa existe; se a rede demorar, segue sem esperar
+ if(vipPronto)await Promise.race([vipPronto,new Promise(r=>setTimeout(r,2500))]);
+ if(window.Guia&&MK.session())Guia.aoEntrar();
 }
 function render0(){
  if(!booted){booted=true;$('#nav').insertAdjacentHTML('beforeend',TABS.map(t=>`<button class="tab" data-act="tab" data-tab="${t}">${IC[t]}<span>${TITLES[t]}</span></button>`).join(''))}
@@ -767,7 +813,7 @@ document.addEventListener('click',async e=>{
   case'save-client':saveClient();break;
   case'del-client':arm(el,'Toque de novo para apagar',async()=>{const c=cl(el.dataset.cid);if(!c)return;const ok=await mut(()=>{CL=CL.filter(x=>x.id!==c.id);AP.forEach(a=>{if(a.client_id===c.id)a.client_id=null})},()=>MK.db.del('clients',c.id));if(ok!==false){closeSheet();toast('Cliente apagada')}});break;
   /* ajustes */
-  case'color':if(F){F.color=el.dataset.c;$$('#s-colors .dot').forEach(d=>d.classList.toggle('on',d.dataset.c===F.color));applyBrand(F.color);SND.tap()}break;
+  case'color':if(F){F.color=el.dataset.c;F.trocouCor=true;$$('#s-colors .dot').forEach(d=>d.classList.toggle('on',d.dataset.c===F.color));applyBrand(F.color);SND.tap()}break;
   case'mod':if(F&&F.mods){const k=el.dataset.k;F.mods[k]=!F.mods[k];el.classList.toggle('on',F.mods[k]);el.setAttribute('aria-pressed',F.mods[k]);SND.tap()}break;
   case'save-set':saveSettings();break;
   case'ajuda':SND.tap();if(window.Guia)Guia.ajuda();break;
@@ -784,6 +830,7 @@ document.addEventListener('click',async e=>{
   case'auth-mode':setAuthMode(el.dataset.mode);break;
   case'auth-go':authGo();break;
   case'auth-forgot':forgot();break;
+  case'auth-resend':resend();break;
  }
 });
 let wnTimer=null,wnPending=null;
@@ -797,7 +844,7 @@ document.addEventListener('input',e=>{
  if(t.id==='q'){q=t.value;render()}
  else if(t.matches&&t.matches('[data-nv]')){nvPreview()}
  else if(t.id==='f-client'&&F){const c=findClient(t.value,'');if(c&&!$('#f-phone').value)$('#f-phone').value=fmtPhone(c.phone)}
- else if(t.id==='s-color'&&F&&F._settings){F.color=t.value;$$('#s-colors .dot').forEach(d=>d.classList.remove('on'));applyBrand(F.color)}
+ else if(t.id==='s-color'&&F&&F._settings){F.color=t.value;F.trocouCor=true;$$('#s-colors .dot').forEach(d=>d.classList.remove('on'));applyBrand(F.color)}
 });
 document.addEventListener('change',e=>{if(e.target.id==='f-travel'&&F&&F.useWp)nvPreview()});
 // chips de tom / pele no cadastro da cliente (são botões, tratados no clique)
@@ -809,17 +856,22 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&sheetOpen)closeSheet();
- if(e.key==='Enter'&&$('#auth').classList.contains('on')&&(e.target.id==='a-mail'||e.target.id==='a-pass'))authGo();
+ if(e.key==='Enter'&&$('#auth').classList.contains('on')&&['a-nome','a-zap','a-mail','a-pass','a-cod'].includes(e.target.id))authGo();
 });
 document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState==='hidden'){flushNote();return}
  if(document.visibilityState!=='visible'||!P||!MK.session())return;
+ if(MK.marcarAcesso)MK.marcarAcesso();
  if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout()}}else if(!sheetOpen)render();
 });
 
 /* ---------- ponte para o guia.js ---------- */
 MK.app={
- openSheet,closeSheet,openSettings,go,toast,openWA,isIOS,isStandalone,guiaPendente,marcarGuia,
+ openSheet:h=>{if(F&&F._settings)applyBrand();F=null;openSheet(h)}, // folha de fora: os ajustes deixam de estar abertos
+ closeSheet,
+ perfil:()=>P,atendimentos:()=>AP,nomeServico:svcOf,aplicarMarca:()=>applyBrand(),render,
+ salvarModulos:async patch=>{const modules={...(P.modules||{}),...patch};return(await mut(()=>{P={...P,modules}},()=>MK.db.upd('profiles',P.id,{modules})))!==false},
+ openSettings,go,toast,openWA,isIOS,isStandalone,guiaPendente,marcarGuia,
  salvarAjustes:saveSettings,seed:seedDemo,som:n=>SND[n]&&SND[n](),
  aba:()=>tab,folhaAberta:()=>sheetOpen,ajustesAbertos:()=>sheetOpen&&!!(F&&F._settings),
  semDados:()=>!AP.length&&!CL.length
@@ -829,8 +881,13 @@ MK.app={
 (async function init(){
  applyBrand();
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
- const rec=MK.adoptRecovery();semGuia=rec; // quem veio trocar a senha não é interrompida pelo tutorial
- if(MK.session()){await enterApp();if(rec&&P)openNewPassword()}
- else showAuth();
+ const link=MK.adoptLink(),vencido='Esse link venceu ou já foi usado. Se você já confirmou, é só entrar.';
+ const rec=!!link&&link.tipo==='recovery';semGuia=rec; // quem veio trocar a senha não é interrompida pelo tutorial
+ if(MK.session()){
+  await enterApp();
+  if(P&&rec)openNewPassword();
+  else if(P&&link)toast(link.erro?'Esse link venceu ou já foi usado.':'E-mail confirmado ✓');
+ }
+ else showAuth(link&&link.erro?vencido:'');
 })();
 })();

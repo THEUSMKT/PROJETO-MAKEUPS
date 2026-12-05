@@ -63,27 +63,55 @@ const AUTH_ERR={
   'Invalid login credentials':'E-mail ou senha incorretos.',
   'Email not confirmed':'Confirme seu e-mail primeiro (veja a caixa de entrada).',
   'User already registered':'Esse e-mail já tem conta. Toque em Entrar.',
-  'Password should be at least 6 characters':'A senha precisa ter pelo menos 6 caracteres.'
+  'Password should be at least 6 characters':'A senha precisa ter pelo menos 6 caracteres.',
+  'Error sending confirmation email':'Não consegui enviar o e-mail de confirmação. Tente de novo em alguns minutos.'
 };
-const authMsg=e=>e.offline?'Sem conexão com a internet.':(AUTH_ERR[e.message]||(/rate limit/i.test(e.message)?'Muitas tentativas. Espere um minutinho.':e.message));
+const authMsg=e=>e.offline?'Sem conexão com a internet.':(AUTH_ERR[e.message]
+  ||(/rate limit/i.test(e.message)?'Muitas tentativas. Espere um minutinho.'
+  :/you can only request this after/i.test(e.message)?'Espere um minutinho antes de pedir outro e-mail.'
+  :/not authorized/i.test(e.message)?'Não consegui enviar e-mail para esse endereço. Fale com o desenvolvedor.'
+  :e.message));
 MK.authMsg=authMsg;
 MK.signIn=async(email,password)=>{setSes(await http('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password},auth:false}));return ses};
-MK.signUp=async(email,password)=>{
-  const r=await http('/auth/v1/signup',{method:'POST',body:{email,password},auth:false});
+MK.appURL=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const volta=()=>'?redirect_to='+encodeURIComponent(MK.appURL()); // para onde o link do e-mail traz a pessoa
+MK.signUp=async(email,password,data)=>{
+  const r=await http('/auth/v1/signup'+volta(),{method:'POST',body:{email,password,...(data&&Object.keys(data).length?{data}:{})},auth:false});
   if(r&&r.access_token){setSes(r);return{session:ses}}
   return{needsConfirm:true};
 };
-MK.recover=email=>http('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email},auth:false});
+MK.resend=email=>http('/auth/v1/resend'+volta(),{method:'POST',body:{type:'signup',email},auth:false});
+MK.recover=email=>http('/auth/v1/recover'+volta(),{method:'POST',body:{email},auth:false});
 MK.setPassword=async pw=>http('/auth/v1/user',{method:'PUT',body:{password:pw}});
 MK.signOut=async()=>{try{if(ses)await http('/auth/v1/logout',{method:'POST'})}catch(e){}setSes(null)};
-MK.adoptRecovery=()=>{ // link do e-mail de "esqueci a senha" chega como #access_token=...&type=recovery
+/* links dos e-mails (confirmar conta, nova senha) voltam como #access_token=...&type=... ou #error=... */
+MK.adoptLink=()=>{
   const h=new URLSearchParams(location.hash.replace(/^#/,''));
-  if(h.get('type')!=='recovery'||!h.get('access_token'))return false;
-  setSes({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:ses&&ses.user});
-  history.replaceState(null,'',location.pathname+location.search);
-  return true;
+  const limpa=()=>history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('error')||h.get('error_code')){limpa();return{erro:h.get('error_code')||h.get('error')}}
+  const tipo=h.get('type'),token=h.get('access_token');
+  if(!token||!['recovery','signup','email','magiclink','invite'].includes(tipo))return null;
+  limpa();
+  if(tipo!=='recovery'&&ses)return{tipo}; // já tem uma conta aberta neste aparelho: não troca
+  ses=null;
+  setSes({access_token:token,refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});
+  return{tipo};
 };
-MK.userInfo=()=>http('/auth/v1/user');
+MK.loadUser=async()=>{
+  if(!ses||(ses.user&&ses.user.id))return;
+  const u=await http('/auth/v1/user');
+  if(u&&u.id&&ses){ses.user={id:u.id,email:u.email};try{localStorage.setItem(SKEY,JSON.stringify(ses))}catch(e){}}
+};
+
+/* ---------- presença: um aviso por dia de que a conta abriu o app (painel dos sócios) ---------- */
+let marcado='';
+MK.marcarAcesso=async()=>{
+  if(!ses)return;
+  const k=((ses.user&&ses.user.id)||'')+'|'+dayKey(new Date());
+  if(k===marcado)return;
+  marcado=k;
+  try{await http('/rest/v1/rpc/registrar_acesso',{method:'POST',body:{}})}catch(e){marcado=''}
+};
 
 /* ---------- dados (PostgREST) ---------- */
 MK.db={

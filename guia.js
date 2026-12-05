@@ -15,6 +15,7 @@ const blocoModulos=()=>{ // do título "Módulos" até antes de "Pix do sinal"
  while(n&&n!==fim){out.push(n);n=n.nextElementSibling}return out;
 };
 const iosSemInstalar=()=>App().isIOS()&&!App().isStandalone();
+const temVip=()=>!!(window.Vip&&Vip.disponivel);
 
 /* ---------- roteiro do primeiro acesso ---------- */
 function roteiro(){
@@ -65,6 +66,8 @@ function roteiro(){
   botoes:[['voltar','Voltar'],['salvar','Salvar e continuar']]},
  {id:'dados',tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');if(!b)return[];const out=[];let n=b.parentElement.previousElementSibling;while(n){out.push(n);n=n.nextElementSibling}return out},humor:'tranquilo',titulo:'Seus dados 🔒',
   texto:'Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar todos os dados</b>: não tem volta.'},
+ ...(temVip()?[{id:'vip',aba:'hoje',alvo:q('#btn-vip'),modo:'perto',humor:'apaixonado',efeito:'estrelas',titulo:'Área VIP 👑',
+  texto:'Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague R$ 19,90 por mês. Libera orçamento em imagem, mensagens do seu jeito e mais.'}]:[]),
  {id:'ajuda',aba:'hoje',alvo:q('#nvajuda'),humor:'piscando',acao:'acenar',olhar:[-.8,.8],titulo:'Bateu uma dúvida? 🙋‍♀️',
   texto:'Me chama aqui no cantinho, em <b>Posso ajudar?</b>. Respondo as dúvidas mais comuns e, se precisar, te levo pro WhatsApp do desenvolvedor.'},
  {id:'fim',aba:'hoje',humor:'animado',acao:'festa',confete:true,titulo:'Prontinho! 🎉',
@@ -111,7 +114,7 @@ function fechar(){
 }
 function terminar(){
  const era=modo;fechar();
- if(era==='tour')App().marcarGuia();
+ if(era==='tour'){App().marcarGuia();avisarDaqui(900)}
 }
 
 function mostrar(){
@@ -195,6 +198,8 @@ async function comando(c,botao){
 document.addEventListener('click',e=>{
  if(modo&&passos[i]&&passos[i].avancaNoToque&&e.target.closest('#btn-set')){const v=vez;setTimeout(()=>{if(modo&&v===vez){i++;mostrar()}},0)}
 },true);
+// numa dica, tocar no botão que abre outra janela já fecha a dica (senão ela ficaria por cima)
+document.addEventListener('click',e=>{const s=modo==='dica'&&passos[i];if(s&&s.fechaNoToque&&e.target.closest(s.fechaNoToque))setTimeout(terminar,0)},true);
 
 // enquanto a pessoa digita num campo destacado, o balão encolhe (ficam só os botões) para não tampar o campo
 const digita=e=>e&&e.matches&&e.matches('#sheet input:not([type=color]):not([type=checkbox]), #sheet textarea');
@@ -226,7 +231,8 @@ const onde={
  meta:{tela:'ajustes',alvo:campo('s-goal'),titulo:'Meta do mês',texto:'Escreva o valor e toque em <b>Salvar ajustes</b>.',toque:true},
  dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Baixar, apagar exemplos e sair ficam aqui.',toque:true},
  instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
- som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true}
+ som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
+ vip:{aba:'hoje',alvo:q('#btn-vip'),titulo:'A coroa 👑',texto:'Toque nela para abrir a <b>Área VIP</b>.',olhar:[.9,-.9],toque:true,fechaNoToque:'#btn-vip'}
 };
 const FAQ=[
  ['Atendimentos',[
@@ -259,6 +265,13 @@ const FAQ=[
   ['Como instalo o app no celular?','Nos Ajustes, em <b>App na tela inicial</b>, toque em <b>iPhone</b> ou <b>Android</b> e siga o passo a passo. Os mesmos botões aparecem na tela de entrada.','instalar','baixar icone tela inicial iphone android adicionar'],
   ['Funciona sem internet?','Dá pra consultar o que você já abriu. Para salvar qualquer coisa, precisa de internet.','','offline conexao']
  ]],
+ ['VIP e convites',[
+  ['Como ganho o VIP?','Toque na <b>coroa 👑</b>, no topo, e mande o seu link de convite. Quando <b>2 amigas</b> criam a conta por ele e confirmam o e-mail, você ganha <b>1 mês</b>. Com 5 amigas são 2 meses e com 10 são 3, que é o máximo grátis.','vip','convite convidar indicar amiga premio gratis'],
+  ['Posso pagar pelo VIP?','Pode! São <b>R$ 19,90 por mês</b>. Toque na <b>coroa 👑</b> e depois em <b>Quero o VIP agora</b>: o WhatsApp abre com a mensagem pronta.','vip','assinar assinatura preco valor comprar quanto custa'],
+  ['O que o VIP libera?','Orçamento em imagem para o WhatsApp, mensagens escritas do seu jeito, relatório do mês com planilha e temas de cor. Tudo o que o app já fazia continua liberado para todo mundo.','vip','coroa exclusivo tema orcamento relatorio mensagem premium'],
+  ['Convidei e não contou','A amiga precisa criar a conta pelo seu link (ou digitar o seu código no cadastro) e <b>confirmar o e-mail</b>. Quem já tinha conta não conta. Na <b>coroa 👑</b> dá pra ver quantas ainda estão esperando confirmar.','vip','convite nao funcionou codigo link'],
+  ['O e-mail de confirmação não chegou','Olhe no spam e nas promoções. Na tela de entrada, tente entrar: vai aparecer <b>Reenviar e-mail de confirmação</b>. Se ainda assim não chegar, chame o desenvolvedor no WhatsApp.','','confirmar cadastro codigo link conta']
+ ]],
  ['Conta e ajustes',[
   ['Como mudo o nome e a cor?','Toque no botão de ajustes, no topo, mude em <b>Sua marca</b> e toque em <b>Salvar ajustes</b>.','marca','studio logo tema'],
   ['Como apago os exemplos?','Nos Ajustes, em <b>Seus dados</b>, toque em <b>Apagar exemplos</b>.','dados','demo teste limpar'],
@@ -272,7 +285,7 @@ let nvAj=null;
 function ajuda(){
  if(modo)return;
  let n=0;
- const grupos=FAQ.map(([g,itens])=>`<div class="aj-g"><div class="sec2">${g}</div>${itens.map(([p,r,o,tags])=>{
+ const grupos=FAQ.filter(([g])=>g!=='VIP e convites'||temVip()).map(([g,itens])=>`<div class="aj-g"><div class="sec2">${g}</div>${itens.map(([p,r,o,tags])=>{
   const id=n++;
   return`<details class="aj-item" data-p="${p.replace(/"/g,'&quot;')}" data-b="${limpa(p+' '+r+' '+(tags||'')).replace(/"/g,'')}"><summary>${p}</summary><div class="aj-r"><p>${r}</p>${o?`<button type="button" class="btn ghost sm" data-aj="onde" data-o="${o}">👀 Me mostra onde</button>`:''}
    <div class="aj-ok" id="aj-ok-${id}"><span>Isso te ajudou?</span><button type="button" class="chip" data-aj="sim">Sim 💗</button><button type="button" class="chip" data-aj="nao">Ainda não</button></div></div></details>`}).join('')}</div>`).join('');
@@ -311,10 +324,66 @@ document.addEventListener('click',e=>{
  else if(c==='onde'){const alvo=onde[b.dataset.o];A.closeSheet();setTimeout(()=>dica(alvo),360)}
 });
 
+/* ---------- avisos da Nuvi: ligar as notificações (depois do tutorial) e VIP acabando (faltando 2 dias) ---------- */
+const lido=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const anota=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const eu=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
+let olhando=false,agenda=0,nvAviso=null;
+const livre=()=>{const a=document.activeElement;
+ return!!eu()&&!modo&&document.visibilityState==='visible'&&!$('#app').hidden&&!App().folhaAberta()&&!App().guiaPendente()&&!!App().perfil()&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+function folhaNuvi(titulo,texto,botoes,humor){
+ App().openSheet(`<div class="nvaviso" id="nvaviso"><div class="nvaviso-n"></div><h2>${titulo}</h2><p>${texto}</p>${botoes}<button type="button" class="btn ghost" data-aviso="depois">Agora não</button></div>`);
+ nvAviso=Nuvi.nuvem($('.nvaviso-n'),{humor,cena:false,falar:false});
+ setTimeout(()=>nvAviso&&nvAviso.reagir('acenar'),420);App().som('done');
+}
+async function avisoPush(){
+ const chave='make-push-convite-'+eu();if(lido(chave))return false;
+ const titulo='ATIVE AS NOTIFICAÇÕES PARA NÃO ESQUECER SUAS CLIENTES 😊';
+ if(iosSemInstalar()){
+  anota(chave,'1');
+  folhaNuvi(titulo,'No iPhone, primeiro coloque o app na tela inicial. Depois abra por lá que eu ligo os avisos com você.','<button type="button" class="btn" data-act="install" data-so="ios">📲 Como instalar no iPhone</button>','animado');
+  return true;
+ }
+ const estado=await MK.pushState();
+ if(estado!=='off'||!livre())return false; // já ligado, bloqueado ou sem suporte: não insiste
+ anota(chave,'1');
+ folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado');
+ return true;
+}
+function avisoVip(){
+ const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d)return false;
+ const meiaNoite=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),fim=new Date(d.vip_ate);
+ const faltam=Math.round((meiaNoite(fim)-meiaNoite(new Date()))/864e5);
+ if(faltam>2)return false;
+ const chave='make-vip-aviso-'+eu(),marca=MK.u.dayKey(new Date())+'|'+d.vip_ate; // uma vez por dia
+ if(lido(chave)===marca)return false;
+ anota(chave,marca);
+ const quando=faltam<=0?'hoje':faltam===1?'amanhã':'em 2 dias';
+ folhaNuvi(`Seu VIP acaba ${quando} 👑`,`Depois disso, orçamento em imagem, mensagens do seu jeito, relatório e temas ficam trancados. Pra continuar são <b>R$ 19,90 por mês</b>.`,'<button type="button" class="btn" data-vip="comprar">👑 Renovar meu VIP</button>','preocupado');
+ return true;
+}
+async function avisar(){
+ if(olhando||!livre())return;olhando=true;
+ try{if(!await avisoPush()&&livre())avisoVip()}catch(e){}
+ olhando=false;
+}
+const avisarDaqui=ms=>{clearTimeout(agenda);agenda=setTimeout(avisar,ms)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avisarDaqui(1800)});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#nvaviso button');if(!b)return;const A=App();
+ if(b.dataset.aviso==='ligar'){
+  b.disabled=true;
+  try{await MK.pushEnable();A.closeSheet();A.som('save');A.toast('Notificações ativadas ✓')}
+  catch(err){A.closeSheet();A.toast((err&&err.message)||'Não consegui ativar. Tente em Ajustes.')}
+  avisarDaqui(2600);
+ }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');avisarDaqui(900)}
+ else if(b.dataset.vip==='comprar')setTimeout(()=>A.closeSheet(),0);
+});
+
 /* ---------- ligação com o app ---------- */
 window.Guia={
- aoEntrar(){montarBotao();if(App().guiaPendente())setTimeout(()=>{if(!modo&&App().guiaPendente())iniciar()},650)},
- aoSair(){fechar()},
+ aoEntrar(){montarBotao();if(App().guiaPendente())setTimeout(()=>{if(!modo&&App().guiaPendente())iniciar()},650);else avisarDaqui(1600)},
+ aoSair(){clearTimeout(agenda);fechar()},
  aoRender,iniciar,ajuda,
  get passo(){return modo?passos[i].id:null}
 };

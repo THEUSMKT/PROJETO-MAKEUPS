@@ -247,6 +247,7 @@ select option{background:#24081a}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="guia.css">
+<link rel="stylesheet" href="vip.css">
 </head>
 <body>
 <div class="bg"></div>
@@ -256,10 +257,15 @@ select option{background:#24081a}
   <div class="auth-nuvi" id="auth-nuvi"></div>
   <h1 id="auth-h">Sua agenda de maquiagem, no bolso.</h1>
   <p id="auth-p">Agenda, clientes, sinal por Pix e aviso na véspera. Entre ou crie sua conta.</p>
+  <div class="convite-aviso" id="convite-aviso" hidden>💌 <b>Você foi convidada!</b> Crie a sua conta pra começar.</div>
   <div class="seg" id="auth-seg"><div class="pill"></div><button data-act="auth-mode" data-mode="in" class="on">Entrar</button><button data-act="auth-mode" data-mode="up">Criar conta</button></div>
+  <div id="a-quem" hidden><label for="a-nome">Seu nome</label><input id="a-nome" autocomplete="name" maxlength="80" placeholder="Como você se chama">
+  <label for="a-zap">Seu WhatsApp</label><input id="a-zap" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(51) 99999-9999"><div class="hint">Usamos pra te dar suporte e chamar sobre o app.</div></div>
   <label for="a-mail">E-mail</label><input id="a-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="voce@email.com">
   <label for="a-pass">Senha</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
+  <div id="a-cod-wrap" hidden><label for="a-cod">Código de convite (se tiver)</label><input id="a-cod" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Pode deixar em branco"></div>
   <div class="err" id="a-err" role="alert"></div>
+  <button class="link" id="a-resend" data-act="auth-resend" hidden>Reenviar e-mail de confirmação</button>
   <button class="btn" id="a-go" data-act="auth-go">Entrar</button>
   <button class="link" data-act="auth-forgot">Esqueci minha senha</button>
   <div class="auth-inst" id="auth-inst" hidden><div>Quer o app na tela do celular?</div><div id="auth-inst-btns"></div></div>
@@ -269,6 +275,7 @@ select option{background:#24081a}
 <div class="app" id="app" hidden>
   <header>
     <div class="ttl"><h1 id="title">Hoje</h1><div class="sub" id="shopname"></div></div>
+    <button class="ibtn" data-vip="abrir" id="btn-vip" aria-label="Área VIP" hidden></button>
     <button class="ibtn" data-act="sound" id="btn-sound" aria-label="Som"></button>
     <button class="ibtn" data-act="settings" id="btn-set" aria-label="Ajustes"></button>
   </header>
@@ -290,6 +297,7 @@ select option{background:#24081a}
 <script src="core.js"></script>
 <script src="nuvi.js"></script>
 <script src="guia.js"></script>
+<script src="vip.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

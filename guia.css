@@ -126,3 +126,10 @@ body.tut-ajustes #sheet-body { padding-bottom: 60vh; }
 .aj-ok { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mu); }
 .aj-ok .btn { flex: 1 1 100%; }
 .aj-nada { margin-top: 14px; text-align: center; }
+
+/* avisos da Nuvi */
+.nvaviso { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.nvaviso-n { width: 132px; margin: 4px auto 0; }
+.nvaviso h2 { margin: 0; line-height: 1.2; }
+.nvaviso p { margin: 0 0 4px; color: var(--mu); }
+.nvaviso .btn { flex: none; width: 100%; }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://xahzkvfpzfyjhtsrecdr.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14030d">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="socios.css">
+<title>Painel dos Sócios</title>
+</head>
+<body>
+<main>
+  <form id="porta" class="porta">
+    <h1>Painel dos Sócios 💼</h1>
+    <p>Quem usa o Painel da Make e quem sumiu.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="100">
+    <div class="err" id="erro" role="alert"></div>
+    <button class="btn" type="submit" id="entrar">Entrar</button>
+  </form>
+
+  <section id="painel" hidden>
+    <header>
+      <div class="ttl"><h1>Sócios 💼</h1><div class="sub" id="atualizado"></div></div>
+      <button type="button" class="mini" id="atualizar">Atualizar</button>
+      <button type="button" class="mini" id="sair">Sair</button>
+    </header>
+    <div class="nums" id="nums"></div>
+    <input id="busca" type="search" placeholder="Buscar nome, studio, e-mail ou número" aria-label="Buscar">
+    <div class="filtros" id="filtros"></div>
+    <div id="lista"></div>
+  </section>
+</main>
+
+<dialog id="msg" aria-labelledby="msg-t">
+  <h2 id="msg-t"></h2>
+  <div class="sub" id="msg-sub"></div>
+  <label for="assina">Seu nome (assina a mensagem)</label>
+  <input id="assina" maxlength="40" placeholder="Ex.: Mateus">
+  <label for="modelo">Mensagem pronta</label>
+  <select id="modelo"></select>
+  <label for="texto">Pode ajustar antes de mandar</label>
+  <textarea id="texto" rows="6"></textarea>
+  <a class="btn" id="zap" target="_blank" rel="noopener noreferrer">Abrir no WhatsApp</a>
+  <div class="linha"><button type="button" class="btn ghost" id="copiar">Copiar</button><button type="button" class="btn ghost" data-fecha>Fechar</button></div>
+  <div class="aviso" id="msg-aviso" role="status"></div>
+</dialog>
+
+<dialog id="ficha" aria-labelledby="ficha-t">
+  <h2 id="ficha-t">Nome e WhatsApp</h2>
+  <div class="sub" id="ficha-sub"></div>
+  <label for="f-nome">Nome</label><input id="f-nome" maxlength="80">
+  <label for="f-zap">WhatsApp com DDD</label><input id="f-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999">
+  <div class="err" id="f-erro" role="alert"></div>
+  <div class="linha"><button type="button" class="btn" id="f-salvar">Salvar</button><button type="button" class="btn ghost" data-fecha>Fechar</button></div>
+</dialog>
+
+<script src="socios.js"></script>
+</body>
+</html>
