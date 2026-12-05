@@ -324,7 +324,7 @@ document.addEventListener('click',e=>{
  else if(c==='onde'){const alvo=onde[b.dataset.o];A.closeSheet();setTimeout(()=>dica(alvo),360)}
 });
 
-/* ---------- avisos da Nuvi: ligar as notificações (depois do tutorial) e VIP acabando (faltando 2 dias) ---------- */
+/* ---------- avisos da Nuvi: ligar as notificações (depois do tutorial), presente de VIP e VIP acabando (2 dias) ---------- */
 const lido=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const anota=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const eu=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
@@ -362,9 +362,17 @@ function avisoVip(){
  folhaNuvi(`Seu VIP acaba ${quando} 👑`,`Depois disso, orçamento em imagem, mensagens do seu jeito, relatório e temas ficam trancados. Pra continuar são <b>R$ 19,90 por mês</b>.`,'<button type="button" class="btn" data-vip="comprar">👑 Renovar meu VIP</button>','preocupado');
  return true;
 }
+function avisoPresente(){
+ const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d||!d.presente)return false;
+ const fim=new Date(d.vip_ate);if(fim-Date.now()>7*864e5+36e5)return false; // já somou mais VIP: não é mais "uma semana"
+ const chave='make-presente-visto-'+eu();if(lido(chave))return false;
+ anota(chave,'1');
+ folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}: orçamento em imagem, mensagens do seu jeito, relatório do mês e temas.`,'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>','apaixonado');
+ return true;
+}
 async function avisar(){
  if(olhando||!livre())return;olhando=true;
- try{if(!await avisoPush()&&livre())avisoVip()}catch(e){}
+ try{if(!await avisoPush()&&livre()&&!avisoPresente())avisoVip()}catch(e){}
  olhando=false;
 }
 const avisarDaqui=ms=>{clearTimeout(agenda);agenda=setTimeout(avisar,ms)};

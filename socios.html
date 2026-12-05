@@ -29,6 +29,7 @@
       <button type="button" class="mini" id="sair">Sair</button>
     </header>
     <div class="nums" id="nums"></div>
+    <button type="button" class="btn presentear" id="presentear">🎁 Convidar com 1 semana de VIP</button>
     <input id="busca" type="search" placeholder="Buscar nome, studio, e-mail ou número" aria-label="Buscar">
     <div class="filtros" id="filtros"></div>
     <div id="lista"></div>
@@ -56,6 +57,26 @@
   <label for="f-zap">WhatsApp com DDD</label><input id="f-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999">
   <div class="err" id="f-erro" role="alert"></div>
   <div class="linha"><button type="button" class="btn" id="f-salvar">Salvar</button><button type="button" class="btn ghost" data-fecha>Fechar</button></div>
+</dialog>
+
+<dialog id="presente" aria-labelledby="p-t">
+  <h2 id="p-t">Convite com 1 semana de VIP 🎁</h2>
+  <div class="sub">Cada link vale para uma conta nova. A semana começa quando ela confirmar o e-mail.</div>
+  <label for="p-nome">Nome dela (opcional)</label><input id="p-nome" maxlength="80" placeholder="Ex.: Bia">
+  <label for="p-zap">WhatsApp dela (opcional)</label><input id="p-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999">
+  <div class="err" id="p-erro" role="alert"></div>
+  <button type="button" class="btn" id="p-criar">Criar convite</button>
+  <div id="p-pronto" hidden>
+    <img class="previa" src="img/previa-presente.jpg" alt="Prévia que aparece junto do link" width="1200" height="630">
+    <label for="p-texto">Mensagem pronta (pode ajustar)</label>
+    <textarea id="p-texto" rows="7"></textarea>
+    <a class="btn" id="p-enviar" target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
+    <button type="button" class="btn ghost" id="p-copiar">Copiar mensagem</button>
+  </div>
+  <div class="aviso" id="p-aviso" role="status"></div>
+  <h3>Convites criados</h3>
+  <div id="p-lista"></div>
+  <button type="button" class="btn ghost" data-fecha>Fechar</button>
 </dialog>
 
 <script src="socios.js"></script>

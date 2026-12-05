@@ -47,4 +47,11 @@ header{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:22px;background:#240718;color:var(--tx);padding:18px}
 dialog::backdrop{background:rgba(10,0,6,.72)}
 dialog a.btn{margin-top:14px}
+.presentear{margin:0 0 12px;background:linear-gradient(180deg,#fff1d6,#f3c983);color:#6d0b43}
+#presente .btn{margin-top:10px}
+.previa{display:block;width:100%;height:auto;border-radius:14px;margin-top:14px;border:1px solid var(--line)}
+dialog h3{font-size:15px;margin:20px 0 6px}
+.convite{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.convite>div{min-width:0;overflow-wrap:anywhere}
+.convite .mini{flex:none}
 @media (max-width:380px){.nums{grid-template-columns:repeat(2,1fr)}}

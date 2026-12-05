@@ -1,4 +1,4 @@
-const CACHE='make-v5';
+const CACHE='make-v6';
 const SHELL=['./','index.html','core.js','nuvi.js','guia.js','guia.css','vip.js','vip.css','ui.js','manifest.webmanifest','icon-192.png','icon-512.png',
   'img/nuvi-corpo.webp','img/nuvi-inteiro.webp','img/nuvi-pata-d.webp','img/nuvi-pata-e.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

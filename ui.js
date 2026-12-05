@@ -666,12 +666,22 @@ function showAuth(msg){
  if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
  const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}
  const cv=convidada(),cod=$('#a-cod');if(cod&&cv)cod.value=cv;
- if(cv)setAuthMode('up'); // chegou pelo link de convite: já abre em "Criar conta"
+ const pr=presenteada();
+ if(cv||pr)setAuthMode('up'); // chegou por um link de convite: já abre em "Criar conta"
+ if(pr)Vip.presente.valido().then(vale=>{if(!vale){presenteGasto=true;pintarConvite()}});
  if(msg){$('#a-err').style.color='';$('#a-err').textContent=msg}
  slide($('#auth-seg .pill'),-1,authMode==='in'?0:1);
  if(!MK.configured)$('#a-err').textContent='App ainda não conectado ao banco de dados.';
 }
 const convidada=()=>window.Vip?Vip.convite.ler():'';
+const presenteada=()=>window.Vip?Vip.presente.ler():'';
+let presenteGasto=false;
+function pintarConvite(){
+ const e=$('#convite-aviso');if(!e)return;
+ const p=!!presenteada(),c=!!convidada();
+ e.innerHTML=p?'🎁 <b>Você ganhou 1 semana de VIP!</b> Crie a sua conta pra liberar o presente.':presenteGasto?'Esse presente já foi usado 🥺 Mas dá pra criar a sua conta normalmente.':'💌 <b>Você foi convidada!</b> Crie a sua conta pra começar.';
+ e.hidden=authMode!=='up'||!(p||c||presenteGasto);
+}
 const mostrar=(sel,sim)=>{const e=$(sel);if(e)e.hidden=!sim};
 function setAuthMode(m){
  const prev=authMode==='in'?0:1;authMode=m;
@@ -679,7 +689,7 @@ function setAuthMode(m){
  slide($('#auth-seg .pill'),prev,m==='in'?0:1);
  const q=$('#a-quem');if(q)q.hidden=m!=='up';
  $('#a-go').textContent=m==='in'?'Entrar':'Criar minha conta';$('#a-pass').autocomplete=m==='in'?'current-password':'new-password';$('#a-err').textContent='';
- mostrar('#a-cod-wrap',m==='up');mostrar('#convite-aviso',m==='up'&&!!convidada());mostrar('#a-resend',false);
+ mostrar('#a-cod-wrap',m==='up');pintarConvite();mostrar('#a-resend',false);
 }
 async function authGo(){
  const email=$('#a-mail').value.trim(),pass=$('#a-pass').value,err=$('#a-err'),btn=$('#a-go');
@@ -695,11 +705,12 @@ async function authGo(){
   quem.nome=nome;quem.whatsapp=zap;
  }
  if(cod)quem.convite=cod;
+ if(authMode==='up'&&presenteada())quem.presente=presenteada();
  err.textContent='';btn.disabled=true;btn.textContent='Aguarde…';
  try{
   if(authMode==='up'){const r=await MK.signUp(email,pass,quem);if(r.needsConfirm){
    if(window.Vip)Vip.convite.limpar(); // o código já seguiu junto com o cadastro
-   setAuthMode('in');err.style.color='var(--ok)';err.textContent=`Quase lá! Mandamos um link para ${email}. Toque nele e depois entre aqui. Olhe também o spam. Se você já tinha conta, é só entrar.`;mostrar('#a-resend',true);SND.save();return}}
+   setAuthMode('in');err.style.color='var(--ok)';err.textContent=`Quase lá! Mandamos um link para ${email}. Toque nele e depois entre aqui. Olhe também o spam. Se você já tinha conta, é só entrar.`+(quem.presente?' Seu presente libera quando você confirmar o e-mail 🎁':'');mostrar('#a-resend',true);SND.save();return}}
   else await MK.signIn(email,pass);
   err.style.color='';SND.done();await enterApp();
  }catch(e){err.style.color='';err.textContent=MK.authMsg(e);if(e.message==='Email not confirmed')mostrar('#a-resend',true);SND.warn()}
@@ -738,7 +749,7 @@ async function loadAll(){
 }
 async function enterApp(){
  $('#auth').classList.remove('on');$('#app').hidden=false;
- if(window.Vip)Vip.convite.limpar();
+ if(window.Vip){Vip.convite.limpar();Vip.presente.limpar();presenteGasto=false}
  await MK.loadUser().catch(()=>{});
  const vipPronto=window.Vip?Vip.carregar():null;
  const cached=loadCache();

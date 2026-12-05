@@ -139,6 +139,53 @@ async function liberarVip(p,b){
  catch(e){b.disabled=false;$('#atualizado').textContent=e.message}
 }
 
+/* ---------- convite com 1 semana de VIP: um link por pessoa ---------- */
+const linkPresente=c=>APP+'presente.html?c='+c;
+let presenteZap='';
+function textoPresente(codigo,nome){
+ const n=primeiro(nome),eu=guarda.ler(LOCAL,'make-socios-assina');
+ return`Oi${n?', '+n:''}! 💗 Aqui é ${eu?eu+',':'a equipe'} do Painel da Make. Separei um presente pra você: 1 semana de VIP no app que organiza agenda, clientes e Pix de maquiadora ✨\n\nÉ só criar a sua conta por esse link:\n${linkPresente(codigo)}`;
+}
+function ligarPresente(){
+ const a=$('#p-enviar');a.href=zapURL(presenteZap,$('#p-texto').value);
+ a.textContent=presenteZap?'Mandar no WhatsApp':'Escolher o contato no WhatsApp';
+}
+function mostrarPresente(codigo,nome){
+ $('#p-texto').value=textoPresente(codigo,nome);ligarPresente();$('#p-pronto').hidden=false;$('#p-aviso').textContent='';
+}
+let convites=[];
+async function listarPresentes(){
+ try{
+  convites=(await chamar('socios_presentes',{senha})).convites||[];
+  $('#p-lista').innerHTML=convites.length?convites.map((c,i)=>`<div class="convite"><div><b>${esc(c.para||'Sem nome')}</b><div class="sub">${c.usado?'usado em '+esc(curta(c.usado))+(c.email?' por '+esc(c.email):''):'criado em '+esc(curta(c.criado))+' · ainda não usado'}</div></div>${c.usado?'<span class="selo ok">Usado ✓</span>':`<button type="button" class="mini" data-convite="${i}">Ver mensagem</button>`}</div>`).join(''):'<div class="sub">Nenhum convite criado ainda.</div>';
+ }catch(e){$('#p-lista').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+function abrirPresente(){
+ presenteZap='';$('#p-nome').value='';$('#p-zap').value='';$('#p-erro').textContent='';$('#p-aviso').textContent='';$('#p-pronto').hidden=true;
+ $('#p-lista').innerHTML='<div class="sub">Carregando…</div>';$('#presente').showModal();listarPresentes();
+}
+async function criarPresente(){
+ const b=$('#p-criar'),nome=$('#p-nome').value.trim(),zap=digitos($('#p-zap').value);
+ if(zap&&(zap.length<10||zap.length>13)){$('#p-erro').textContent=ERROS.whatsapp;return}
+ b.disabled=true;$('#p-erro').textContent='';
+ try{
+  const r=await chamar('socios_presente',{senha,para_quem:nome});
+  presenteZap=zap;mostrarPresente(r.codigo,nome);listarPresentes();
+ }catch(e){$('#p-erro').textContent=e.message}
+ b.disabled=false;
+}
+$('#presentear').addEventListener('click',abrirPresente);
+$('#p-criar').addEventListener('click',criarPresente);
+$('#p-texto').addEventListener('input',ligarPresente);
+$('#p-lista').addEventListener('click',e=>{
+ const b=e.target.closest('[data-convite]');if(!b)return;
+ const c=convites[+b.dataset.convite];presenteZap='';mostrarPresente(c.codigo,c.para);$('#p-pronto').scrollIntoView({block:'nearest'});
+});
+$('#p-copiar').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('#p-texto').value);$('#p-aviso').textContent='Mensagem copiada ✓'}
+ catch(e){$('#p-texto').select();$('#p-aviso').textContent='Selecionei o texto: é só copiar.'}
+});
+
 /* ---------- contato ---------- */
 function abrirFicha(p){
  atual=p;$('#ficha-sub').textContent=p.email;$('#f-nome').value=p.nome||'';$('#f-zap').value=p.whatsapp?fone(p.whatsapp):'';$('#f-erro').textContent='';$('#ficha').showModal();
@@ -156,7 +203,7 @@ async function salvarFicha(){
 function sair(msg){
  senha='';pessoas=[];guarda.por(SESSAO,'make-socios','');
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- $('#lista').innerHTML='';$('#nums').innerHTML='';$('#busca').value='';
+ $('#lista').innerHTML='';$('#nums').innerHTML='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];
  $('#painel').hidden=true;$('#porta').hidden=false;$('#senha').value='';$('#erro').textContent=msg||'';
 }
 async function entrar(s){

@@ -6,21 +6,31 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const App=()=>MK.app;
 const DIA=86400000;
 
-/* ---------- convite que chegou pelo link ---------- */
-const CHAVE='make-convite';
+/* ---------- convite e presente que chegaram pelo link ---------- */
+const CHAVE='make-convite',CHAVE_P='make-presente';
 const codigoOk=c=>/^[a-z0-9]{6,16}$/.test(c);
 (function capturar(){
  try{
-  const u=new URL(location.href);
-  if(!u.searchParams.has('convite'))return;
-  const c=(u.searchParams.get('convite')||'').trim().toLowerCase();
-  if(codigoOk(c))localStorage.setItem(CHAVE,c);
-  u.searchParams.delete('convite');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  const u=new URL(location.href);let mexeu=false;
+  for(const [param,chave] of [['convite',CHAVE],['presente',CHAVE_P]]){
+   if(!u.searchParams.has(param))continue;
+   const c=(u.searchParams.get(param)||'').trim().toLowerCase();
+   if(codigoOk(c))localStorage.setItem(chave,c);
+   u.searchParams.delete(param);mexeu=true;
+  }
+  if(mexeu)history.replaceState(null,'',u.pathname+u.search+u.hash);
  }catch(e){}
 })();
-const convite={
- ler(){try{const c=localStorage.getItem(CHAVE)||'';return codigoOk(c)?c:''}catch(e){return''}},
- limpar(){try{localStorage.removeItem(CHAVE)}catch(e){}}
+const codigoGuardado=chave=>({
+ ler(){try{const c=localStorage.getItem(chave)||'';return codigoOk(c)?c:''}catch(e){return''}},
+ limpar(){try{localStorage.removeItem(chave)}catch(e){}}
+});
+const convite=codigoGuardado(CHAVE),presente=codigoGuardado(CHAVE_P);
+/* false só quando o banco diz que o presente não vale mais; sem internet, segue com ele */
+presente.valido=async()=>{
+ const c=presente.ler();if(!c)return false;
+ try{if(await MK.http('/rest/v1/rpc/presente_valido',{method:'POST',body:{codigo_presente:c},auth:false})===false){presente.limpar();return false}}catch(e){}
+ return true;
 };
 
 /* ---------- situação da conta ---------- */
@@ -325,6 +335,6 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#o-previa,#vip')&&$('#o-previa'))desenharOrcamento()});
 
-window.Vip={convite,carregar,sair,ativo,mensagem,tema,abrir,orcamento,relatorio,
+window.Vip={convite,presente,carregar,sair,ativo,mensagem,tema,abrir,orcamento,relatorio,
  get disponivel(){return disponivel},get dados(){return dados}};
 })();
