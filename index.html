@@ -138,8 +138,10 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 .accent{border-color:rgba(var(--acc-rgb),.5);background:linear-gradient(180deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-rgb),.05))}
 .cli{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
 .cli .btn{flex:none}
-.install{display:flex;align-items:center;gap:12px;justify-content:space-between;border-color:rgba(var(--acc-rgb),.4);background:linear-gradient(180deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.05))}
-.install .acts{display:flex;align-items:center;gap:4px;flex:none}
+.install{display:flex;flex-direction:column;gap:10px;border-color:rgba(var(--acc-rgb),.4);background:linear-gradient(180deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.05))}
+.inst-topo{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.inst2{margin-top:8px}
+.install .inst2{margin-top:0}
 .x{width:32px;height:32px;border-radius:10px;border:0;background:none;color:var(--mu);font-size:22px;line-height:1;cursor:pointer}
 .steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;line-height:1.45}
@@ -238,6 +240,9 @@ select option{background:#24081a}
 .auth h1,.auth p{text-align:center}
 .auth h1{background:linear-gradient(100deg,#fff 25%,#ffb9dc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .auth .link{display:block;margin-left:auto;margin-right:auto}
+.auth-inst{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mu)}
+.auth .inst2 .btn{margin-top:0}
+@media (max-height:850px){.auth{padding-top:calc(16px + env(safe-area-inset-top))}.auth-nuvi{width:134px;margin-bottom:6px}.auth-inst{margin-top:8px;padding-top:12px}}
 @media (max-height:700px){.auth-nuvi{width:120px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -257,6 +262,7 @@ select option{background:#24081a}
   <div class="err" id="a-err" role="alert"></div>
   <button class="btn" id="a-go" data-act="auth-go">Entrar</button>
   <button class="link" data-act="auth-forgot">Esqueci minha senha</button>
+  <div class="auth-inst" id="auth-inst" hidden><div>Quer o app na tela do celular?</div><div id="auth-inst-btns"></div></div>
  </div>
 </div>
 

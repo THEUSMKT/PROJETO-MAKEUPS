@@ -208,7 +208,7 @@ function rHoje(){
  let h='',i=0;
  h+=`<div class="card hero${R(i++)}"><div class="sub">${greet}</div><h2>${dLong(now)}</h2>
   <div class="stats"><div class="stat"><b data-count="${today.length}">0</b><span>hoje</span></div><div class="stat"><b data-count="${tom.length}">0</b><span>amanhã</span></div><div class="stat ${receber?'ok':''}"><b data-count="${receber}" data-money="1">0</b><span>a receber hoje</span></div></div></div>`;
- if(!isStandalone()&&!inApp()&&!localStorage.getItem('make-install-x')&&MK.configured)h+=`<div class="card install${R(i++)}"><div><b>Instale como app</b><div class="sub">Abre direto da tela inicial, igual aplicativo.</div></div><div class="acts"><button class="btn sm" data-act="install">Instalar</button><button class="x" data-act="install-x" aria-label="Dispensar">×</button></div></div>`;
+ if(!isStandalone()&&!localStorage.getItem('make-install-x')&&MK.configured)h+=`<div class="card install${R(i++)}"><div class="inst-topo"><div><b>Coloque na tela inicial</b><div class="sub">Abre direto, igual aplicativo.</div></div><button class="x" data-act="install-x" aria-label="Dispensar">×</button></div>${botoesInstalar()}</div>`;
  if(!AP.length&&!CL.length)h+=`<div class="card demo${R(i++)}"><p>Quer ver o app cheio, com clientes e uma noiva de exemplo? Dá pra apagar depois.</p><button class="btn sm" data-act="seed">Ver exemplo</button></div>`;
  const nxt=today.find(a=>a.status!=='concluido'&&+en(a)>+now);
  if(nxt){
@@ -534,8 +534,10 @@ async function openSettings(){
   <div class="row2"><div><label for="s-rem">Resumo da véspera às</label><input id="s-rem" type="time" value="${esc(String(P.reminder_time||'20:00').slice(0,5))}"></div><div><label for="s-recall">Chamar de volta após (dias)</label><input id="s-recall" type="number" inputmode="numeric" min="7" value="${P.recall_days||40}"></div></div>
   <label for="s-goal">Meta mensal (R$)</label><input id="s-goal" inputmode="decimal" value="${P.goal?String(P.goal).replace('.',','):''}" placeholder="0">
   <div class="actions"><button class="btn" data-act="save-set">Salvar ajustes</button></div>
+  <div class="sec2">App na tela inicial</div>
+  <div id="inst-sec">${isStandalone()?'<div class="hint">Já está instalado neste aparelho ✓</div>':botoesInstalar()}</div>
   <div class="sec2">Seus dados</div>
-  <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="export">Baixar meus dados</button><button class="btn ghost" data-act="install">Instalar app</button></div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="export">Baixar meus dados</button></div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="rm-demo">Apagar exemplos</button><button class="btn ghost" data-act="logout">Sair</button></div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="wipe">Apagar todos os meus dados</button></div>
   <div class="hint">Os dados das suas clientes ficam só na sua conta. Para excluir a conta inteira, fale com o suporte.</div>
@@ -581,14 +583,28 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigat
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;SND.done();toast('App instalado ✓');render()});
-async function doInstall(){
+const isAndroid=()=>!isIOS()&&/android/i.test(UA);
+function botoesInstalar(){
+ const b=(so,nome,meu)=>`<button type="button" class="btn${meu?'':' ghost'}" data-act="install" data-so="${so}">📲 ${nome}</button>`;
+ return `<div class="actions inst2">${b('ios','iPhone',isIOS())}${b('android','Android',isAndroid())}</div>`;
+}
+/* o iPhone não deixa um site se instalar sozinho: lá o botão mostra o passo a passo */
+const PASSOS_INSTALAR={
+ ios:['No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta). Não achou? Toque antes no botão de menu ao lado do endereço (<b>≡</b> ou <b>•••</b>).',
+  'Role a lista, ou toque em <b>Ver Mais</b>, e escolha <b>Adicionar à Tela de Início</b>.',
+  'Toque em <b>Adicionar</b>. Se aparecer a chave de abrir como app, deixe ligada.',
+  'Abra pelo ícone novo e entre na sua conta.'],
+ android:['No <b>Chrome</b>, toque nos <b>três pontinhos ⋮</b> no canto.',
+  'Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.',
+  'Confirme em <b>Instalar</b>. O ícone aparece na tela do celular.']
+};
+async function doInstall(so){
  if(isStandalone()){toast('O app já está instalado ✓');return}
- if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();await ev.userChoice}catch(e){}return}
- const ios=isIOS();
- openSheet(`<h2>Instalar na tela inicial</h2>${inApp()?'<div class="card demo" style="margin-top:10px"><p>Você está num navegador dentro de outro app. Toque nos ⋯ e escolha <b>Abrir no '+(ios?'Safari':'Chrome')+'</b> antes de instalar.</p></div>':''}
-  <ol class="steps">${ios
-   ?'<li><span>Toque no botão <b>Compartilhar</b> (quadrado com seta) no Safari.</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b>.</span></li><li><span>Toque em <b>Adicionar</b>. Pronto!</span></li>'
-   :'<li><span>Toque nos <b>três pontinhos ⋮</b> no canto do Chrome.</span></li><li><span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</span></li><li><span>Confirme. O ícone aparece na tela inicial.</span></li>'}</ol>
+ so=so||(isIOS()?'ios':'android');
+ if(so==='android'&&isAndroid()&&deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();await ev.userChoice}catch(e){}return}
+ const meu=so==='ios'?isIOS():isAndroid();
+ openSheet(`<h2>Colocar no ${so==='ios'?'iPhone':'Android'}</h2>${meu&&inApp()?'<div class="card demo" style="margin-top:10px"><p>Você está num navegador dentro de outro app. Toque nos ⋯ e escolha <b>Abrir no '+(so==='ios'?'Safari':'Chrome')+'</b> antes.</p></div>':''}
+  <ol class="steps">${PASSOS_INSTALAR[so].map(p=>`<li><span>${p}</span></li>`).join('')}</ol>
   <div class="actions"><button class="btn" data-act="close">Entendi</button></div>`);
 }
 
@@ -635,6 +651,7 @@ let authNuvi=null,semGuia=false;
 function showAuth(msg){
  $('#app').hidden=true;$('#auth').classList.add('on');
  if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
+ const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}
  if(msg)$('#a-err').textContent=msg;
  slide($('#auth-seg .pill'),-1,authMode==='in'?0:1);
  if(!MK.configured)$('#a-err').textContent='App ainda não conectado ao banco de dados.';
@@ -730,7 +747,7 @@ document.addEventListener('click',async e=>{
    else openWA(waURL(c.phone,msgBday(c)));break}
   case'wa-client':{const c=cl(el.dataset.cid);if(c)openWA(waURL(c.phone,`Oi, ${first(c.name)}! Aqui é ${brandN()} 💄`));break}
   case'seed':seedDemo();break;
-  case'install':doInstall();break;
+  case'install':doInstall(el.dataset.so);break;
   case'install-x':try{localStorage.setItem('make-install-x','1')}catch(_){}render();break;
   case'cal':{const a=A();if(a)addCal(a);break}
   /* formulário de atendimento */

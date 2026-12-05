@@ -53,7 +53,7 @@ function roteiro(){
  {id:'chave',tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],toque:true,humor:'atento',titulo:'Sua chave Pix 🔑',
   texto:'Vai usar o sinal por Pix? Coloque a chave igualzinha à do banco (telefone vai com +55) e sua cidade. Se não, deixe em branco.'},
  {id:'push',tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')].filter(Boolean),toque:!iosSemInstalar(),humor:'atento',titulo:'Ligar os avisos 📲',
-  texto:iosSemInstalar()?'No iPhone, primeiro instale o app: no Safari, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone e ative aqui.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
+  texto:iosSemInstalar()?'No iPhone, os avisos só funcionam com o app na tela inicial. Depois do tutorial, toque em <b>iPhone</b>, em <b>App na tela inicial</b>, que o passo a passo aparece.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
  {id:'antes',tela:'ajustes',alvo:()=>{const s=$('#s-lead');return s?[$('label[for="s-lead"]'),s,s.nextElementSibling]:[]},toque:true,humor:'feliz',titulo:'Lembrete antes ⏰',
   texto:'Escolha com quanto tempo de antecedência quer ser avisada. Se tiver trânsito, eu somo o tempo do caminho.'},
  {id:'horas',tela:'ajustes',alvo:()=>{const r=$('#s-rem');return r?[r.closest('.row2')]:[]},toque:true,humor:'sorrindo',titulo:'Dois ajustes rápidos',
@@ -64,7 +64,7 @@ function roteiro(){
   texto:'Mexeu em alguma coisa? É esse botão que guarda. Pode deixar que eu salvo pra você agora.',
   botoes:[['voltar','Voltar'],['salvar','Salvar e continuar']]},
  {id:'dados',tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');if(!b)return[];const out=[];let n=b.parentElement.previousElementSibling;while(n){out.push(n);n=n.nextElementSibling}return out},humor:'tranquilo',titulo:'Seus dados 🔒',
-  texto:'Dá pra <b>baixar</b> uma cópia, <b>instalar</b> o app, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar todos os dados</b>: não tem volta.'},
+  texto:'Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar todos os dados</b>: não tem volta.'},
  {id:'ajuda',aba:'hoje',alvo:q('#nvajuda'),humor:'piscando',acao:'acenar',olhar:[-.8,.8],titulo:'Bateu uma dúvida? 🙋‍♀️',
   texto:'Me chama aqui no cantinho, em <b>Posso ajudar?</b>. Respondo as dúvidas mais comuns e, se precisar, te levo pro WhatsApp do desenvolvedor.'},
  {id:'fim',aba:'hoje',humor:'animado',acao:'festa',confete:true,titulo:'Prontinho! 🎉',
@@ -224,7 +224,8 @@ const onde={
  chave:{tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],titulo:'Sua chave Pix',texto:'Preencha a chave e a cidade e toque em <b>Salvar ajustes</b>.',toque:true},
  push:{tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')],titulo:'Avisos no celular',texto:'Aqui você vê se os avisos estão ligados neste aparelho.',toque:true},
  meta:{tela:'ajustes',alvo:campo('s-goal'),titulo:'Meta do mês',texto:'Escreva o valor e toque em <b>Salvar ajustes</b>.',toque:true},
- dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Baixar, instalar, apagar exemplos e sair ficam aqui.',toque:true},
+ dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Baixar, apagar exemplos e sair ficam aqui.',toque:true},
+ instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true}
 };
 const FAQ=[
@@ -255,7 +256,7 @@ const FAQ=[
  ['Avisos e aplicativo',[
   ['Como ligo os avisos no celular?','Nos Ajustes, deixe <b>Avisos no celular</b> ligado, salve e toque em <b>Ativar avisos neste aparelho</b>. No iPhone, instale o app na tela de início antes.','push','notificacao lembrete iphone'],
   ['Não estou recebendo os avisos','Confira nos Ajustes se aparece <b>Avisos ligados neste aparelho ✓</b> e toque em <b>Enviar teste</b>. Veja também se o celular permite notificações do app. No iPhone, abra sempre pelo ícone da tela de início.','push','notificacao nao chega'],
-  ['Como instalo o app no celular?','<b>iPhone (Safari):</b> Compartilhar e depois Adicionar à Tela de Início. <b>Android (Chrome):</b> os três pontinhos ⋮ e depois Instalar app.','dados','baixar icone tela inicial'],
+  ['Como instalo o app no celular?','Nos Ajustes, em <b>App na tela inicial</b>, toque em <b>iPhone</b> ou <b>Android</b> e siga o passo a passo. Os mesmos botões aparecem na tela de entrada.','instalar','baixar icone tela inicial iphone android adicionar'],
   ['Funciona sem internet?','Dá pra consultar o que você já abriu. Para salvar qualquer coisa, precisa de internet.','','offline conexao']
  ]],
  ['Conta e ajustes',[
