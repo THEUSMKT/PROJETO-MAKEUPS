@@ -58,7 +58,22 @@
   <label for="f-zap">WhatsApp com DDD</label><input id="f-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999">
   <div class="err" id="f-erro" role="alert"></div>
   <div class="linha"><button type="button" class="btn" id="f-salvar">Salvar</button><button type="button" class="btn ghost" data-fecha>Fechar</button></div>
+  <div class="perigo"><button type="button" class="mini vermelho" id="f-excluir">🗑️ Excluir conta</button></div>
 </dialog>
+
+<dialog id="excluir" aria-labelledby="x-t">
+  <h2 id="x-t" tabindex="-1" autofocus>Excluir conta?</h2>
+  <div class="sub" id="x-sub"></div>
+  <div id="x-alertas"></div>
+  <p>Apaga <strong>pra sempre</strong> o login, os clientes, a agenda, as anotações e os planos dessa conta. <strong>Não dá pra desfazer.</strong></p>
+  <label for="x-confirma">Pra confirmar, digite EXCLUIR</label>
+  <input id="x-confirma" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10">
+  <div class="err" id="x-erro" role="alert"></div>
+  <button type="button" class="btn apagar" id="x-sim" disabled>Excluir de vez</button>
+  <button type="button" class="btn ghost" data-fecha id="x-nao">Cancelar</button>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="presente" aria-labelledby="p-t">
   <h2 id="p-t">Mandar um presente 🎁</h2>

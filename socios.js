@@ -51,7 +51,7 @@ function preencher(modelo,p,eu){
 }
 
 /* ---------- banco ---------- */
-const ERROS={gratis:'Esse é o sisteminha grátis dela: não precisa de acesso.',item:'O banco não reconheceu o pedido. Atualize a página.',senha:'Senha errada. Confira as letras maiúsculas.',espere:'Muitas tentativas erradas. Espere uns 15 minutos.',whatsapp:'Número inválido. Use DDD + número.',pessoa:'Essa conta não existe mais.'};
+const ERROS={gratis:'Esse é o sisteminha grátis dela: não precisa de acesso.',item:'O banco não reconheceu o pedido. Atualize a página.',senha:'Senha errada. Confira as letras maiúsculas.',espere:'Muitas tentativas erradas. Espere uns 15 minutos.',whatsapp:'Número inválido. Use DDD + número.',pessoa:'Essa conta não existe mais.',confirma:'O e-mail não bateu. Feche e toque em Atualizar.'};
 let senha='',pessoas=[],hoje='',filtro='todas',lidoEm=0,atual=null;
 async function chamar(fn,corpo){
  let r;
@@ -294,11 +294,59 @@ async function salvarFicha(){
  b.disabled=false;
 }
 
+/* ---------- excluir conta (perfil fantasma, teste ou quem pediu pra sair): não tem volta ---------- */
+let avisoT=0;
+function avisar(t){
+ const el=$('#toast');el.textContent=t;el.hidden=false;
+ clearTimeout(avisoT);avisoT=setTimeout(()=>{el.hidden=true},5000);
+}
+/* antes de apagar, mostra o que pode indicar que NÃO é um perfil fantasma */
+function alertasExcluir(p){
+ const l=[],planos=ORDEM.flatMap(a=>{const x=plano(p,a),r=[];
+  if(a!==p.area_gratis&&x.acesso_ate)r.push('acesso '+AREAS[a].n+' até '+curta(x.acesso_ate));
+  if(x.vip_ate)r.push('VIP '+AREAS[a].n+' até '+curta(x.vip_ate));return r});
+ if(planos.length)l.push('Tem plano ativo: '+planos.join(', ')+'.');
+ if(p.ultimo&&p.parada<=7)l.push(p.parada===0?'Usou o app hoje.':'Usou o app há '+dia(p.parada)+'.');
+ return l;
+}
+const digitouExcluir=()=>$('#x-confirma').value.trim().toUpperCase()==='EXCLUIR';
+function abrirExcluir(){
+ const p=atual,desde=diasDe(p.desde);
+ $('#x-t').textContent='Excluir a conta de '+(primeiro(p.nome)||p.email)+'?';
+ $('#x-sub').textContent=[p.nome,p.email,p.whatsapp?fone(p.whatsapp):'',
+  'conta criada '+(desde===0?'hoje':'há '+dia(desde)),
+  !p.confirmada?'e-mail não confirmado':!p.ultimo?'nunca entrou':'abriu o app em '+dia(p.dias)].filter(Boolean).join(' · ');
+ $('#x-alertas').innerHTML=alertasExcluir(p).map(t=>`<div class="cuidado">⚠️ ${esc(t)}</div>`).join('');
+ $('#x-confirma').value='';$('#x-erro').textContent='';$('#x-sim').disabled=true;$('#x-sim').textContent='Excluir de vez';$('#x-nao').disabled=false;
+ $('#ficha').close();$('#excluir').showModal();
+}
+async function excluir(){
+ if(!digitouExcluir())return;
+ const p=atual,b=$('#x-sim');
+ b.disabled=true;b.textContent='Excluindo…';$('#x-nao').disabled=true;$('#x-erro').textContent='';
+ try{
+  await chamar('socios_excluir',{senha,pessoa:p.id,email_confirma:p.email});
+  tirarDaLista(p,'Conta '+p.email+' excluída ✓');
+ }catch(e){
+  if(e.codigo==='pessoa')tirarDaLista(p,'Essa conta já tinha sido excluída.');
+  else if(e.codigo==='senha')sair(e.message);
+  else{$('#x-erro').textContent=e.message;b.disabled=false;b.textContent='Excluir de vez';$('#x-nao').disabled=false}
+ }
+}
+function tirarDaLista(p,msg){
+ pessoas=pessoas.filter(x=>x.id!==p.id);atual=null;$('#excluir').close();desenhar();avisar(msg);
+}
+$('#f-excluir').addEventListener('click',abrirExcluir);
+$('#x-confirma').addEventListener('input',()=>{$('#x-sim').disabled=!digitouExcluir()});
+$('#x-sim').addEventListener('click',excluir);
+// enquanto está apagando, o Esc não fecha (pra não parecer que cancelou)
+$('#excluir').addEventListener('cancel',e=>{if($('#x-nao').disabled)e.preventDefault()});
+
 /* ---------- entrada e eventos ---------- */
 function sair(msg){
  senha='';pessoas=[];guarda.por(SESSAO,'make-socios','');
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- $('#lista').innerHTML='';$('#nums').innerHTML='';$('#porarea').textContent='';$('#pl-areas').innerHTML='';$('#pl-sub').textContent='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];
+ $('#lista').innerHTML='';$('#nums').innerHTML='';$('#porarea').textContent='';$('#pl-areas').innerHTML='';$('#pl-sub').textContent='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];$('#x-sub').textContent='';$('#x-alertas').innerHTML='';$('#toast').hidden=true;atual=null;
  $('#painel').hidden=true;$('#porta').hidden=false;$('#senha').value='';$('#erro').textContent=msg||'';
 }
 async function entrar(s){

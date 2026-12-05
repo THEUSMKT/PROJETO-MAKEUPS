@@ -169,6 +169,16 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 .auth .btn{width:100%;margin-top:16px}
 .link{background:none;border:0;color:var(--acc2);font:inherit;font-size:13px;margin-top:14px;cursor:pointer;padding:6px 0}
 .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.senha{position:relative}
+.senha input{padding-right:52px}
+.senha input::-ms-reveal{display:none}
+.olho{position:absolute;right:4px;top:4px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--mu);cursor:pointer}
+.olho svg{width:22px;height:22px}
+.olho .risco{display:none}
+.olho[aria-pressed="true"]{color:var(--acc2)}
+.olho[aria-pressed="true"] .risco{display:inline}
+.spam{margin-top:14px;padding:13px 14px;border:1px solid rgba(251,191,36,.55);border-radius:14px;background:rgba(251,191,36,.12);font-size:14px;line-height:1.5}
+.spam strong{display:block;font-size:15px;color:#ffd36b;margin-bottom:2px}
 /* módulos / switches */
 .mod{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .mod:last-child{border-bottom:0}
@@ -298,7 +308,7 @@ header{flex-wrap:wrap;row-gap:4px}
   <label for="a-zap">Seu WhatsApp</label><input id="a-zap" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(51) 99999-9999"><div class="hint">Usamos pra te dar suporte e chamar sobre o app.</div></div>
   <label for="a-mail">E-mail</label><input id="a-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="voce@email.com">
   <button type="button" class="link" id="a-outro" data-act="auth-outro" hidden>Usar outro e-mail</button>
-  <label for="a-pass">Senha</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
+  <label for="a-pass">Senha</label><div class="senha"><input id="a-pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="mínimo 6 caracteres"><button type="button" class="olho" data-act="ver-senha" data-alvo="a-pass" aria-label="Mostrar a senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button></div>
   <div id="a-cod-wrap" hidden><label for="a-cod">Código de convite (se tiver)</label><input id="a-cod" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Pode deixar em branco"></div>
   <div class="err" id="a-err" role="alert"></div>
   <button class="link" id="a-resend" data-act="auth-resend" hidden>Reenviar e-mail de confirmação</button>

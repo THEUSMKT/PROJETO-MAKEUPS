@@ -61,7 +61,7 @@ MK.http=http;
 /* ---------- autenticação ---------- */
 const AUTH_ERR={
   'Invalid login credentials':'E-mail ou senha incorretos.',
-  'Email not confirmed':'Confirme seu e-mail primeiro (veja a caixa de entrada).',
+  'Email not confirmed':'Confirme seu e-mail primeiro (veja a caixa de entrada e o Spam).',
   'User already registered':'Esse e-mail já tem conta. Toque em Entrar.',
   'Password should be at least 6 characters':'A senha precisa ter pelo menos 6 caracteres.',
   'Error sending confirmation email':'Não consegui enviar o e-mail de confirmação. Tente de novo em alguns minutos.'

@@ -739,10 +739,10 @@ function lembrarEmail(){
  if(guardado&&!m.value)m.value=guardado;
  if(outro)outro.hidden=!(guardado&&m.value===guardado&&authMode==='in');
 }
-function outroEmail(){try{localStorage.removeItem('beleza-mail')}catch(e){}$('#a-mail').value='';$('#a-pass').value='';$('#a-outro').hidden=true;$('#a-mail').focus()}
+function outroEmail(){try{localStorage.removeItem('beleza-mail')}catch(e){}$('#a-mail').value='';$('#a-pass').value='';verSenha('a-pass',false);$('#a-outro').hidden=true;$('#a-mail').focus()}
 function showAuth(msg){
  $('#app').hidden=true;$('#auth').classList.add('on');
- lembrarEmail();pintarEscolha();
+ verSenha('a-pass',false);lembrarEmail();pintarEscolha();
  if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
  const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}
  const cv=convidada(),cod=$('#a-cod');if(cod&&cv)cod.value=cv;
@@ -798,9 +798,9 @@ async function authGo(){
   if(authMode==='up'){const r=await MK.signUp(email,pass,quem);if(r.needsConfirm){
    if(window.Vip)Vip.convite.limpar(); // o código já seguiu junto com o cadastro
    lembrar('beleza-mail',email);
-   setAuthMode('in');err.style.color='var(--ok)';err.textContent=`Quase lá! Mandamos um link para ${email}. Toque nele e depois entre aqui. Olhe também o spam. Se você já tinha conta, é só entrar.`+(quem.presente?' Seu presente libera quando você confirmar o e-mail 🎁':'');mostrar('#a-resend',true);SND.save();return}}
+   setAuthMode('in');verSenha('a-pass',false);err.style.color='var(--ok)';err.textContent=`Quase lá! Mandamos um link para ${email}. Não achou? Olhe a caixa de Spam. Depois de confirmar, entre aqui. Se você já tinha conta, é só entrar.`+(quem.presente?' Seu presente libera quando você confirmar o e-mail 🎁':'');mostrar('#a-resend',true);SND.save();avisoConfirmar(email,!!quem.presente);return}}
   else await MK.signIn(email,pass);
-  lembrar('beleza-mail',email);$('#a-pass').value='';
+  lembrar('beleza-mail',email);$('#a-pass').value='';verSenha('a-pass',false);
   err.style.color='';SND.done();await enterApp();
  }catch(e){err.style.color='';err.textContent=MK.authMsg(e);if(e.message==='Email not confirmed')mostrar('#a-resend',true);SND.warn()}
  finally{btn.disabled=false;btn.textContent=authMode==='in'?'Entrar':'Criar minha conta'}
@@ -809,25 +809,40 @@ async function resend(){
  const email=$('#a-mail').value.trim(),err=$('#a-err'),b=$('#a-resend');
  if(!/^\S+@\S+\.\S+$/.test(email)){err.style.color='';err.textContent='Digite seu e-mail acima e toque de novo.';return}
  b.disabled=true;
- try{await MK.resend(email);err.style.color='var(--ok)';err.textContent='E-mail reenviado. Olhe também o spam.'}catch(e){err.style.color='';err.textContent=MK.authMsg(e)}
+ try{await MK.resend(email);err.style.color='var(--ok)';err.textContent='E-mail reenviado. Olhe também a caixa de Spam 📩'}catch(e){err.style.color='';err.textContent=MK.authMsg(e)}
  b.disabled=false;
 }
 async function forgot(){
  const email=$('#a-mail').value.trim(),err=$('#a-err');
  if(!/^\S+@\S+\.\S+$/.test(email)){err.style.color='';err.textContent='Digite seu e-mail acima e toque de novo.';return}
- try{await MK.recover(email);err.style.color='var(--ok)';err.textContent='Se esse e-mail tem conta, enviamos o link para criar uma nova senha.'}catch(e){err.style.color='';err.textContent=MK.authMsg(e)}
+ try{await MK.recover(email);err.style.color='var(--ok)';err.textContent='Se esse e-mail tem conta, enviamos o link para criar uma nova senha. Olhe também a caixa de Spam.'}catch(e){err.style.color='';err.textContent=MK.authMsg(e)}
+}
+/* olhinho da senha: mostra o que está sendo digitado, pra não salvar errado */
+function botaoOlho(id){return`<button type="button" class="olho" data-act="ver-senha" data-alvo="${id}" aria-label="Mostrar a senha" aria-pressed="false">${svg('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/>')}</button>`}
+function verSenha(id,ver){
+ const i=$('#'+id),b=$(`.olho[data-alvo="${id}"]`);if(!i||!b)return;
+ const digitando=document.activeElement===i;
+ i.type=ver?'text':'password';b.setAttribute('aria-pressed',ver);b.setAttribute('aria-label',ver?'Esconder a senha':'Mostrar a senha');
+ if(digitando)requestAnimationFrame(()=>{const n=i.value.length;i.setSelectionRange(n,n)}); // o cursor continua no fim
+}
+/* depois do cadastro: avisa bem claro que o e-mail pode cair no spam */
+function avisoConfirmar(email,comPresente){
+ openSheet(`<h2>Falta só confirmar 📩</h2><p>Mandamos um link para <b>${esc(email)}</b>. Toque nele e depois entre aqui com a sua senha.</p>
+ <div class="spam"><strong>⚠️ O e-mail pode cair no Spam!</strong>Não achou na caixa de entrada? Olhe na pasta <b>Spam</b> (ou Lixo eletrônico) e marque como <b>“Não é spam”</b>.</div>
+ ${comPresente?'<p>Seu presente libera quando você confirmar o e-mail 🎁</p>':''}
+ <div class="actions"><button class="btn" data-act="close">Entendi</button></div>`);
 }
 function openNewPassword(){
- openSheet(`<h2>Nova senha</h2><label for="n-pass">Digite a nova senha</label><input id="n-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"><div class="err" id="n-err" role="alert"></div><div class="actions"><button class="btn" data-act="save-pass">Salvar senha</button></div>`);
+ openSheet(`<h2>Nova senha</h2><label for="n-pass">Digite a nova senha</label><div class="senha"><input id="n-pass" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="mínimo 6 caracteres">${botaoOlho('n-pass')}</div><div class="err" id="n-err" role="alert"></div><div class="actions"><button class="btn" data-act="save-pass">Salvar senha</button></div>`);
 }
-async function logout(){
+async function logout(aviso){
  if(window.Guia)Guia.aoSair();
  if(window.Vip)Vip.sair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};PR=[];try{ORDEM.forEach(a=>localStorage.removeItem(chaveCache(a)))}catch(e){}
  tocouArea=false;area='make';tab='hoje';tabIdx=0;
  applyBrand(); // a tela de entrada volta ao visual padrão, sem tema de ninguém
- closeSheet();$('#sheet').classList.remove('on');setAuthMode('in');showAuth();
+ closeSheet();$('#sheet').classList.remove('on');setAuthMode('in');showAuth(typeof aviso==='string'?aviso:'');
 }
 
 /* ---------- carregar dados (só do sisteminha aberto) ---------- */
@@ -836,9 +851,14 @@ async function loadAll(){
  const [pr,cs,ap,wn,pd]=await Promise.all([MK.db.sel('profiles','select=*'),MK.db.sel('clients','select=*&order=name.asc&limit=2000'+f),MK.db.sel('appointments','select=*&order=starts_at.asc&limit=3000'+f),MK.db.sel('week_notes','select=*&limit=500'+f),
   a==='make'?Promise.resolve([]):MK.db.sel('produtos','select=*&order=nome.asc&limit=1000'+f)]);
  if(a!==area)return; // trocou de sisteminha no meio do caminho
- if(!pr||!pr[0])throw new Error('Perfil não encontrado');
+ if(!pr||!pr[0]){await contaExiste();throw new Error('Perfil não encontrado')}
  P=pr[0];if(!P.brand_color||String(P.brand_color).toLowerCase()===ROSA_ANTIGO)P.brand_color=ROSA; // quem ficou na cor antiga passa para o rosa choque
  P.reminder_time=String(P.reminder_time||'20:00:00');CL=cs||[];AP=ap||[];PR=pd||[];WN={};(wn||[]).forEach(n=>{WN[n.week_start]=n.body});lastLoad=Date.now();saveCache();
+}
+/* sem perfil: pergunta ao servidor se a conta ainda existe (ela pode ter sido excluída no painel) */
+async function contaExiste(){
+ try{await MK.http('/auth/v1/user')}
+ catch(e){if([401,403,404].includes(e.status))throw Object.assign(new Error('Essa conta não existe mais.'),{status:401,apagada:true})}
 }
 const uidAtual=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
 const guardarArea=()=>{lembrar('beleza-area',area);lembrar('beleza-area-'+uidAtual(),area)};
@@ -859,7 +879,7 @@ async function enterApp(){
  let semRede=false;
  try{await loadAll()}
  catch(e){
-  if(e.status===401){return logout()}
+  if(e.status===401){return logout(e.apagada?e.message:'')}
   if(!cached){toast(e.offline?'Sem internet. Conecte e tente de novo.':'Não consegui carregar seus dados.');$('#app').hidden=true;showAuth(e.offline?'Sem internet.':'Erro ao carregar. Tente de novo.');return}
   semRede=true;toast('Sem conexão — mostrando o último que você viu');
  }
@@ -869,7 +889,7 @@ async function enterApp(){
  const gratis=window.Vip&&Vip.gratis();
  if(!semRede&&semAcesso()&&vazio()&&gratis&&gratis!==area){
   pediu=pedida;area=gratis;montarNav();loadCache();
-  try{await loadAll()}catch(e){if(e.status===401)return logout()}
+  try{await loadAll()}catch(e){if(e.status===401)return logout(e.apagada?e.message:'')}
  }
  tocouArea=false;guardarArea();
  render0();
@@ -890,7 +910,7 @@ async function trocarArea(a){
  tab='hoje';tabIdx=0;montarNav();render0();
  try{await loadAll()}
  catch(e){
-  if(e.status===401)return logout();
+  if(e.status===401)return logout(e.apagada?e.message:'');
   if(!cached){({area,CL,AP,WN,PR}=antes);montarNav();render0();toast(netMsg(e));return}
  }
  if(area!==a)return;
@@ -990,6 +1010,7 @@ document.addEventListener('click',async e=>{
   case'area':trocarArea(el.dataset.area);break;
   case'auth-area':escolherArea(el.dataset.area);break;
   case'auth-outro':outroEmail();break;
+  case'ver-senha':verSenha(el.dataset.alvo,$('#'+el.dataset.alvo).type==='password');SND.tap();break;
   case'logout':logout();break;
   case'save-pass':{const p=$('#n-pass').value;if(p.length<6){$('#n-err').textContent='Mínimo 6 caracteres.';break}try{await MK.setPassword(p);closeSheet();SND.done();toast('Senha alterada ✓')}catch(err){$('#n-err').textContent=MK.authMsg(err)}break}
   /* login */
@@ -1021,6 +1042,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.skin!=null){F.skin=F.skin===b.dataset.skin?null:b.dataset.skin;$$('#c-skin .chip').forEach(c=>c.classList.toggle('on',c.dataset.skin===F.skin))}
  SND.tap();
 });
+document.addEventListener('mousedown',e=>{if(e.target.closest('.olho'))e.preventDefault()}); // o teclado não fecha ao tocar no olhinho
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&sheetOpen)closeSheet();
  if(e.key==='Enter'&&$('#auth').classList.contains('on')&&['a-nome','a-zap','a-mail','a-pass','a-cod'].includes(e.target.id))authGo();
@@ -1029,7 +1051,7 @@ document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState==='hidden'){flushNote();return}
  if(document.visibilityState!=='visible'||!P||!MK.session())return;
  if(MK.marcarAcesso)MK.marcarAcesso();
- if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout()}}else if(!sheetOpen)render();
+ if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout(e.apagada?e.message:'')}}else if(!sheetOpen)render();
 });
 
 /* ---------- ponte para o guia.js ---------- */
