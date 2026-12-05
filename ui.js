@@ -18,7 +18,8 @@ const MODS=[
 ];
 const KIT_BASE=['Base e corretivo','Primer e pó','Paleta de sombras','Cílios e cola','Pincéis higienizados','Lenços e algodão','Espelho e luz','Fixador de maquiagem'];
 const KIT_NOIVA=['Kit de retoque da noiva','Fixador extra','Grampos e fitas','Batom extra'];
-const PRESETS=['#e8749a','#d4a373','#a78bfa','#b0405e','#5b7fd6','#2fb39a'];
+const ROSA='#ff1f8f',ROSA_ANTIGO='#e8749a';
+const PRESETS=[ROSA,'#e87ba4','#d4a373','#a78bfa','#b0405e','#5b7fd6','#2fb39a'];
 const TABS=['hoje','agenda','clientes','numeros'];
 const TITLES={hoje:'Hoje',agenda:'Agenda',clientes:'Clientes',numeros:'Números'};
 const SEGS=[['semana','Semana'],['proximos','Próximos'],['aguardando','Aguardando'],['historico','Histórico']];
@@ -56,13 +57,13 @@ const brandN=()=>(P&&P.brand_name)||'meu studio';
 
 /* ---------- cache local (mostra rápido e funciona sem internet para consulta) ---------- */
 const saveCache=()=>{try{const s=MK.session();if(s)localStorage.setItem(CK,JSON.stringify({uid:s.user&&s.user.id,P,CL,AP,WN}))}catch(e){}};
-const loadCache=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null'),s=MK.session();if(c&&s&&s.user&&c.uid===s.user.id&&c.P){P=c.P;CL=c.CL||[];AP=c.AP||[];WN=c.WN||{};return true}}catch(e){}return false};
+const loadCache=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null'),s=MK.session();if(c&&s&&s.user&&c.uid===s.user.id&&c.P){P=c.P;if(String(P.brand_color).toLowerCase()===ROSA_ANTIGO)P.brand_color=ROSA;CL=c.CL||[];AP=c.AP||[];WN=c.WN||{};return true}}catch(e){}return false};
 
 /* ---------- marca (cor) ---------- */
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(h,w,t)=>'#'+hex2rgb(h).map(v=>Math.round(v+(w-v)*t).toString(16).padStart(2,'0')).join('');
 function applyBrand(prev){
- const h=/^#[0-9a-f]{6}$/i.test(prev||(P&&P.brand_color))?(prev||P.brand_color):'#e8749a',r=document.documentElement.style;
+ const h=/^#[0-9a-f]{6}$/i.test(prev||(P&&P.brand_color))?(prev||P.brand_color):ROSA,r=document.documentElement.style;
  r.setProperty('--acc',h);r.setProperty('--acc-rgb',hex2rgb(h).join(','));r.setProperty('--acc2',mix(h,255,.35));r.setProperty('--accA',mix(h,255,.12));r.setProperty('--accB',mix(h,0,.16));
 }
 
@@ -304,12 +305,13 @@ function rNumeros(){
 /* ---------- render principal ---------- */
 function render(){
  if(!P)return;
- if(!(sheetOpen&&F&&(F._settings||F._welcome)))applyBrand();
+ if(!(sheetOpen&&F&&F._settings))applyBrand();
  $('#shopname').textContent=P.brand_name||(MK.session()&&MK.session().user&&MK.session().user.email)||'';
  $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;
  const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros');
  const sc=$('#s-'+tab);
  const fn={hoje:rHoje,agenda:rAgenda,clientes:rClientes,numeros:rNumeros}[tab];
+ if(window.Guia)Guia.aoRender(tab);
  const keepQ=document.activeElement&&document.activeElement.id==='q';
  sc.innerHTML=fn();
  countUp(sc);
@@ -536,7 +538,8 @@ async function openSettings(){
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="export">Baixar meus dados</button><button class="btn ghost" data-act="install">Instalar app</button></div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="rm-demo">Apagar exemplos</button><button class="btn ghost" data-act="logout">Sair</button></div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="wipe">Apagar todos os meus dados</button></div>
-  <div class="hint">Os dados das suas clientes ficam só na sua conta. Para excluir a conta inteira, fale com o suporte.</div>`);
+  <div class="hint">Os dados das suas clientes ficam só na sua conta. Para excluir a conta inteira, fale com o suporte.</div>
+  <div class="actions" style="margin-top:14px"><button class="btn ghost" data-act="tour">✨ Ver o tutorial da Nuvi</button></div>`);
  pushUI();
 }
 async function pushUI(){
@@ -547,21 +550,27 @@ async function pushUI(){
  if(stt==='on'){el.textContent='Avisos ligados neste aparelho ✓';b.innerHTML='<button class="btn ghost" data-act="push-test">Enviar teste</button><button class="btn ghost" data-act="push-off">Desligar</button>';return}
  el.textContent='Receba no celular o resumo do dia seguinte, mesmo com o app fechado.';b.innerHTML='<button class="btn" data-act="push-on">Ativar avisos neste aparelho</button>';
 }
-async function saveSettings(){
- const patch={brand_name:$('#s-brand').value.trim()||null,brand_color:F.color,modules:F.mods,pix_key:$('#s-pix').value.trim()||null,pix_city:$('#s-city').value.trim()||null,
+async function saveSettings(manter){
+ const patch={brand_name:$('#s-brand').value.trim()||null,brand_color:F.color,modules:{...F.mods,...(P.modules&&P.modules.guia?{guia:true}:{})},pix_key:$('#s-pix').value.trim()||null,pix_city:$('#s-city').value.trim()||null,
   reminder_time:($('#s-rem').value||'20:00')+':00',recall_days:Math.min(365,Math.max(7,parseInt($('#s-recall').value)||40)),goal:parsePrice($('#s-goal').value),appt_lead_min:parseInt($('#s-lead').value)||60};
  const ok=await mut(()=>{P={...P,...patch}},()=>MK.db.upd('profiles',P.id,patch));
- if(ok===false)return;closeSheet();SND.save();toast('Ajustes salvos ✓');
+ if(ok===false)return false;
+ if(manter!==true){closeSheet();SND.save();toast('Ajustes salvos ✓')}
+ return true;
 }
 
-/* --- primeira vez --- */
-function openWelcome(){
- F={color:P.brand_color||'#e8749a',_welcome:true};
- openSheet(`<h2>Bem-vinda! ✨</h2><div class="sub">Vamos deixar o app com a cara do seu trabalho.</div>
-  <label for="w-brand">Nome do seu studio ou o seu nome</label><input id="w-brand" placeholder="Ex.: Julia Studio Makeup" autocomplete="off">
-  <label>Cor do app</label><div class="colors" id="w-colors">${PRESETS.map(c=>`<button type="button" class="dot${c===F.color?' on':''}" style="background:${c}" data-act="wcolor" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}</div>
-  <div class="actions"><button class="btn" data-act="save-welcome">Começar</button></div>
-  <div class="hint">Você pode mudar tudo depois em Ajustes, inclusive ligar ou desligar cada módulo.</div>`);
+/* --- primeira vez: tutorial da Nuvi (guia.js) --- */
+const guiaChave=()=>{const u=MK.session()&&MK.session().user;return'make-guia-'+((u&&u.id)||(P&&P.id)||'')};
+function guiaPendente(){
+ if(!P||$('#app').hidden||semGuia)return false;
+ if(P.modules&&P.modules.guia)return false;
+ try{return!localStorage.getItem(guiaChave())}catch(e){return true}
+}
+async function marcarGuia(){
+ if(!P)return;try{localStorage.setItem(guiaChave(),'1')}catch(e){}
+ if(P.modules&&P.modules.guia)return;
+ P.modules={...(P.modules||{}),guia:true};if(F&&F._settings&&F.mods)F.mods.guia=true;saveCache();
+ try{await MK.db.upd('profiles',P.id,{modules:P.modules})}catch(e){} // sem internet: o aparelho já guardou
 }
 
 /* --- instalar --- */
@@ -622,8 +631,10 @@ async function removeDemo(){
 }
 
 /* ---------- autenticação (tela) ---------- */
+let authNuvi=null,semGuia=false;
 function showAuth(msg){
- $('#app').hidden=true;$('#auth').classList.add('on');$('#auth-logo').innerHTML=IC.hoje;
+ $('#app').hidden=true;$('#auth').classList.add('on');
+ if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
  if(msg)$('#a-err').textContent=msg;
  slide($('#auth-seg .pill'),-1,authMode==='in'?0:1);
  if(!MK.configured)$('#a-err').textContent='App ainda não conectado ao banco de dados.';
@@ -655,6 +666,7 @@ function openNewPassword(){
  openSheet(`<h2>Nova senha</h2><label for="n-pass">Digite a nova senha</label><input id="n-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"><div class="err" id="n-err" role="alert"></div><div class="actions"><button class="btn" data-act="save-pass">Salvar senha</button></div>`);
 }
 async function logout(){
+ if(window.Guia)Guia.aoSair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};try{localStorage.removeItem(CK)}catch(e){}
  closeSheet();$('#sheet').classList.remove('on');setAuthMode('in');showAuth();
@@ -664,7 +676,8 @@ async function logout(){
 async function loadAll(){
  const [pr,cs,ap,wn]=await Promise.all([MK.db.sel('profiles','select=*'),MK.db.sel('clients','select=*&order=name.asc&limit=2000'),MK.db.sel('appointments','select=*&order=starts_at.asc&limit=3000'),MK.db.sel('week_notes','select=*&limit=500')]);
  if(!pr||!pr[0])throw new Error('Perfil não encontrado');
- P=pr[0];P.reminder_time=String(P.reminder_time||'20:00:00');CL=cs||[];AP=ap||[];WN={};(wn||[]).forEach(n=>{WN[n.week_start]=n.body});lastLoad=Date.now();saveCache();
+ P=pr[0];if(!P.brand_color||String(P.brand_color).toLowerCase()===ROSA_ANTIGO)P.brand_color=ROSA; // quem ficou na cor antiga passa para o rosa choque
+ P.reminder_time=String(P.reminder_time||'20:00:00');CL=cs||[];AP=ap||[];WN={};(wn||[]).forEach(n=>{WN[n.week_start]=n.body});lastLoad=Date.now();saveCache();
 }
 async function enterApp(){
  $('#auth').classList.remove('on');$('#app').hidden=false;
@@ -677,7 +690,7 @@ async function enterApp(){
   toast('Sem conexão — mostrando o último que você viu');
  }
  render0();
- if(!P.brand_name&&!sessionStorage.getItem('make-welcome'))setTimeout(()=>{sessionStorage.setItem('make-welcome','1');openWelcome()},350);
+ if(window.Guia)Guia.aoEntrar();
 }
 function render0(){
  if(!booted){booted=true;$('#nav').insertAdjacentHTML('beforeend',TABS.map(t=>`<button class="tab" data-act="tab" data-tab="${t}">${IC[t]}<span>${TITLES[t]}</span></button>`).join(''))}
@@ -738,11 +751,10 @@ document.addEventListener('click',async e=>{
   case'del-client':arm(el,'Toque de novo para apagar',async()=>{const c=cl(el.dataset.cid);if(!c)return;const ok=await mut(()=>{CL=CL.filter(x=>x.id!==c.id);AP.forEach(a=>{if(a.client_id===c.id)a.client_id=null})},()=>MK.db.del('clients',c.id));if(ok!==false){closeSheet();toast('Cliente apagada')}});break;
   /* ajustes */
   case'color':if(F){F.color=el.dataset.c;$$('#s-colors .dot').forEach(d=>d.classList.toggle('on',d.dataset.c===F.color));applyBrand(F.color);SND.tap()}break;
-  case'wcolor':if(F){F.color=el.dataset.c;$$('#w-colors .dot').forEach(d=>d.classList.toggle('on',d.dataset.c===F.color));applyBrand(F.color);SND.tap()}break;
   case'mod':if(F&&F.mods){const k=el.dataset.k;F.mods[k]=!F.mods[k];el.classList.toggle('on',F.mods[k]);el.setAttribute('aria-pressed',F.mods[k]);SND.tap()}break;
   case'save-set':saveSettings();break;
-  case'save-welcome':{const nm=$('#w-brand').value.trim();if(!nm){$('#w-brand').classList.add('bad');SND.warn();setTimeout(()=>$('#w-brand').classList.remove('bad'),600);break}
-   const patch={brand_name:nm,brand_color:F.color};const ok=await mut(()=>{P={...P,...patch}},()=>MK.db.upd('profiles',P.id,patch));if(ok!==false){closeSheet();SND.done();toast('Tudo pronto ✨')}break}
+  case'ajuda':SND.tap();if(window.Guia)Guia.ajuda();break;
+  case'tour':closeSheet();setTimeout(()=>window.Guia&&Guia.iniciar(),360);break;
   case'push-on':try{el.disabled=true;await MK.pushEnable();SND.done();toast('Avisos ativados ✓')}catch(err){SND.warn();toast(err.message||'Não consegui ativar os avisos')}pushUI();break;
   case'push-off':try{await MK.pushDisable();toast('Avisos desligados neste aparelho')}catch(err){toast('Não consegui desligar')}pushUI();break;
   case'push-test':try{el.disabled=true;const r=await MK.pushTest();toast(r&&r.sent?'Aviso enviado — olhe a barra de notificações':'Nenhum aparelho registrado ainda')}catch(err){toast('Falha ao enviar o teste')}el.disabled=false;break;
@@ -788,11 +800,19 @@ document.addEventListener('visibilitychange',async()=>{
  if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout()}}else if(!sheetOpen)render();
 });
 
+/* ---------- ponte para o guia.js ---------- */
+MK.app={
+ openSheet,closeSheet,openSettings,go,toast,openWA,isIOS,isStandalone,guiaPendente,marcarGuia,
+ salvarAjustes:saveSettings,seed:seedDemo,som:n=>SND[n]&&SND[n](),
+ aba:()=>tab,folhaAberta:()=>sheetOpen,ajustesAbertos:()=>sheetOpen&&!!(F&&F._settings),
+ semDados:()=>!AP.length&&!CL.length
+};
+
 /* ---------- início ---------- */
 (async function init(){
  applyBrand();
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
- const rec=MK.adoptRecovery();
+ const rec=MK.adoptRecovery();semGuia=rec; // quem veio trocar a senha não é interrompida pelo tutorial
  if(MK.session()){await enterApp();if(rec&&P)openNewPassword()}
  else showAuth();
 })();

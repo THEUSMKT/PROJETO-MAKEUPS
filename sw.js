@@ -1,5 +1,6 @@
-const CACHE='make-v1';
-const SHELL=['./','index.html','core.js','ui.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CACHE='make-v2';
+const SHELL=['./','index.html','core.js','nuvi.js','guia.js','guia.css','ui.js','manifest.webmanifest','icon-192.png','icon-512.png',
+  'img/nuvi-corpo.webp','img/nuvi-inteiro.webp','img/nuvi-pata-d.webp','img/nuvi-pata-e.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

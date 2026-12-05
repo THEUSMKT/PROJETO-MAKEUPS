@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#140a12">
+<meta name="theme-color" content="#14030d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Painel da Make</title>
 <style>
-:root{--bg:#140a12;--card:rgba(255,255,255,.05);--line:rgba(255,190,220,.15);--acc-rgb:232,116,154;--acc:#e8749a;--acc2:#f2a3bf;--accA:#ee86a9;--accB:#c85580;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--tx:#fcf0f6;--mu:#b99aab;--r:18px;--ease:cubic-bezier(.22,.8,.24,1)}
+:root{--bg:#14030d;--card:rgba(255,160,214,.065);--line:rgba(255,140,206,.19);--acc-rgb:255,31,143;--acc:#ff1f8f;--acc2:#ff6db5;--accA:#ff3a9d;--accB:#d61a79;--ouro:#f6d29b;--ouro-rgb:246,210,155;--ok:#34d399;--warn:#fbbf24;--bad:#ff8095;--tx:#fff4fa;--mu:#d3a6c0;--r:20px;--ease:cubic-bezier(.22,.8,.24,1);--chique:ui-serif,"New York","Playfair Display",Georgia,"Noto Serif","Times New Roman",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -29,7 +29,7 @@ header h1{font-size:26px;margin:0;font-weight:750;letter-spacing:-.03em;line-hei
 .ibtn:active{transform:scale(.9)}
 .ibtn svg{width:20px;height:20px}
 main{flex:1;position:relative;overflow:hidden}
-.screen{position:absolute;inset:0;overflow-y:auto;padding:6px 16px 130px;-webkit-overflow-scrolling:touch;display:none}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:6px 16px 165px;-webkit-overflow-scrolling:touch;display:none}
 .screen.on{display:block}
 @keyframes inR{from{opacity:0;transform:translate3d(20px,0,0)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translate3d(-20px,0,0)}to{opacity:1;transform:none}}
@@ -87,6 +87,10 @@ h3.sec{margin:18px 2px 8px;font-size:13px;font-weight:650;color:var(--mu);text-t
 input,select,textarea{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);border-radius:13px;padding:12px;font:inherit;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
 textarea{resize:vertical;min-height:74px}
 input[type=color]{padding:3px;height:44px}
+input,select{min-width:0;max-width:100%;height:48px}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:22px}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0}
+.kit input{height:20px}
 input:focus,textarea:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25)}
 input.bad{border-color:var(--bad);animation:shake .3s}
 input[disabled]{opacity:.6}
@@ -109,7 +113,7 @@ nav .pill{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:
 .grab{width:42px;height:4px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 12px}
 .sheet h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
 label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
 .row2>div,.row3>div{min-width:0}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -198,15 +202,53 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 .wn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wnote{font-size:13px;color:var(--mu);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wr .btn.sm{align-self:center}
+/* ===== acabamento VIP em rosa choque ===== */
+.bg{background:radial-gradient(760px 460px at 88% -10%,rgba(var(--acc-rgb),.52),transparent 62%),radial-gradient(640px 520px at -16% 36%,rgba(var(--acc-rgb),.26),transparent 62%),radial-gradient(700px 520px at 70% 108%,rgba(var(--acc-rgb),.28),transparent 62%),radial-gradient(420px 260px at 8% -4%,rgba(var(--ouro-rgb),.10),transparent 70%),var(--bg)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 9%,var(--ouro),transparent),radial-gradient(1.4px 1.4px at 64% 31%,#fff,transparent),radial-gradient(1px 1px at 27% 57%,var(--ouro),transparent),radial-gradient(1.2px 1.2px at 91% 66%,#fff,transparent),radial-gradient(1px 1px at 45% 83%,#fff,transparent),radial-gradient(1.3px 1.3px at 7% 88%,var(--ouro),transparent)}
+header h1,.auth h1,.hero h2,.sheet h2,.big,.tut-fala h3{font-family:var(--chique);font-weight:700;letter-spacing:-.01em}
+header h1{font-size:30px;background:linear-gradient(100deg,#fff 20%,#ffc2e1 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;max-width:100%}
+header .sub::before{content:"✦ ";color:var(--ouro)}
+header .sub:empty::before{content:""}
+.ibtn{background:linear-gradient(160deg,rgba(255,150,210,.16),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -12px rgba(var(--acc-rgb),.9)}
+.card{background:linear-gradient(165deg,rgba(255,120,196,.115),rgba(255,255,255,.035) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 34px -24px rgba(var(--acc-rgb),.75)}
+.accent,.card.hero,.day.today{border:1px solid transparent;background:linear-gradient(165deg,rgba(var(--acc-rgb),.30),rgba(var(--acc-rgb),.07)) padding-box,linear-gradient(#1c0613,#1c0613) padding-box,linear-gradient(135deg,rgba(var(--ouro-rgb),.9),rgba(var(--acc-rgb),.85) 36%,rgba(var(--acc-rgb),.18) 68%,rgba(var(--ouro-rgb),.55)) border-box;box-shadow:0 22px 44px -26px rgba(var(--acc-rgb),.95)}
+.demo{border:1px solid rgba(var(--ouro-rgb),.42);background:linear-gradient(165deg,rgba(var(--ouro-rgb),.13),rgba(var(--ouro-rgb),.03))}
+.stat,.kpi{background:rgba(255,255,255,.045);border-color:rgba(255,170,220,.2)}
+.stat b,.kpi b{font-variant-numeric:tabular-nums}
+h3.sec,.sec2{color:var(--ouro);letter-spacing:.14em;font-size:11.5px}
+h3.sec{display:flex;align-items:center;gap:10px}
+h3.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--ouro-rgb),.4),transparent)}
+.btn{position:relative;background:linear-gradient(180deg,var(--accA),var(--accB));box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 12px 24px -10px rgba(var(--acc-rgb),.95);text-shadow:0 1px 1px rgba(80,0,40,.35)}
+.btn.ghost{background:rgba(255,150,210,.08);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);text-shadow:none}
+.btn.ok{background:linear-gradient(180deg,#3ddc9c,#17a671);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -10px rgba(52,211,153,.8)}
+.btn.armed{background:linear-gradient(180deg,#fb7185,#e11d48)}
+a.btn{display:block;text-align:center;text-decoration:none}
+.btn.zap{background:linear-gradient(180deg,#2fd873,#12934a);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 24px -12px rgba(37,211,102,.85)}
+.fab{border:1px solid rgba(var(--ouro-rgb),.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 4px rgba(var(--acc-rgb),.18),0 16px 30px -8px rgba(var(--acc-rgb),.95)}
+nav{background:rgba(34,6,23,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(var(--ouro-rgb),.24);box-shadow:0 18px 44px -14px rgba(var(--acc-rgb),.55),inset 0 1px 0 rgba(255,255,255,.07)}
+nav .pill{background:linear-gradient(180deg,var(--accA),var(--accB));border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.fade{background:linear-gradient(180deg,rgba(20,3,13,0),rgba(20,3,13,.9) 62%,var(--bg))}
+.sheet{background:linear-gradient(180deg,#2a0a1d,#1a0512 55%);border-color:rgba(var(--ouro-rgb),.34);box-shadow:0 -24px 60px -20px rgba(var(--acc-rgb),.6)}
+.grab{background:linear-gradient(90deg,var(--ouro),var(--acc2))}
+.toast{background:#3d0e29;border-color:rgba(var(--ouro-rgb),.35)}
+select option{background:#24081a}
+.sw.on{background:linear-gradient(180deg,var(--accA),var(--accB));box-shadow:0 0 14px -2px rgba(var(--acc-rgb),.85)}
+.dot.on{box-shadow:0 0 0 3px rgba(var(--ouro-rgb),.55)}
+.auth-nuvi{width:168px;margin:0 auto 10px}
+.auth h1,.auth p{text-align:center}
+.auth h1{background:linear-gradient(100deg,#fff 25%,#ffb9dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth .link{display:block;margin-left:auto;margin-right:auto}
+@media (max-height:700px){.auth-nuvi{width:120px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="guia.css">
 </head>
 <body>
 <div class="bg"></div>
 
 <div class="auth" id="auth">
  <div class="box">
-  <div class="logo" id="auth-logo"></div>
+  <div class="auth-nuvi" id="auth-nuvi"></div>
   <h1 id="auth-h">Sua agenda de maquiagem, no bolso.</h1>
   <p id="auth-p">Agenda, clientes, sinal por Pix e aviso na véspera. Entre ou crie sua conta.</p>
   <div class="seg" id="auth-seg"><div class="pill"></div><button data-act="auth-mode" data-mode="in" class="on">Entrar</button><button data-act="auth-mode" data-mode="up">Criar conta</button></div>
@@ -231,6 +273,7 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
     <section class="screen" id="s-numeros"></section>
   </main>
   <div class="fade"></div>
+  <button class="nvajuda" id="nvajuda" data-act="ajuda" aria-label="Posso ajudar? Abrir a ajuda da Nuvi"><span class="nvajuda-n" id="nvajuda-n"></span><span class="nvajuda-t">Posso ajudar? 😊</span></button>
   <button class="fab" data-act="new" id="fab" aria-label="Novo"></button>
   <nav id="nav"><div class="pill"></div></nav>
 </div>
@@ -239,6 +282,8 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="core.js"></script>
+<script src="nuvi.js"></script>
+<script src="guia.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
