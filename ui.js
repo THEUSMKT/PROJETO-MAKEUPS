@@ -1092,10 +1092,26 @@ MK.app={
  setLista:(nome,v)=>{if(nome==='PR')PR=v}
 };
 
+/* ---------- app se atualiza sozinho ---------- */
+// Quando uma versão nova do app assume (sw.js novo), recarrega a tela sozinho: na hora em que a pessoa volta pro app
+// ou, se ela está usando, assim que não houver nada aberto/digitando. Assim o app instalado na tela inicial nunca fica pra trás.
+function vigiarAtualizacao(){
+ let tinha=!!navigator.serviceWorker.controller,pendente=false,t=0;
+ const seguro=()=>!sheetOpen&&!document.body.classList.contains('tut-on')&&!$('#auth').classList.contains('on')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+ const recarregar=()=>{clearTimeout(t);if(!seguro()){t=setTimeout(recarregar,3000);return}
+  let ok=false;const ir=()=>{if(!ok){ok=true;location.reload()}};
+  try{Promise.resolve(flushNote()).catch(()=>{}).then(ir)}catch(e){ir()}setTimeout(ir,1500)};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!tinha){tinha=true;return} // primeira instalação do app: não precisa recarregar
+  if(pendente)return;pendente=true;
+  if(document.visibilityState==='visible')t=setTimeout(recarregar,1500);
+ });
+ document.addEventListener('visibilitychange',()=>{if(pendente&&document.visibilityState==='visible')recarregar()});
+}
 /* ---------- início ---------- */
 (async function init(){
  applyBrand();
- if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('sw.js').then(reg=>{const checar=()=>{try{reg.update().catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checar()});setInterval(checar,20*60*1000)}).catch(()=>{});vigiarAtualizacao()}
  const link=MK.adoptLink(),vencido='Esse link venceu ou já foi usado. Se você já confirmou, é só entrar.';
  const rec=!!link&&link.tipo==='recovery';semGuia=rec; // quem veio trocar a senha não é interrompida pelo tutorial
  if(MK.session()){
