@@ -1032,7 +1032,7 @@ document.addEventListener('click',async e=>{
   case'auth-area':escolherArea(el.dataset.area);break;
   case'auth-outro':outroEmail();break;
   case'ver-senha':verSenha(el.dataset.alvo,$('#'+el.dataset.alvo).type==='password');SND.tap();break;
-  case'logout':logout();break;
+  case'logout':arm(el,'Toque de novo para sair da conta',()=>logout());break;
   case'save-pass':{const p=$('#n-pass').value;if(p.length<6){$('#n-err').textContent='Mínimo 6 caracteres.';break}try{await MK.setPassword(p);closeSheet();SND.done();toast('Senha alterada ✓')}catch(err){$('#n-err').textContent=MK.authMsg(err)}break}
   /* login */
   case'auth-mode':setAuthMode(el.dataset.mode);break;

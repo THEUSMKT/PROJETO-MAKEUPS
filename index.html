@@ -124,6 +124,9 @@ nav .pill{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/var(--tabs,4));bo
 .sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:#1d0f19;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));z-index:21;transition:transform .4s var(--ease);max-height:92%;overflow-y:auto;will-change:transform}
 .sheet.on{transform:translate(-50%,0)}
 .grab{width:42px;height:4px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+.sheet-top{position:sticky;top:-10px;z-index:3;display:flex;margin:-4px -16px 8px;padding:6px 16px 8px;background:rgba(40,9,28,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sheet-voltar{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sheet-voltar:active{transform:scale(.95)}
 .sheet h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
 label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
@@ -352,7 +355,7 @@ header{flex-wrap:wrap;row-gap:4px}
   <nav id="nav"><div class="pill"></div></nav>
 </div>
 <div class="back" id="back" data-act="close"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-body"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-top"><button type="button" class="sheet-voltar" data-act="close" aria-label="Voltar">← Voltar</button></div><div id="sheet-body"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="core.js"></script>
