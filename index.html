@@ -37,6 +37,9 @@ header h1{font-size:26px;margin:0;font-weight:750;letter-spacing:-.03em;line-hei
 .sub{color:var(--mu);font-size:13px}
 .ibtn{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease),background .2s}
 .ibtn:active{transform:scale(.9)}
+.ibtn.on{color:var(--acc2);border-color:rgba(var(--acc-rgb),.7)}
+.ibtn.carregando svg{animation:ibtn-pulsa 1s ease-in-out infinite}
+@keyframes ibtn-pulsa{50%{opacity:.35;transform:scale(.85)}}
 .ibtn svg{width:20px;height:20px}
 main{flex:1;position:relative;overflow:hidden}
 .screen{position:absolute;inset:0;overflow-y:auto;padding:6px 16px 165px;-webkit-overflow-scrolling:touch;display:none}
@@ -331,6 +334,7 @@ header{flex-wrap:wrap;row-gap:4px}
   <header>
     <div class="ttl"><h1 id="title">Hoje</h1></div>
     <button class="ibtn" data-vip="abrir" id="btn-vip" aria-label="Área VIP" hidden></button>
+    <button class="ibtn" data-act="musica" id="btn-musica" aria-label="Ligar a música de fundo" aria-pressed="false"></button>
     <button class="ibtn" data-act="sound" id="btn-sound" aria-label="Som"></button>
     <button class="ibtn" data-act="settings" id="btn-set" aria-label="Ajustes"></button>
     <div class="loja"><button type="button" class="area-chip" id="area-chip" data-act="areas"></button><div class="sub" id="shopname"></div></div>
@@ -355,6 +359,7 @@ header{flex-wrap:wrap;row-gap:4px}
 <script src="areas.js"></script>
 <script src="nuvi.js"></script>
 <script src="guia.js"></script>
+<script src="musica.js"></script>
 <script src="vip.js"></script>
 <script src="cabelo.js"></script>
 <script src="unhas.js"></script>

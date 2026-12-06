@@ -23,6 +23,8 @@ const IC={
  gear:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
  volOn:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
  volOff:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>'),
+ nota:svg('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+ notaOff:svg('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3.5 3.5l17 17"/>'),
  plus:svg('<path d="M12 5v14M5 12h14"/>'),
  cabelo:svg('<circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.5 8.2L20 17M8.5 15.8L20 7"/>'),
  unhas:svg('<path d="M9 9h6v3l2 2.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-4.5L9 12z"/><path d="M10 9V4.5a2 2 0 0 1 4 0V9"/>')
@@ -345,11 +347,18 @@ function pintarArea(){
  const c=$('#area-chip');if(c){c.innerHTML=`${AR().icone} ${AR().nome} <span aria-hidden="true">▾</span>`;c.setAttribute('aria-label','Sisteminha: '+AR().nome+'. Trocar')}
  document.body.dataset.area=area;
 }
+function pintarMusica(){
+ const b=$('#btn-musica');if(!b||!window.Musica)return;
+ const q=Musica.querido;
+ b.innerHTML=q?IC.nota:IC.notaOff;b.classList.toggle('on',q);b.classList.toggle('carregando',Musica.preparando);
+ b.setAttribute('aria-pressed',q?'true':'false');b.setAttribute('aria-label',q?'Desligar a música de fundo':'Ligar a música de fundo');
+}
+if(window.Musica)Musica.aoMudar(pintarMusica);
 function render(){
  if(!P)return;
  if(!(sheetOpen&&F&&F._settings))applyBrand();
  $('#shopname').textContent=P.brand_name||(MK.session()&&MK.session().user&&MK.session().user.email)||'';
- $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;
+ $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;pintarMusica();
  pintarArea();
  const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros'||(tab==='studio'&&!(X()&&X().fab)));
  const sc=$('#s-'+tab);
@@ -957,6 +966,7 @@ document.addEventListener('click',async e=>{
  const A=()=>AP.find(x=>x.id===id);
  switch(act){
   case'tab':if(el.dataset.tab!==tab)go(el.dataset.tab);else SND.tap();break;
+  case'musica':if(window.Musica){const era=Musica.querido;if(!era)toast('Preparando a musiquinha… 🎵');Musica.alternar().then(ok=>{if(!era&&ok===false)toast('Não consegui tocar a música neste aparelho 😕')})}break;
   case'sound':soundOn=!soundOn;try{localStorage.setItem('make-sound',soundOn?'1':'0')}catch(_){}render();if(soundOn)SND.tab();break;
   case'settings':openSettings();break;
   case'close':closeSheet();break;
