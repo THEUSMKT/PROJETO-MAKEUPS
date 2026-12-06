@@ -601,6 +601,9 @@ async function openSettings(){
   <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="abrir">👑 VIP ${AR().nome} e convites</button></div>`:''}
   <div class="sec2">App na tela inicial</div>
   <div id="inst-sec">${isStandalone()?'<div class="hint">Já está instalado neste aparelho ✓</div>':botoesInstalar()}</div>
+  <div class="sec2">Atualizar o app</div>
+  <div class="hint">${versaoApp&&/v(\d+)/.test(versaoApp)?'Versão '+versaoApp.match(/v(\d+)/)[1]+'. ':''}O app se atualiza sozinho. Se quiser conferir agora, toque abaixo (se mexeu em algum ajuste, salve antes).</div>
+  <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="atualizar">🔄 Atualizar para a versão mais recente</button></div>
   <div class="sec2">Seus dados</div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="export">Baixar meus dados</button></div>
   <div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="rm-demo">Apagar exemplos</button><button class="btn ghost" data-act="logout">Sair</button></div>
@@ -966,6 +969,7 @@ document.addEventListener('click',async e=>{
  const A=()=>AP.find(x=>x.id===id);
  switch(act){
   case'tab':if(el.dataset.tab!==tab)go(el.dataset.tab);else SND.tap();break;
+  case'atualizar':atualizarApp(el);break;
   case'musica':if(window.Musica){const era=Musica.querido;if(!era)toast('Preparando a musiquinha… 🎵');Musica.alternar().then(ok=>{if(!era&&ok===false)toast('Não consegui tocar a música neste aparelho 😕')})}break;
   case'sound':soundOn=!soundOn;try{localStorage.setItem('make-sound',soundOn?'1':'0')}catch(_){}render();if(soundOn)SND.tab();break;
   case'settings':openSettings();break;
@@ -1092,6 +1096,31 @@ MK.app={
  setLista:(nome,v)=>{if(nome==='PR')PR=v}
 };
 
+/* ---------- botão "Atualizar para a versão mais recente" ---------- */
+let versaoApp=''; // versão do app quando esta tela abriu (lida do sw.js)
+const lerVersaoSw=async()=>{try{const r=await fetch('sw.js',{cache:'no-store'});if(!r.ok)return'';const t=await r.text();return(t.match(/CACHE='([^']+)'/)||[])[1]||''}catch(e){return''}};
+async function atualizarApp(btn){
+ if(atualizarApp.rodando)return;atualizarApp.rodando=true;
+ const txt=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Procurando versão nova…'}
+ let vaiRecarregar=false;
+ try{
+  const nova=await lerVersaoSw();
+  if(!nova){toast('Sem internet agora. Tenta de novo daqui a pouco 📶');return}
+  if(versaoApp&&nova===versaoApp){toast('Você já está na versão mais recente ✨');return}
+  toast('Atualizando o app… ✨');
+  // baixa os arquivos de novo ignorando o cache do navegador (a hospedagem guarda por ~10 min)
+  const urls=new Set([location.pathname,'sw.js']);
+  document.querySelectorAll('script[src],link[href]').forEach(e=>urls.add(e.getAttribute('src')||e.getAttribute('href')));
+  await Promise.all([...urls].map(u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?fetch(x.href,{cache:'reload'}).catch(()=>{}):0}catch(e){return 0}}));
+  try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^make-/.test(k)).map(k=>caches.delete(k)))}catch(e){}
+  try{await flushNote()}catch(e){}
+  vaiRecarregar=true;location.reload();
+ }finally{
+  atualizarApp.rodando=false;
+  if(!vaiRecarregar&&btn){btn.disabled=false;btn.textContent=txt}
+ }
+}
 /* ---------- app se atualiza sozinho ---------- */
 // Quando uma versão nova do app assume (sw.js novo), recarrega a tela sozinho: na hora em que a pessoa volta pro app
 // ou, se ela está usando, assim que não houver nada aberto/digitando. Assim o app instalado na tela inicial nunca fica pra trás.
@@ -1111,7 +1140,7 @@ function vigiarAtualizacao(){
 /* ---------- início ---------- */
 (async function init(){
  applyBrand();
- if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('sw.js').then(reg=>{const checar=()=>{try{reg.update().catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checar()});setInterval(checar,20*60*1000)}).catch(()=>{});vigiarAtualizacao()}
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('sw.js').then(reg=>{const checar=()=>{try{reg.update().catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checar()});setInterval(checar,20*60*1000)}).catch(()=>{});vigiarAtualizacao();lerVersaoSw().then(v=>{versaoApp=v})}
  const link=MK.adoptLink(),vencido='Esse link venceu ou já foi usado. Se você já confirmou, é só entrar.';
  const rec=!!link&&link.tipo==='recovery';semGuia=rec; // quem veio trocar a senha não é interrompida pelo tutorial
  if(MK.session()){
