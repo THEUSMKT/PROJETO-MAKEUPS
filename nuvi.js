@@ -200,6 +200,25 @@
       "</g></g></svg>";
   }
 
+  /* catálogo do guarda-roupa: window.NuviRoupasArte = [{ id, nome, slot, raridade, svg, css }] (arquivo nuvi-roupas.js) */
+  N.catalogo = () => window.NuviRoupasArte || [];
+  N.roupa = (id) => N.catalogo().find((x) => x.id === id) || null;
+  N.injetarCssRoupas = function () {
+    const css = N.catalogo().map((x) => x.css || "").join("\n") +
+      "\n.nvr{pointer-events:none}@media (prefers-reduced-motion:reduce){.nvr *{animation:none!important}}";
+    let st = document.getElementById("nv-roupas-css");
+    if (!st) { st = document.createElement("style"); st.id = "nv-roupas-css"; document.head.appendChild(st); }
+    if (st.textContent !== css) st.textContent = css;
+  };
+
+  // roupa que TODAS as nuvens do app vestem (a da conta); nuvem criada com { roupa: false } não segue (ex.: a prévia do guarda-roupa)
+  let padrao = {};
+  N.roupaPadrao = () => Object.assign({}, padrao);
+  N.definirRoupa = function (sel) {
+    padrao = Object.assign({}, sel || {});
+    todos.forEach((i) => { if (i.auto && i.api) i.api.vestir(padrao); });
+  };
+
   N.nuvem = function (el, opcoes) {
     const o = Object.assign({ humor: "feliz", toque: true, rotulo: "Nuvi, a mascote", seguir: false, cena: true, falar: true }, opcoes);
     const id = "nv" + ++contador;
@@ -624,6 +643,25 @@
       erro: () => { temporario("triste", 1600); ACOES.balancar(); }
     };
 
+    /* ---------- guarda-roupa: roupinhas, acessórios e efeitos (catálogo em nuvi-roupas.js) ---------- */
+    // vestir({ cabeca, rosto, pescoco, efeito }) com ids do catálogo; sem 'cabeca' fica o laço rosa padrão.
+    // A arte de cada peça é desenhada no mesmo sistema de coordenadas do laço (dentro de .nv-enfeite).
+    let roupa = {};
+    function vestir(sel) {
+      roupa = Object.assign({}, sel || {});
+      const g = $(".nv-enfeite > g");
+      if (!g) return;
+      N.injetarCssRoupas();
+      const peca = (slot) => {
+        const it = roupa[slot] && N.roupa(roupa[slot]);
+        if (!it || it.slot !== slot) return "";
+        // ids de degradê/clip (nvr-...) ficam exclusivos desta nuvem, senão duas nuvens na tela se confundem
+        const arte = it.svg.replace(/(id="|url\(#|href="#)nvr-/g, "$1" + id + "r-");
+        return '<g class="nvr nvr-' + it.id + '">' + arte + "</g>";
+      };
+      g.innerHTML = peca("efeito") + peca("pescoco") + (peca("cabeca") || unico(LACO, id)) + peca("rosto");
+    }
+
     /* ---------- a interface pública ---------- */
     const api = {
       el,
@@ -635,6 +673,8 @@
         return api;
       },
       get humorAtual() { return humorAtual; },
+      vestir(sel) { vestir(sel); return api; },
+      get vestida() { return Object.assign({}, roupa); },
       pular() { ACOES.pular(); return api; },
       reagir(nome) { if (REACOES[nome]) REACOES[nome](); else if (ACOES[nome]) ACOES[nome](); return api; },
       acao(nome, ...a) { if (ACOES[nome]) ACOES[nome](...a); return api; },
@@ -660,6 +700,8 @@
       destruir() { todos.delete(inst); clearTimeout(proxPiscar); clearTimeout(voltar); if (obs) obs.disconnect(); }
     };
     inst.api = api;
+    inst.auto = o.roupa !== false;
+    if (inst.auto && (padrao.cabeca || padrao.rosto || padrao.pescoco || padrao.efeito)) vestir(padrao);
     inst.olharPonteiro = (px, py) => {
       if (!o.seguir) return;
       const r = el.getBoundingClientRect();

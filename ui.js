@@ -243,6 +243,7 @@ function rHoje(){
  let h='',i=0;
  h+=`<div class="card hero${R(i++)}"><div class="sub">${greet}</div><h2>${dLong(now)}</h2>
   <div class="stats"><div class="stat"><b data-count="${today.length}">0</b><span>hoje</span></div><div class="stat"><b data-count="${tom.length}">0</b><span>amanhã</span></div><div class="stat ${receber?'ok':''}"><b data-count="${receber}" data-money="1">0</b><span>a receber hoje</span></div></div></div>`;
+ if(window.Seq)h+=Seq.cartao();
  if(!isStandalone()&&!localStorage.getItem('make-install-x')&&MK.configured)h+=`<div class="card install${R(i++)}"><div class="inst-topo"><div><b>Coloque na tela inicial</b><div class="sub">Abre direto, igual aplicativo.</div></div><button class="x" data-act="install-x" aria-label="Dispensar">×</button></div>${botoesInstalar()}</div>`;
  if(!AP.length&&!CL.length&&!semAcesso())h+=`<div class="card demo${R(i++)}"><p>${AR().demoTexto}</p><button class="btn sm" data-act="seed">Ver exemplo</button></div>`;
  const nxt=today.find(a=>a.status!=='concluido'&&+en(a)>+now);
@@ -599,6 +600,7 @@ async function openSettings(){
   <div class="sec2">Área VIP 👑</div>
   ${area==='make'?`<div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="temas">🎨 Temas</button><button type="button" class="btn ghost" data-vip="mensagens">💬 Mensagens</button></div>`:''}
   <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="abrir">👑 VIP ${AR().nome} e convites</button></div>`:''}
+  ${window.Seq?Seq.ajustes():''}
   <div class="sec2">App na tela inicial</div>
   <div id="inst-sec">${isStandalone()?'<div class="hint">Já está instalado neste aparelho ✓</div>':botoesInstalar()}</div>
   <div class="sec2">Atualizar o app</div>
@@ -857,6 +859,7 @@ function openNewPassword(){
 async function logout(aviso){
  if(window.Guia)Guia.aoSair();
  if(window.Vip)Vip.sair();
+ if(window.Seq)Seq.sair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};PR=[];try{ORDEM.forEach(a=>localStorage.removeItem(chaveCache(a)))}catch(e){}
  tocouArea=false;area='make';tab='hoje';tabIdx=0;
@@ -913,6 +916,7 @@ async function enterApp(){
  tocouArea=false;guardarArea();
  render0();
  if(MK.marcarAcesso)MK.marcarAcesso();
+ if(window.Seq)Seq.aoEntrar();
  if(pediu)return Vip.oferta(pediu); // quis abrir um que não tem: mostra como liberar
  if(window.Guia&&MK.session())Guia.aoEntrar();
 }
@@ -1072,6 +1076,7 @@ document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState==='hidden'){flushNote();return}
  if(document.visibilityState!=='visible'||!P||!MK.session())return;
  if(MK.marcarAcesso)MK.marcarAcesso();
+ if(window.Seq)Seq.checar();
  if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout(e.apagada?e.message:'')}}else if(!sheetOpen)render();
 });
 
