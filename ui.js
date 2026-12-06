@@ -90,8 +90,12 @@ const SND={
  close:()=>tone(760,0,.11,.028,'sine',460),
  save:()=>{tone(700,0,.1,.045);tone(940,.09,.16,.045)},
  done:()=>{[659.25,830.6,987.77,1318.5].forEach((f,i)=>tone(f,i*.07,.42,.05))},
- warn:()=>tone(320,0,.18,.045,'triangle',200)
+ warn:()=>tone(320,0,.18,.045,'triangle',200),
+ // o brilhinho da barriguinha da Nuvi: cinco notinhas agudas que tilintam, cada vez numa ordem
+ brilho:()=>{const n=[2093,2349,2637,3136,3520].sort(()=>Math.random()-.5);n.forEach((f,i)=>tone(f,i*.055+Math.random()*.02,.34-i*.03,.02,'sine'));tone(1568,0,.5,.012,'triangle')}
 };
+// só o brilhinho da barriguinha tem som; as outras reações da Nuvi continuam quietas
+if(window.Nuvi)Nuvi.som={tocar:n=>{if(n==='brilho')SND.brilho()},vibrar:(p,k)=>{if(k==='barriga')vib(p)}};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- helpers de interface ---------- */
@@ -747,7 +751,7 @@ function showAuth(msg){
  const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}
  const cv=convidada(),cod=$('#a-cod');if(cod&&cv)cod.value=cv;
  const pr=presenteada();
- if(cv||pr)setAuthMode('up'); // chegou por um link de convite: já abre em "Criar conta"
+ if(cv||pr||(window.Vip&&Vip.linkNovo()&&!lembrado('beleza-mail')))setAuthMode('up'); // chegou por um link de convite: já abre em "Criar conta"
  if(pr)Vip.presente.tipo().then(t=>{if(t===null)presenteGasto=true;else presenteTipo=t;pintarConvite()});
  if(msg){$('#a-err').style.color='';$('#a-err').textContent=msg}
  slide($('#auth-seg .pill'),-1,authMode==='in'?0:1);
@@ -760,7 +764,9 @@ let presenteGasto=false,presenteTipo='';
 function pintarConvite(){
  const e=$('#convite-aviso');if(!e)return;
  const p=!!presenteada(),c=!!convidada(),pacote=p&&(presenteTipo==='semana'||presenteTipo==='mes'),novo=authMode==='up';
- e.innerHTML=pacote?`🎁 <b>Você ganhou ${presenteTipo==='mes'?'1 mês':'1 semana'} nos 3 sisteminhas!</b> ${novo?'Escolha o que fica grátis pra sempre e crie a sua conta. Já tem conta? Toque em Entrar.':'Entre na sua conta que o presente libera sozinho.'}`
+ const vm=p&&presenteTipo.startsWith('vipmes:')?presenteTipo.slice(7).split(','):null;
+ e.innerHTML=vm?`👑 <b>Você ganhou 1 mês de VIP ${vm.length===ORDEM.length?'nos 3 sisteminhas':'em '+vm.map(a=>AREAS[a].nome).join(' e ')}!</b> ${vm.length>1?'Escolha o seu sisteminha grátis e crie a sua conta pra liberar.':'Crie a sua conta pra liberar o presente.'}`
+  :pacote?`🎁 <b>Você ganhou ${presenteTipo==='mes'?'1 mês':'1 semana'} nos 3 sisteminhas!</b> ${novo?'Escolha o que fica grátis pra sempre e crie a sua conta. Já tem conta? Toque em Entrar.':'Entre na sua conta que o presente libera sozinho.'}`
   :p?(presenteTipo==='vip'?'🎁 <b>Você ganhou 1 semana de VIP!</b> Crie a sua conta pra liberar o presente.':'🎁 <b>Você ganhou um presente!</b> Crie a sua conta pra liberar.')
   :presenteGasto?'Esse presente já foi usado 🥺 Mas dá pra criar a sua conta normalmente.':'💌 <b>Você foi convidada!</b> Crie a sua conta pra começar.';
  e.hidden=!(pacote||(novo&&(p||c||presenteGasto)));
@@ -773,6 +779,7 @@ function setAuthMode(m){
  const q=$('#a-quem');if(q)q.hidden=m!=='up';
  $('#a-go').textContent=m==='in'?'Entrar':'Criar minha conta';$('#a-pass').autocomplete=m==='in'?'current-password':'new-password';$('#a-err').textContent='';
  mostrar('#a-cod-wrap',m==='up');pintarConvite();mostrar('#a-resend',false);
+ const diz=$('#auth-diz');if(diz)diz.innerHTML=m==='up'?'Psiu! Depois de criar a conta, olhe a caixa de <b>Spam</b>: o <span>e-mail</span> de confirmação geralmente cai lá 📩':'Psiu! Criou a conta agora? O <span>e-mail</span> de confirmação geralmente cai na caixa de <b>Spam</b> 📩';
  if(m==='up'&&lembrado('beleza-mail')&&$('#a-mail').value===lembrado('beleza-mail'))$('#a-mail').value=''; // conta nova: e-mail em branco
  lembrarEmail();pintarEscolha();
 }

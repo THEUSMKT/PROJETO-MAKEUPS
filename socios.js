@@ -214,8 +214,9 @@ async function trocarGratis(){
  b.disabled=false;delete b.dataset.certeza;b.textContent='Trocar';
 }
 
-/* ---------- presentes: um link por pessoa ---------- */
+/* ---------- links e presentes ---------- */
 const PRESENTES={
+ simples:{nome:'Só entrar no app',pagina:'entrar.html',img:'previa-app.jpg'},
  pac_semana:{nome:'3 sisteminhas por 1 semana',pagina:'presente-semana.html',img:'previa-presente-semana.jpg',args:{pacote_alvo:'semana'},
   oferta:'1 semana com os 3 sisteminhas liberados (maquiagem, cabelo e unhas) ✨\n\nÉ só abrir esse link (vale também se você já tem conta):'},
  pac_mes:{nome:'3 sisteminhas por 1 mês',pagina:'presente-mes.html',img:'previa-presente-mes.jpg',args:{pacote_alvo:'mes'},
@@ -227,54 +228,78 @@ const PRESENTES={
  vip_unhas:{nome:'1 semana de VIP · Unhas',pagina:'presente-unhas.html',img:'previa-presente-unhas.jpg',args:{area_alvo:'unhas'},
   oferta:'1 semana de VIP no app que organiza agenda, esmaltes e Pix de quem faz unhas ✨\n\nÉ só criar a sua conta por esse link:'}
 };
-const tipoDe=c=>c.pacote?'pac_'+c.pacote:'vip_'+(c.area||'make');
+/* link de 1 mês de VIP: uma página (e uma prévia no WhatsApp) para cada combinação de sisteminhas */
+const EM={make:'na maquiagem',cabelo:'no cabelo',unhas:'nas unhas'};
+function vipMes(areas){
+ const a=ORDEM.filter(x=>areas.includes(x)),tres=a.length===ORDEM.length,fim=tres?'todos':a.join('-');
+ const onde=tres?'nos 3 sisteminhas (maquiagem, cabelo e unhas)':a.map(x=>EM[x]).join(' e ');
+ return{nome:'1 mês de VIP · '+(tres?'os 3 sisteminhas':a.map(x=>AREAS[x].n).join(' + ')),
+  pagina:'presente-vip-'+fim+'.html',img:'previa-vip-'+fim+'.jpg',
+  oferta:`1 mês de VIP ${onde}, no app que organiza agenda, clientes e Pix de quem trabalha com beleza ✨\n\nÉ só criar a sua conta por esse link:`};
+}
+const presenteDe=(tipo,areas)=>tipo==='vipmes'?vipMes(areas):PRESENTES[tipo];
+const areasMarcadas=()=>[...document.querySelectorAll('#p-areas input:checked')].map(i=>i.value);
+const tipoDe=c=>c.vip_areas?'vipmes':c.pacote?'pac_'+c.pacote:'vip_'+(c.area||'make');
 let presenteZap='';
-function textoPresente(tipo,codigo,nome){
- const n=primeiro(nome),eu=guarda.ler(LOCAL,'make-socios-assina'),t=PRESENTES[tipo];
- return`Oi${n?', '+n:''}! 💗 Aqui é ${eu?eu+',':'a equipe'} do Painel da Beleza. Separei um presente pra você: ${t.oferta}\n${APP+t.pagina}?c=${codigo}`;
+function textoPresente(tipo,codigo,nome,areas){
+ const n=primeiro(nome),eu=guarda.ler(LOCAL,'make-socios-assina'),t=presenteDe(tipo,areas);
+ const oi=`Oi${n?', '+n:''}! 💗 Aqui é ${eu?eu+',':'a equipe'} do Painel da Beleza.`;
+ if(tipo==='simples')return`${oi} É o app que organiza agenda, clientes e Pix de quem trabalha com beleza ✨\n\nÉ só abrir esse link e criar a sua conta:\n${APP+t.pagina}`;
+ return`${oi} Separei um presente pra você: ${t.oferta}\n${APP+t.pagina}?c=${codigo}`;
 }
 function ligarPresente(){
  const a=$('#p-enviar');a.href=zapURL(presenteZap,$('#p-texto').value);
  a.textContent=presenteZap?'Mandar no WhatsApp':'Escolher o contato no WhatsApp';
 }
-function mostrarPresente(tipo,codigo,nome){
- $('#p-previa').src='img/'+PRESENTES[tipo].img;
- $('#p-texto').value=textoPresente(tipo,codigo,nome);ligarPresente();$('#p-pronto').hidden=false;$('#p-aviso').textContent='';
+function mostrarPresente(tipo,codigo,nome,areas){
+ $('#p-previa').src='img/'+presenteDe(tipo,areas).img;
+ $('#p-texto').value=textoPresente(tipo,codigo,nome,areas);ligarPresente();$('#p-pronto').hidden=false;$('#p-aviso').textContent='';
+}
+function regraDoTipo(tipo){
+ if(tipo==='simples')return'Leva direto pra criar a conta, sem VIP nem acesso extra. É o mesmo link pra todo mundo, então não entra na lista aqui embaixo.';
+ if(tipo==='vipmes'){const a=areasMarcadas();return a.length?`${vipMes(a).nome}. Um link por pessoa, só pra conta nova. No que não for o sisteminha grátis dela, o acesso vai junto. O mês começa quando ela confirmar o e-mail.`:'Marque pelo menos um sisteminha.'}
+ if(tipo.startsWith('pac_'))return'Cada link vale para uma pessoa só, com conta nova ou que já tem conta. Libera o acesso (sem VIP) e o tempo começa quando ela entrar.';
+ return'Cada link vale para uma conta nova. A semana começa quando ela confirmar o e-mail.';
 }
 function explicarTipo(){
- $('#p-regra').textContent=$('#p-tipo').value.startsWith('pac_')
-  ?'Cada link vale para uma pessoa só, com conta nova ou que já tem conta. Libera o acesso (sem VIP) e o tempo começa quando ela entrar.'
-  :'Cada link vale para uma conta nova. A semana começa quando ela confirmar o e-mail.';
- $('#p-pronto').hidden=true;$('#p-aviso').textContent='';
+ const tipo=$('#p-tipo').value;
+ $('#p-areas').hidden=tipo!=='vipmes';$('#p-regra').textContent=regraDoTipo(tipo);
+ $('#p-criar').textContent=tipo==='simples'?'Pegar o link':'Criar link';
+ $('#p-pronto').hidden=true;$('#p-aviso').textContent='';$('#p-erro').textContent='';
 }
 let convites=[];
 async function listarPresentes(){
  try{
   convites=(await chamar('socios_presentes',{senha})).convites||[];
-  $('#p-lista').innerHTML=convites.length?convites.map((c,i)=>`<div class="convite"><div><b>${esc(c.para||'Sem nome')}</b><div class="sub">${esc(PRESENTES[tipoDe(c)].nome)}</div><div class="sub">${c.usado?'usado em '+esc(curta(c.usado))+(c.email?' por '+esc(c.email):''):'criado em '+esc(curta(c.criado))+' · ainda não usado'}</div></div>${c.usado?'<span class="selo ok">Usado ✓</span>':`<button type="button" class="mini" data-convite="${i}">Ver mensagem</button>`}</div>`).join(''):'<div class="sub">Nenhum presente criado ainda.</div>';
+  $('#p-lista').innerHTML=convites.length?convites.map((c,i)=>`<div class="convite"><div><b>${esc(c.para||'Sem nome')}</b><div class="sub">${esc(presenteDe(tipoDe(c),c.vip_areas).nome)}</div><div class="sub">${c.usado?'usado em '+esc(curta(c.usado))+(c.email?' por '+esc(c.email):''):'criado em '+esc(curta(c.criado))+' · ainda não usado'}</div></div>${c.usado?'<span class="selo ok">Usado ✓</span>':`<button type="button" class="mini" data-convite="${i}">Ver mensagem</button>`}</div>`).join(''):'<div class="sub">Nenhum link criado ainda.</div>';
  }catch(e){$('#p-lista').innerHTML=`<div class="err">${esc(e.message)}</div>`}
 }
 function abrirPresente(){
- presenteZap='';$('#p-nome').value='';$('#p-zap').value='';$('#p-erro').textContent='';explicarTipo();
+ presenteZap='';$('#p-nome').value='';$('#p-zap').value='';document.querySelectorAll('#p-areas input').forEach(i=>{i.checked=true});explicarTipo();
  $('#p-lista').innerHTML='<div class="sub">Carregando…</div>';$('#presente').showModal();listarPresentes();
 }
 async function criarPresente(){
  const b=$('#p-criar'),nome=$('#p-nome').value.trim(),zap=digitos($('#p-zap').value),tipo=$('#p-tipo').value;
  if(zap&&(zap.length<10||zap.length>13)){$('#p-erro').textContent=ERROS.whatsapp;return}
+ const areas=areasMarcadas();
+ if(tipo==='vipmes'&&!areas.length){$('#p-erro').textContent='Marque pelo menos um sisteminha.';return}
+ if(tipo==='simples'){$('#p-erro').textContent='';presenteZap=zap;mostrarPresente(tipo,'',nome);return}
  b.disabled=true;$('#p-erro').textContent='';
  try{
-  const r=await chamar('socios_presente',{senha,para_quem:nome,...PRESENTES[tipo].args});
-  presenteZap=zap;mostrarPresente(tipo,r.codigo,nome);listarPresentes();
+  const r=tipo==='vipmes'?await chamar('socios_presente_vip',{senha,para_quem:nome,areas})
+   :await chamar('socios_presente',{senha,para_quem:nome,...PRESENTES[tipo].args});
+  presenteZap=zap;mostrarPresente(tipo,r.codigo,nome,r.areas||areas);listarPresentes();
  }catch(e){$('#p-erro').textContent=e.message}
  b.disabled=false;
 }
 $('#presentear').addEventListener('click',abrirPresente);
 $('#p-tipo').addEventListener('change',explicarTipo);
+$('#p-areas').addEventListener('change',explicarTipo);
 $('#p-criar').addEventListener('click',criarPresente);
 $('#p-texto').addEventListener('input',ligarPresente);
 $('#p-lista').addEventListener('click',e=>{
  const b=e.target.closest('[data-convite]');if(!b)return;
- const c=convites[+b.dataset.convite];presenteZap='';mostrarPresente(tipoDe(c),c.codigo,c.para);$('#p-pronto').scrollIntoView({block:'nearest'});
+ const c=convites[+b.dataset.convite];presenteZap='';mostrarPresente(tipoDe(c),c.codigo,c.para,c.vip_areas);$('#p-pronto').scrollIntoView({block:'nearest'});
 });
 $('#p-copiar').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText($('#p-texto').value);$('#p-aviso').textContent='Mensagem copiada ✓'}

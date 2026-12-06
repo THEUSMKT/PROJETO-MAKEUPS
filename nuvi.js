@@ -44,6 +44,8 @@
     tranquilo:  { o: ["aberto", "aberto"], b: B(0.17, 0.75), bo: 0.9 },
     atento:     { o: ["grande", "grande"], b: B(0.12, 0.35), bo: 0.85 },
     sorrindo:   { o: ["feliz", "feliz"], b: B(0.24, 1, 0.5), bo: 1.15 },
+    sorrisinho: { o: ["feliz", "feliz"], b: B(0.26, 1, 0.04), bo: 1.6 },   // o sorrisinho tímido da barriguinha
+    falando:    { o: ["aberto", "aberto"], b: B(0.2, 0.8, 0.2), bo: 1.1 }, // olhos abertos; a boca quem manda é o áudio
     animado:    { o: ["feliz", "feliz"], b: B(0.27, 1, 0.85), bo: 1.25, fx: "estrelas" },
     rindo:      { o: ["aperto", "aperto"], b: B(0.29, 1, 1), bo: 1.3 },
     piscando:   { o: ["aberto", "feliz"], b: B(0.22, 1, 0.12), bo: 1.1 },
@@ -377,7 +379,21 @@
         const p = [lado * (50 * k + vai * 5), 98 * k + vai * 12, -lado * 30 * k, 1 - 0.1 * k];
         return lado > 0 ? { pd: p, rot: 4 * k } : { pe: p, rot: -4 * k };
       }, "apontar"),
-      espiar: () => acao(1200, (t) => { const k = Math.sin(t * Math.PI); return { pe: [-5 * k, -24 * k, -12 * k, 1] }; }, "espiar")
+      espiar: () => acao(1200, (t) => { const k = Math.sin(t * Math.PI); return { pe: [-5 * k, -24 * k, -12 * k, 1] }; }, "espiar"),
+      // cutucada na barriguinha: afunda, volta balançando e dá um pulinho; as patinhas sobem juntas pro lado da barriga
+      cutucar: () => acao(820, (t) => {
+        const T = 0.15, k = t < T ? 0 : (t - T) / (1 - T);
+        // f: afunda de 0 a 1 e depois oscila amortecida, começando em 1 (sem tranco na emenda)
+        const f = t < T ? fac(t / T) : Math.cos(k * Math.PI * 3) * Math.pow(1 - k, 1.5);
+        const hop = t < T ? 0 : 3.4 * Math.sin(Math.min(1, k * 1.6) * Math.PI);
+        return { sy: 1 - 0.11 * f, sx: 1 + 0.07 * f, y: -1.2 * f + hop, rot: t < T ? 0 : Math.sin(k * Math.PI * 3) * 1.6 * (1 - k),
+          pe: [3 * f, 3 * f + hop * 0.6, 12 * f, 1], pd: [-3 * f, 3 * f + hop * 0.6, -12 * f, 1] };
+      }, "cutuca"),
+      // ela sendo carregada pelo dedo: bracinhos pra cima e um balançadinho
+      carregada: () => acao(99999, (t, s) => {
+        const dt = performance.now() - s.ini, k = fac(Math.min(1, dt / 240)), bal = Math.sin(dt / 1000 * 5.4) * k;
+        return { sy: 1 + 0.03 * k, sx: 1 - 0.02 * k, pe: [-20 * k, 30 * k + bal * 3, 28 * k, 0.92], pd: [20 * k, 30 * k - bal * 3, -28 * k, 0.92] };
+      }, "carregada")
     };
     const parar = (nome) => { const a = acoes.find((x) => x.nome === nome); if (a) { acoes = acoes.filter((x) => x !== a); suavizar(a); } };
     // ao parar uma ação longa, ela sai aos poucos
@@ -403,7 +419,46 @@
         pos.sx *= r.sx || 1; pos.sy *= r.sy || 1;
         ["pe", "pd"].forEach((k) => { if (r[k]) { pos[k][0] += r[k][0]; pos[k][1] += r[k][1]; pos[k][2] += r[k][2]; pos[k][3] *= r[k][3]; } });
       });
+      if (falando && !quieto()) {
+        const e = falando.env;
+        pos.y += e * 1.3; pos.sy *= 1 - e * 0.012; pos.rot += Math.sin(agora / 390) * 0.7 * Math.min(1, e * 3 + 0.2);
+      }
       return acoes.length > 0;
+    }
+
+    /* ---------- fala com a boca sincronizada ----------
+       Cada áudio tem a sua "partitura da boca", feita antes no computador: 25 quadros por segundo, 3 letras por quadro
+       (boca aberta, boca larga, boca redonda), cada uma de 0 a f. Aqui a boca só lê o relógio do áudio e segue a partitura. */
+    let falando = null;
+    const hexq = (s, i) => parseInt(s.charAt(i), 16) / 15;
+    function lerPartitura(p, t) {
+      const x = Math.max(0, t) * p.fps, i = Math.floor(x), f = x - i;
+      if (i >= p.n - 1) return [0, 0.4, 0];
+      const a = 3 * i, b = a + 3, L = (k) => hexq(p.q, a + k) * (1 - f) + hexq(p.q, b + k) * f;
+      return [L(0), L(1), L(2)];
+    }
+    function terminarFala() {
+      const F = falando;
+      if (!F) return;
+      falando = null;
+      aplicarHumor(el.dataset.base || "feliz");
+      if (F.fim) { try { F.fim(); } catch (_) {} }
+    }
+    function passoFala(agora) {
+      const F = falando, a = F.audio;
+      if (!F.comecou) {
+        if (!a.paused) F.comecou = true;
+        else if (agora - F.ini > 5000) { terminarFala(); return false; }
+      }
+      if (F.comecou && (a.ended || a.paused)) { terminarFala(); return false; }
+      const [ab, la, re] = lerPartitura(F.p, (a.currentTime || 0) + F.adiantar);
+      est.boca.o.alvo = Math.min(1, ab * 1.12);
+      est.boca.w.alvo = 0.12 + la * 0.19;
+      est.boca.r.alvo = re * 0.92;
+      est.boca.c.alvo = 0.85 - 0.5 * re;
+      est.boca.onda.alvo = 0;
+      F.env += (ab - F.env) * 0.22;
+      return true;
     }
 
     /* ---------- laço ---------- */
@@ -412,6 +467,7 @@
       const dt = Math.min(0.05, ultimoT ? (agora - ultimoT) / 1000 : 0.016);
       ultimoT = agora;
       let mexendo = false;
+      if (falando) mexendo = passoFala(agora) || mexendo;
       est.olhos.forEach((m) => Object.values(m).forEach((x) => { mexendo = passoMola(x, dt, 300) || mexendo; }));
       Object.values(est.boca).forEach((x) => { mexendo = passoMola(x, dt, 280) || mexendo; });
       [est.bo, est.olharX, est.olharY, est.virar, est.incl].forEach((x) => { mexendo = passoMola(x, dt, 140) || mexendo; });
@@ -460,6 +516,14 @@
         '<i class="nv-e nv-brilha" style="' + lugar(x, y) + ";animation-delay:" + at + 'ms">' + SVG("-1 -1 2 2", '<path d="M0-1C.1-.25.25-.1 1 0 .25.1.1.25 0 1-.1.25-.25.1-1 0-.25-.1-.1-.25 0-1Z" fill="#ffd166"/>') + "</i>").join(""),
       brilhos: () => [[-1.0, 1.4, 0], [1.02, 1.55, 160], [-0.5, 2.1, 320], [0.6, 2.15, 80]].map(([x, y, at]) =>
         '<i class="nv-e nv-brilha nv-p" style="' + lugar(x, y) + ";animation-delay:" + at + 'ms">' + SVG("-1 -1 2 2", '<path d="M0-1C.1-.25.25-.1 1 0 .25.1.1.25 0 1-.1.25-.25.1-1 0-.25-.1-.1-.25 0-1Z" fill="#fff"/>') + "</i>").join(""),
+      // estrelinhas que saem da barriguinha: [x, y, atraso, cor, deriva x, deriva y (em % do próprio tamanho), pequena?]
+      barriga: () => [
+        [-0.35, 0.85, 0, "#ffd166", -300, -290, 0], [0.45, 0.9, 60, "#fff", 280, -320, 1], [0.05, 0.8, 120, "#ffd166", -40, -380, 0],
+        [-0.7, 0.75, 180, "#ffc2e2", -470, -180, 1], [0.8, 0.8, 140, "#ffd166", 450, -220, 1], [-0.15, 0.95, 260, "#fff", -170, -440, 1],
+        [0.3, 0.7, 320, "#ffd166", 190, -350, 0], [-0.55, 1.0, 400, "#fff", -330, -250, 1]
+      ].map(([x, y, at, cor, dx, dy, p]) =>
+        '<i class="nv-e nv-chispa' + (p ? " nv-p" : "") + '" style="' + lugar(x, y) + ";animation-delay:" + at + "ms;--dx:" + dx + "%;--dy:" + dy + '%">' +
+        SVG("-1 -1 2 2", '<path d="M0-1C.1-.25.25-.1 1 0 .25.1.1.25 0 1-.1.25-.25.1-1 0-.25-.1-.1-.25 0-1Z" fill="' + cor + '"/>') + "</i>").join(""),
       notas: () => [[0.95, 1.8, 0], [-0.95, 1.9, 400], [0.75, 2.05, 800]].map(([x, y, at]) =>
         '<i class="nv-e nv-sobe nv-p" style="' + lugar(x, y) + ";animation-delay:" + at + 'ms">' + SVG("0 0 20 24", '<path d="M7 18V4l10-2v13" stroke="#cfe2ff" stroke-width="2" fill="none"/><circle cx="5" cy="18" r="3.4" fill="#cfe2ff"/><circle cx="15" cy="16" r="3.4" fill="#cfe2ff"/>') + "</i>").join(""),
       linhas: () => '<i class="nv-e nv-pop nv-linhas" style="' + lugar(-1.22, 1.1) + '">' + SVG("0 0 20 40", '<path d="M14 6c-6 6-6 22 0 28M7 12c-3 4-3 12 0 16" stroke="#cfe2ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>') + "</i>" +
@@ -511,6 +575,13 @@
         api.reagir("acordar");
         return;
       }
+      if (e && e.clientX !== undefined && (e.clientX || e.clientY)) {
+        const r = el.getBoundingClientRect();
+        if (r.width) {
+          const u = CX0 + ((e.clientX - r.left) / r.width) * CL, v = CY1 - ((e.clientY - r.top) / r.height) * CA;
+          if (u > -0.8 && u < 1.05 && v > 0.3 && v < 1.02) { toques.pop(); api.reagir("barriga"); return; } // a barriga fica abaixo do rosto
+        }
+      }
       if (toques.length >= 7) {
         toques = [];
         api.reagir("irritado");
@@ -530,6 +601,8 @@
       voltar = setTimeout(() => aplicarHumor(depois || el.dataset.base || base), ms);
     }
     const REACOES = {
+      // toque na barriguinha (easter egg): sorrisinho, estrelinhas e o sonzinho de brilho. Sem risada.
+      barriga: () => { temporario("sorrisinho", 1700); ACOES.cutucar(); efeito("barriga"); N.som.tocar("brilho"); N.som.vibrar(8, "barriga"); },
       risada: () => { temporario("rindo", 1300); ACOES.pular(); efeito("brilhos"); N.som.tocar("risada"); N.som.vibrar(12); },
       pulo: () => { temporario("sorrindo", 1100); ACOES.pular(); N.som.tocar("pulo"); N.som.vibrar(10); },
       piscadinha: () => { temporario("piscando", 1300); ACOES.balancar(); efeito("brilhos"); N.som.tocar("nuvem"); },
@@ -572,6 +645,18 @@
       olhar(x, y) { est.olharX.alvo = Math.max(-1, Math.min(1, x)); est.olharY.alvo = Math.max(-1, Math.min(1, y)); est.virar.alvo = Math.max(-1, Math.min(1, x)) * 0.55; acordar(); return api; },
       sono(minutos) { dormiu = minutos; return api; },
       inclinar(v) { est.incl.alvo = v; acordar(); return api; },
+      // fala(audio, partitura, { fim, adiantar }): a boca segue o relógio do áudio (qualquer objeto com currentTime, paused e ended)
+      falar(audio, partitura, opc) {
+        if (!audio || !partitura || !partitura.q) return api;
+        if (falando) terminarFala();
+        clearTimeout(voltar);
+        falando = { audio, p: { fps: partitura.fps || 25, q: partitura.q, n: Math.floor(partitura.q.length / 3) }, ini: performance.now(), comecou: false, env: 0, fim: opc && opc.fim, adiantar: opc && opc.adiantar !== undefined ? opc.adiantar : 0.04 };
+        aplicarHumor("falando");
+        acordar();
+        return api;
+      },
+      calar() { terminarFala(); return api; },
+      get falando() { return !!falando; },
       destruir() { todos.delete(inst); clearTimeout(proxPiscar); clearTimeout(voltar); if (obs) obs.disconnect(); }
     };
     inst.api = api;

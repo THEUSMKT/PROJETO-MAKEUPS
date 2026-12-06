@@ -13,7 +13,7 @@ const reais=v=>'R$ '+v.toFixed(2).replace('.',',');
 /* ---------- convite e presente que chegaram pelo link ---------- */
 const CHAVE='make-convite',CHAVE_P='make-presente';
 const codigoOk=c=>/^[a-z0-9]{6,16}$/.test(c);
-let areaDoLink='';
+let areaDoLink='',linkNovo=false; // linkNovo: chegou pelo link do painel pra quem vai criar a conta
 (function capturar(){
  try{
   const u=new URL(location.href);let mexeu=false;
@@ -22,6 +22,7 @@ let areaDoLink='';
    areaDoLink={make:'make',maquiagem:'make',cabelo:'cabelo',unhas:'unhas',unha:'unhas'}[v]||'';
    u.searchParams.delete('s');mexeu=true;
   }
+  if(u.searchParams.has('novo')){linkNovo=true;u.searchParams.delete('novo');mexeu=true}
   for(const [param,chave] of [['convite',CHAVE],['presente',CHAVE_P]]){
    if(!u.searchParams.has(param))continue;
    const c=(u.searchParams.get(param)||'').trim().toLowerCase();
@@ -36,13 +37,14 @@ const codigoGuardado=chave=>({
  limpar(){try{localStorage.removeItem(chave)}catch(e){}}
 });
 const convite=codigoGuardado(CHAVE),presente=codigoGuardado(CHAVE_P);
-/* que presente é esse: 'vip', 'semana' ou 'mes' (os 3 sisteminhas). null = o banco disse que não vale mais; '' = não deu pra saber */
+/* que presente é esse: 'vip', 'semana' ou 'mes' (os 3 sisteminhas), ou 'vipmes:make,cabelo' (1 mês de VIP).
+   null = o banco disse que não vale mais; '' = não deu pra saber */
 presente.tipo=async()=>{
  const c=presente.ler();if(!c)return'';
  try{
   const t=await MK.http('/rest/v1/rpc/presente_tipo',{method:'POST',body:{codigo_presente:c},auth:false});
   if(t===null){presente.limpar();return null}
-  return['vip','semana','mes'].includes(t)?t:'';
+  return['vip','semana','mes'].includes(t)||/^vipmes:(make|cabelo|unhas)(,(make|cabelo|unhas)){0,2}$/.test(t)?t:'';
  }catch(e){return''}
 };
 /* já logada com um código guardado: o dos 3 sisteminhas vale também pra quem já tem conta */
@@ -437,7 +439,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#o-previa,#vip')&&$('#o-previa'))desenharOrcamento()});
 
-window.Vip={convite,presente,resgatar,carregar,sair,ativo,acesso,gratis,vipAte,aplicar,mensagem,tema,abrir,exigir,sisteminhas,planos,oferta,orcamento,relatorio,
+window.Vip={linkNovo:()=>linkNovo,convite,presente,resgatar,carregar,sair,ativo,acesso,gratis,vipAte,aplicar,mensagem,tema,abrir,exigir,sisteminhas,planos,oferta,orcamento,relatorio,
  quebrar,baixar,mandarImagem,areaDoLink:()=>areaDoLink,
  get disponivel(){return disponivel},get dados(){return dados}};
 })();

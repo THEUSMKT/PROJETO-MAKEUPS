@@ -30,7 +30,7 @@
     </header>
     <div class="nums" id="nums"></div>
     <div class="porarea" id="porarea"></div>
-    <button type="button" class="btn presentear" id="presentear">🎁 Mandar um presente</button>
+    <button type="button" class="btn presentear" id="presentear">💌 Mandar link ou presente</button>
     <input id="busca" type="search" placeholder="Buscar nome, studio, e-mail ou número" aria-label="Buscar">
     <div class="filtros" id="filtros"></div>
     <div id="lista"></div>
@@ -76,15 +76,27 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="presente" aria-labelledby="p-t">
-  <h2 id="p-t">Mandar um presente 🎁</h2>
-  <label for="p-tipo">O que ela ganha?</label>
+  <h2 id="p-t">Mandar um link 💌</h2>
+  <label for="p-tipo">O que o link dá?</label>
   <select id="p-tipo">
-    <option value="pac_semana">3 sisteminhas por 1 semana</option>
-    <option value="pac_mes">3 sisteminhas por 1 mês</option>
-    <option value="vip_make">1 semana de VIP · Maquiagem</option>
-    <option value="vip_cabelo">1 semana de VIP · Cabelo</option>
-    <option value="vip_unhas">1 semana de VIP · Unhas</option>
+    <optgroup label="Pra quem vai chegar">
+      <option value="simples">Só entrar no app (sem presente)</option>
+      <option value="vipmes">Entrar + 1 mês de VIP</option>
+    </optgroup>
+    <optgroup label="Outros presentes">
+      <option value="pac_semana">3 sisteminhas por 1 semana (sem VIP)</option>
+      <option value="pac_mes">3 sisteminhas por 1 mês (sem VIP)</option>
+      <option value="vip_make">1 semana de VIP · Maquiagem</option>
+      <option value="vip_cabelo">1 semana de VIP · Cabelo</option>
+      <option value="vip_unhas">1 semana de VIP · Unhas</option>
+    </optgroup>
   </select>
+  <fieldset class="onde" id="p-areas" hidden>
+    <legend>VIP em quais sisteminhas?</legend>
+    <label><input type="checkbox" value="make" checked><span>💄 Maquiagem</span></label>
+    <label><input type="checkbox" value="cabelo" checked><span>✂️ Cabelo</span></label>
+    <label><input type="checkbox" value="unhas" checked><span>💅 Unhas</span></label>
+  </fieldset>
   <div class="sub regra" id="p-regra"></div>
   <label for="p-nome">Nome dela (opcional)</label><input id="p-nome" maxlength="80" placeholder="Ex.: Bia">
   <label for="p-zap">WhatsApp dela (opcional)</label><input id="p-zap" type="tel" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999">
@@ -98,7 +110,7 @@
     <button type="button" class="btn ghost" id="p-copiar">Copiar mensagem</button>
   </div>
   <div class="aviso" id="p-aviso" role="status"></div>
-  <h3>Presentes criados</h3>
+  <h3>Links e presentes criados</h3>
   <div id="p-lista"></div>
   <button type="button" class="btn ghost" data-fecha>Fechar</button>
 </dialog>

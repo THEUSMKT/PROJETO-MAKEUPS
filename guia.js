@@ -25,31 +25,31 @@ const temVip=()=>!!(window.Vip&&Vip.disponivel);
 const FALAS={
  make:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>maquiagem</b>: sua agenda, suas clientes e seu dinheiro num lugar só. Posso te mostrar tudinho?',
-  telas:['Suas quatro telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas e <b>Números</b> quanto entrou.'],
-  receita:['Receita da make 💄','Guarda tom, tipo de pele, alergias e os produtos usados em cada cliente. Na próxima vez, é só repetir.'],
+  telas:['Suas quatro telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. E a de <b>Números</b> mostra quanto entrou.'],
+  receita:['Receita da make 💄','Aqui eu guardo o tom, o tipo de pele, as alergias e os produtos usados em cada cliente. Na próxima vez, é só repetir.'],
   recall:['Cliente sumida? 🥺','Com <b>Chamar de volta</b>, eu aviso quem está há um tempo sem voltar ou faz aniversário, com a mensagem pronta no WhatsApp.'],
   horas:'depois de quantos dias eu sugiro <b>chamar a cliente de volta</b>',
-  vip:'Libera orçamento em imagem, mensagens do seu jeito e mais.',
+  vip:'orçamento em imagem, mensagens do seu jeito e mais.',
   fim:'Desejo agenda cheia e muita make linda! 💗'
  },
  cabelo:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>cabelo</b>: agenda, fórmulas, cronograma capilar e seu dinheiro. Posso te mostrar tudinho?',
-  telas:['Suas cinco telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas, <b>Salão</b> as ferramentas e <b>Números</b> quanto entrou.'],
-  studio:['A aba Salão ✂️','Aqui ficam o <b>cronograma capilar</b>, as fórmulas anotadas e as ferramentas VIP: custo e lucro, antes e depois e encaixe na pausa.'],
-  receita:['Ficha e fórmula 🎨','Guarda o tipo de fio, as alergias e a fórmula de cada química. Na próxima vez, é só repetir.'],
+  telas:['Suas cinco telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. A de <b>Salão</b> tem as ferramentas. E a de <b>Números</b> mostra quanto entrou.'],
+  studio:['A aba Salão ✂️','Aqui ficam o <b>cronograma capilar</b>, as fórmulas anotadas e as ferramentas VIP: a calculadora de custo e lucro, o antes e depois e o encaixe na pausa da tinta.'],
+  receita:['Ficha e fórmula 🎨','Aqui eu guardo o tipo de fio, as alergias e a fórmula de cada química. Na próxima vez, é só repetir.'],
   recall:['Hora do retoque 🔁','Com <b>Retoque e aniversário</b>, eu aviso quem está chegando na hora de retocar a raiz, com a mensagem pronta no WhatsApp.'],
   horas:'depois de quantos dias da coloração eu sugiro <b>chamar pro retoque</b>',
-  vip:'Libera a calculadora de lucro, o antes e depois com a sua marca e o encaixe na pausa da tinta.',
+  vip:'a calculadora de lucro, o antes e depois com a sua marca e o encaixe na pausa da tinta.',
   fim:'Desejo agenda cheia e muito cabelo lindo! 💗'
  },
  unhas:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>unhas</b>: agenda, cores de cada cliente, seus esmaltes e seu dinheiro. Posso te mostrar tudinho?',
-  telas:['Suas cinco telas','<b>Hoje</b> mostra seu dia, <b>Agenda</b> a semana, <b>Clientes</b> as fichas, <b>Esmaltes</b> sua maleta e <b>Números</b> quanto entrou.'],
+  telas:['Suas cinco telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. A de <b>Esmaltes</b> é a sua maleta. E a de <b>Números</b> mostra quanto entrou.'],
   studio:['A aba Esmaltes 🧴','Anote o que tem na maleta, marque o que está acabando e mande a <b>lista de compras</b>. As ferramentas VIP também ficam aqui.'],
-  receita:['Cor e formato 💅','Guarda formato, cor e decoração de cada cliente. Na próxima vez, é só repetir igualzinho.'],
+  receita:['Cor e formato 💅','Aqui eu guardo o formato, a cor e a decoração de cada cliente. Na próxima vez, é só repetir igualzinho.'],
   recall:['Hora da manutenção 🔁','Com <b>Manutenção e aniversário</b>, eu aviso quem está chegando na hora de voltar, com a mensagem pronta no WhatsApp.'],
   horas:'depois de quantos dias eu sugiro <b>chamar pra manutenção</b>',
-  vip:'Libera o cartão fidelidade digital e a tabela de preços em imagem.',
+  vip:'o cartão fidelidade digital e a tabela de preços em imagem.',
   fim:'Desejo agenda cheia e muita unha linda! 💗'
  }
 };
@@ -65,7 +65,7 @@ function roteiro(){
  {id:'telas',aba:'hoje',alvo:q('#nav'),humor:'sorrindo',olhar:[0,.9],titulo:F.telas[0],texto:F.telas[1]},
  ...(F.studio?[{id:'studio-tab',aba:'studio',alvo:q('#nav .tab[data-tab="studio"]'),humor:'animado',olhar:[.3,.9],titulo:F.studio[0],texto:F.studio[1]}]:[]),
  {id:'areas',aba:'hoje',alvo:q('#area-chip'),modo:'perto',humor:'piscando',olhar:[-.8,-.9],titulo:'Seus sisteminhas 🔁',
-  texto:'Aqui você troca entre <b>Maquiagem</b>, <b>Cabelo</b> e <b>Unhas</b>. O primeiro é grátis; os outros dá pra liberar quando quiser.'},
+  texto:'Aqui você troca entre <b>Maquiagem</b>, <b>Cabelo</b> e <b>Unhas</b>. Um deles é grátis pra sempre; os outros dá pra liberar quando quiser.'},
  {id:'mais',aba:'hoje',alvo:q('#fab'),humor:'piscando',olhar:[.8,.8],titulo:'O botão +',
   texto:'É por ele que você marca um atendimento: nome da cliente, dia, hora e valor. Prontinho!'},
  {id:'botao',aba:'hoje',alvo:q('#btn-set'),modo:'perto',toque:true,avancaNoToque:true,humor:'atento',acao:'apontar',olhar:[.9,-.9],titulo:'Olha esse botãozinho! 👆',
@@ -78,21 +78,21 @@ function roteiro(){
  {id:'cor',tela:'ajustes',alvo:()=>{const c=$('#s-colors');return c?[c.previousElementSibling,c]:[]},toque:true,humor:'apaixonado',efeito:'coracoes',titulo:'A cor do app',
   texto:'Já vem em <b>rosa choque</b>, meu favorito. Se quiser outra, é só tocar numa bolinha.'},
  ...(k==='make'?[{id:'noiva',tela:'ajustes',alvo:modulo('noiva'),toque:true,humor:'apaixonado',depois:'sorrindo',titulo:'Modo Noiva 👰‍♀️',
-  texto:'Monta o cronograma do grande dia de trás pra frente, a partir da hora da cerimônia. Não atende noivas? Pode desligar.'}]:[]),
+  texto:'Eu monto o cronograma do grande dia de trás pra frente, a partir da hora da cerimônia. Não atende noivas? Pode desligar.'}]:[]),
  {id:'receita',tela:'ajustes',alvo:modulo('receita'),toque:true,humor:'piscando',titulo:F.receita[0],texto:F.receita[1]},
  {id:'vespera',tela:'ajustes',alvo:modulo('vespera'),toque:true,humor:'surpreso',depois:'sorrindo',efeito:'exclamacao',titulo:'Avisos no celular 🔔',
-  texto:'Resumo do dia seguinte e lembrete antes de cada atendimento. Também liga o <b>kit do dia</b>, pra você não esquecer nada.'},
+  texto:'Ligando esta opção, eu te mando o resumo do dia seguinte e um lembrete antes de cada atendimento. Ela também liga o <b>kit do dia</b>, pra você não esquecer nada.'},
  {id:'deslocamento',tela:'ajustes',alvo:modulo('deslocamento'),toque:true,humor:'pensativo',titulo:'Deslocamento 🚗',
-  texto:'Você informa o tempo de trânsito e o app mostra a hora de sair e avisa quando dois horários ficam apertados.'},
+  texto:'Você informa o tempo de trânsito, eu mostro a hora de sair e aviso quando dois horários ficam apertados.'},
  {id:'recall',tela:'ajustes',alvo:modulo('recall'),toque:true,humor:'triste',depois:'animado',titulo:F.recall[0],texto:F.recall[1]},
  {id:'pix',tela:'ajustes',alvo:modulo('pix'),toque:true,humor:'animado',efeito:'estrelas',titulo:'Sinal por Pix 💸',
-  texto:'Cria o Pix copia e cola do sinal e mostra quem ainda não pagou. Ótimo pra garantir o horário.'},
+  texto:'Eu crio o Pix copia e cola do sinal e mostro quem ainda não pagou. Ótimo pra garantir o horário.'},
  {id:'link',tela:'ajustes',alvo:modulo('link'),humor:'sono',titulo:'Link de agendamento 😴',
   texto:'Esse ainda está dormindo… chega em breve. Por enquanto não precisa fazer nada.'},
  {id:'chave',tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],toque:true,humor:'atento',titulo:'Sua chave Pix 🔑',
-  texto:'Vai usar o sinal por Pix? Coloque a chave igualzinha à do banco (telefone vai com +55) e sua cidade. Se não, deixe em branco.'},
+  texto:'Vai usar o sinal por Pix? Coloque a chave igualzinha à do banco e a sua cidade. Se a chave for o telefone, ela vai com +55. Se não vai usar, deixe em branco.'},
  {id:'push',tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')].filter(Boolean),toque:!iosSemInstalar(),humor:'atento',titulo:'Ligar os avisos 📲',
-  texto:iosSemInstalar()?'No iPhone, os avisos só funcionam com o app na tela inicial. Depois do tutorial, toque em <b>iPhone</b>, em <b>App na tela inicial</b>, que o passo a passo aparece.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
+  texto:iosSemInstalar()?'No iPhone, os avisos só funcionam com o app na tela inicial. Depois do tutorial, vá em <b>App na tela inicial</b> e toque em <b>iPhone</b>, que o passo a passo aparece.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
  {id:'antes',tela:'ajustes',alvo:()=>{const s=$('#s-lead');return s?[$('label[for="s-lead"]'),s,s.nextElementSibling]:[]},toque:true,humor:'feliz',titulo:'Lembrete antes ⏰',
   texto:'Escolha com quanto tempo de antecedência quer ser avisada. Se tiver trânsito, eu somo o tempo do caminho.'},
  {id:'horas',tela:'ajustes',alvo:()=>{const r=$('#s-rem');return r?[r.closest('.row2')]:[]},toque:true,humor:'sorrindo',titulo:'Dois ajustes rápidos',
@@ -103,12 +103,12 @@ function roteiro(){
   texto:'Mexeu em alguma coisa? É esse botão que guarda. Pode deixar que eu salvo pra você agora.',
   botoes:[['voltar','Voltar'],['salvar','Salvar e continuar']]},
  {id:'dados',tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');if(!b)return[];const out=[];let n=b.parentElement.previousElementSibling;while(n){out.push(n);n=n.nextElementSibling}return out},humor:'tranquilo',titulo:'Seus dados 🔒',
-  texto:`Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado só com <b>apagar tudo</b> de ${AREAS[k].nome.toLowerCase()}: não tem volta.`},
+  texto:`Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado com o botão <b>apagar tudo</b> de ${AREAS[k].nome.toLowerCase()}: não tem volta.`},
  ...(temVip()?[{id:'vip',aba:'hoje',alvo:q('#btn-vip'),modo:'perto',humor:'apaixonado',efeito:'estrelas',titulo:`VIP ${AREAS[k].nome} 👑`,
-  texto:Vip.gratis()===k?`Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague ${reais(PRECOS.vip[k])} por mês. ${F.vip}`
-   :`O VIP deste sisteminha é ${reais(PRECOS.vip[k])} por mês. ${F.vip}`}]:[]),
+  texto:Vip.gratis()===k?`Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague ${reais(PRECOS.vip[k])} por mês. O VIP libera ${F.vip}`
+   :`O VIP deste sisteminha é ${reais(PRECOS.vip[k])} por mês. Ele libera ${F.vip}`}]:[]),
  {id:'ajuda',aba:'hoje',alvo:q('#nvajuda'),humor:'piscando',acao:'acenar',olhar:[-.8,.8],titulo:'Bateu uma dúvida? 🙋‍♀️',
-  texto:'Me chama aqui no cantinho, em <b>Posso ajudar?</b>. Respondo as dúvidas mais comuns e, se precisar, te levo pro WhatsApp do desenvolvedor.'},
+  texto:'Me chama aqui no cantinho, no botão <b>Posso ajudar</b>. Respondo as dúvidas mais comuns e, se precisar, te levo pro WhatsApp do desenvolvedor.'},
  {id:'fim',aba:'hoje',humor:'animado',acao:'festa',confete:true,titulo:'Prontinho! 🎉',
   texto:(curto?'':'Agora o app é todo seu. ')+F.fim,
   botoes:A.semDados()?[['exemplo','Ver exemplo'],['fim','Começar']]:[['fim','Começar a usar']]}
@@ -252,16 +252,135 @@ let mini=null;
 function montarBotao(){
  if(mini)return;
  mini=Nuvi.nuvem($('#nvajuda-n'),{humor:'feliz',cena:false,toque:false,falar:false});
- setInterval(()=>{if(document.visibilityState==='visible'&&!modo&&!App().folhaAberta())mini.reagir(Math.random()<.5?'acenar':'pisca')},14000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&!modo&&!App().folhaAberta()&&!btnAj().classList.contains('arrastando'))mini.reagir(Math.random()<.5?'acenar':'pisca')},14000);
+ arrastavel();
+}
+const btnAj=()=>$('#nvajuda');
+
+/* ---------- arrastar a Nuvi pela tela ----------
+   Segurar e arrastar: ela segue o dedo com uma molinha, inclina conforme a velocidade e, ao soltar, desliza e assenta
+   onde ficou (a posição fica guardada neste aparelho). Um toque rápido continua abrindo a ajuda. */
+const POS_AJ='nv_ajuda_pos';
+let posAj=null,arrAj=null,suprAj=false;
+function limitesAj(){
+ const b=btnAj(),app=b.offsetParent,m=$('#nvajuda-n');if(!app||!m)return null;
+ const ar=app.getBoundingClientRect();if(!ar.width)return null;
+ const hd=app.querySelector('header'),nv=app.querySelector('#nav'),w=m.offsetWidth||70,h=m.offsetHeight||Math.round(w*849/960); // a Nuvi ainda pode não ter sido montada
+ const top=(hd?hd.getBoundingClientRect().bottom-ar.top:50)+4,bot=(nv&&nv.getBoundingClientRect().height?nv.getBoundingClientRect().top-ar.top:ar.height-76)-6;
+ return{ar,w,h,minX:6,maxX:Math.max(6,ar.width-6-w),minY:top,maxY:Math.max(top,bot-h)};
+}
+// põe a Nuvi (canto de cima à esquerda em X,Y, em px dentro do app) e vira o balãozinho pro lado onde cabe
+function assentarAj(X,Y,L){
+ const b=btnAj(),bal=$('.nvajuda-t',b),bw=bal?bal.offsetWidth:150,W=L.ar.width,H=L.ar.height,folga=10;
+ const cabeD=X+L.w+folga+bw<=W-4,cabeE=X-folga-bw>=4,centroD=X+L.w/2>W/2;
+ const dir=centroD?(cabeE||!cabeD):(!cabeD&&cabeE);
+ b.classList.toggle('dir',dir);b.classList.toggle('sem-balao',!cabeD&&!cabeE);
+ b.classList.remove('arrastando');b.style.transform='';
+ b.style.top='auto';b.style.bottom=(H-(Y+L.h))+'px';
+ if(dir){b.style.left='auto';b.style.right=(W-(X+L.w))+'px'}else{b.style.right='auto';b.style.left=X+'px'}
+}
+function guardarAj(X,Y,L){
+ posAj={fx:L.maxX>L.minX?(X-L.minX)/(L.maxX-L.minX):0,fy:L.maxY>L.minY?(Y-L.minY)/(L.maxY-L.minY):1};
+ try{localStorage.setItem(POS_AJ,JSON.stringify(posAj))}catch(e){}
+}
+function restaurarAj(){
+ if(arrAj)return;
+ if(!posAj){try{posAj=JSON.parse(localStorage.getItem(POS_AJ)||'null')}catch(e){posAj=null}}
+ const p=posAj;if(!p||!(p.fx>=0&&p.fy>=0))return;
+ const L=limitesAj();if(!L)return;
+ const c=(v,a,z)=>Math.max(a,Math.min(z,v));
+ assentarAj(L.minX+c(p.fx,0,1)*(L.maxX-L.minX),L.minY+c(p.fy,0,1)*(L.maxY-L.minY),L);
+}
+window.addEventListener('resize',()=>{clearTimeout(restaurarAj.t);restaurarAj.t=setTimeout(restaurarAj,150)});
+function arrastavel(){
+ const b=btnAj(),m=$('#nvajuda-n'),reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lim=(v,a,z)=>Math.max(a,Math.min(z,v)),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ b.addEventListener('click',e=>{if(suprAj){e.stopImmediatePropagation();e.preventDefault()}},true);
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ let a=null;
+ function pegar(){
+  // a partir daqui ela é do dedo: fixa a posição em left/top e esconde o balãozinho
+  const L=limitesAj();if(!L||a.pego)return;
+  const br=b.getBoundingClientRect();
+  a.L=L;a.x=a.bx=(b.classList.contains('dir')?br.right-L.w:br.left)-L.ar.left;a.y=a.by=br.bottom-L.h-L.ar.top;
+  a.gx=a.px-L.ar.left-a.x;a.gy=a.py-L.ar.top-a.y;
+  b.classList.add('arrastando');b.style.left=a.x+'px';b.style.top=a.y+'px';b.style.right='auto';b.style.bottom='auto';
+  a.pego=true;arrAj=a;suprAj=true;vib(10);
+  try{b.setPointerCapture(a.id)}catch(e){}
+  mini.humor('sorrindo');mini.acao('carregada');
+  a.ult=performance.now();a.raf=requestAnimationFrame(passo);
+ }
+ function passo(t){
+  const dt=Math.min(.033,Math.max(.001,(t-a.ult)/1000));a.ult=t;
+  const L=a.L;
+  if(a.segura){
+   a.tx=lim(a.px-L.ar.left-a.gx,L.minX,L.maxX);a.ty=lim(a.py-L.ar.top-a.gy,L.minY,L.maxY);
+   if(reduz){a.vx=a.vy=0;a.x=a.tx;a.y=a.ty}
+   else{
+    const k=520,c=2*Math.sqrt(k)*.6;
+    a.vx+=(k*(a.tx-a.x)-c*a.vx)*dt;a.vy+=(k*(a.ty-a.y)-c*a.vy)*dt;
+   }
+  }else{
+   const f=Math.exp(-dt*9),vm=Math.hypot(a.vx,a.vy);if(vm>1100){a.vx*=1100/vm;a.vy*=1100/vm} // desliza um pouquinho e assenta
+   a.vx*=f;a.vy*=f;
+  }
+  if(!reduz){a.x+=a.vx*dt;a.y+=a.vy*dt}
+  // paredes macias: bate e volta devagarinho
+  if(a.x<L.minX){a.x=L.minX;a.vx=Math.abs(a.vx)*.3}else if(a.x>L.maxX){a.x=L.maxX;a.vx=-Math.abs(a.vx)*.3}
+  if(a.y<L.minY){a.y=L.minY;a.vy=Math.abs(a.vy)*.3}else if(a.y>L.maxY){a.y=L.maxY;a.vy=-Math.abs(a.vy)*.3}
+  // o corpinho inclina para o lado em que vai (e o rosto também)
+  const alvo=reduz?0:lim(a.vx/55,-28,28);
+  a.rv+=(300*(alvo-a.rot)-19*a.rv)*dt;a.rot+=a.rv*dt;
+  const esc=1+.07*a.lev;a.lev+=((a.segura?1:0)-a.lev)*Math.min(1,dt*14);
+  b.style.transform='translate3d('+(a.x-a.bx).toFixed(1)+'px,'+(a.y-a.by).toFixed(1)+'px,0)';
+  m.style.transform='rotate('+a.rot.toFixed(2)+'deg) scale('+esc.toFixed(3)+')';
+  if(!reduz){mini.inclinar(lim(a.vx/900,-1,1));mini.olhar(lim(a.vx/1100,-1,1),lim(a.vy/1100,-1,1))}
+  const parado=Math.hypot(a.vx,a.vy)<8&&Math.abs(a.rot)<.5&&Math.abs(a.rv)<3;
+  if(!a.segura&&parado)return largar();
+  a.raf=requestAnimationFrame(passo);
+ }
+ function largar(){
+  const L=limitesAj()||a.L,x=lim(a.x,L.minX,L.maxX),y=lim(a.y,L.minY,L.maxY);
+  cancelAnimationFrame(a.raf);
+  m.style.transform='';
+  assentarAj(x,y,L);guardarAj(x,y,L);
+  mini.parar('carregada');mini.inclinar(0);mini.olhar(0,0);mini.humor('feliz');mini.reagir('pulo');
+  arrAj=null;a=null;setTimeout(()=>{suprAj=false},60);
+ }
+ b.addEventListener('pointerdown',e=>{
+  if(modo||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(a&&a.pego&&!a.segura){ // ainda deslizando: dá pra pegar de novo
+   a.id=e.pointerId;a.px=e.clientX;a.py=e.clientY;a.gx=a.px-a.L.ar.left-a.x;a.gy=a.py-a.L.ar.top-a.y;a.segura=true;
+   try{b.setPointerCapture(a.id)}catch(_){}
+   return;
+  }
+  if(a)return;
+  a={id:e.pointerId,px:e.clientX,py:e.clientY,sx:e.clientX,sy:e.clientY,x:0,y:0,bx:0,by:0,vx:0,vy:0,rot:0,rv:0,lev:0,segura:true,pego:false,mexeu:false,t:performance.now()};
+  try{b.setPointerCapture(e.pointerId)}catch(_){} // os movimentos continuam chegando mesmo se o dedo sair do botão
+  a.espera=setTimeout(()=>{if(a&&!a.pego&&a.segura){a.mexeu=true;pegar()}},380); // segurou um tempinho: pegou
+ });
+ b.addEventListener('pointermove',e=>{
+  if(!a||e.pointerId!==a.id)return;
+  a.px=e.clientX;a.py=e.clientY;
+  if(!a.pego&&Math.hypot(a.px-a.sx,a.py-a.sy)>10){a.mexeu=true;clearTimeout(a.espera);pegar()}
+ });
+ const soltou=e=>{
+  if(!a||e.pointerId!==a.id)return;
+  clearTimeout(a.espera);
+  if(!a.pego){a=null;return}      // foi só um toque: o clique abre a ajuda
+  a.segura=false;
+  try{b.releasePointerCapture(a.id)}catch(_){}
+ };
+ b.addEventListener('pointerup',soltou);b.addEventListener('pointercancel',soltou);
 }
 // o balãozinho aparece no topo da tela Hoje; rolando ou nas outras telas fica só a Nuvi, pra não tampar nada
-function aoRender(aba){const b=$('#nvajuda'),t=$('#s-'+aba);if(b)b.classList.toggle('curto',aba!=='hoje'||!!(t&&t.scrollTop>24))}
+function aoRender(aba){const b=$('#nvajuda'),t=$('#s-'+aba);if(b){b.classList.toggle('curto',aba!=='hoje'||!!(t&&t.scrollTop>24));if(!b.dataset.pos){const L=limitesAj();if(L){b.dataset.pos='1';restaurarAj()}}}}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('screen')&&t.classList.contains('on'))aoRender(App().aba())},{capture:true,passive:true});
 
 /* ---------- perguntas e respostas ---------- */
 const onde={
  mais:{aba:'hoje',alvo:q('#fab'),titulo:'É esse botão',texto:'Toque no <b>+</b> para marcar um atendimento novo.',olhar:[.8,.8],toque:true},
- clientes:{aba:'clientes',alvo:q('#fab'),titulo:'Aqui, na tela Clientes',texto:'Com a tela <b>Clientes</b> aberta, o <b>+</b> cadastra uma cliente.',olhar:[.8,.8],toque:true},
+ clientes:{aba:'clientes',alvo:q('#fab'),titulo:'Aqui, na tela Clientes',texto:'Com ela aberta, o botão <b>+</b> cadastra uma cliente nova.',olhar:[.8,.8],toque:true},
  numeros:{aba:'numeros',alvo:()=>[$('#s-numeros .card')],titulo:'Seus números',texto:'Aqui aparece o que entrou no mês, o previsto e a sua meta.'},
  semana:{aba:'agenda',alvo:q('#s-agenda .seg'),titulo:'Agenda da semana',texto:'Em <b>Semana</b>, role até o fim para achar as <b>Anotações da semana</b>.',toque:true},
  marca:{tela:'ajustes',alvo:()=>[...campo('s-brand')(),$('#s-colors')],titulo:'Sua marca',texto:'Mude o nome ou a cor e depois toque em <b>Salvar ajustes</b>, lá embaixo.',toque:true},
@@ -269,7 +388,7 @@ const onde={
  chave:{tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],titulo:'Sua chave Pix',texto:'Preencha a chave e a cidade e toque em <b>Salvar ajustes</b>.',toque:true},
  push:{tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')],titulo:'Avisos no celular',texto:'Aqui você vê se os avisos estão ligados neste aparelho.',toque:true},
  meta:{tela:'ajustes',alvo:campo('s-goal'),titulo:'Meta do mês',texto:'Escreva o valor e toque em <b>Salvar ajustes</b>.',toque:true},
- dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Baixar, apagar exemplos e sair ficam aqui.',toque:true},
+ dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Aqui você baixa uma cópia, apaga os exemplos e sai.',toque:true},
  instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
  areas:{aba:'hoje',alvo:q('#area-chip'),modo:'perto',titulo:'Seus sisteminhas',texto:'Toque aqui pra trocar de sisteminha.',olhar:[-.8,-.9],toque:true,fechaNoToque:'#area-chip'},
@@ -468,14 +587,27 @@ function avisoPacote(d){
  folhaNuvi('Seu presente chegou! 🎁',`Os <b>3 sisteminhas</b> estão liberados pra você até <b>${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}</b>. Toque no nome do sisteminha lá no topo pra conhecer os outros.`,'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>','apaixonado');
  return true;
 }
+/* link do painel com 1 mês de VIP em um, dois ou nos três */
+function avisoVipMes(d){
+ const as=d.presente_vip.filter(a=>AREAS[a]&&Vip.ativo(a));
+ if(!as.length||Date.now()-new Date(d.presente_em)>32*864e5)return false;
+ const chave='beleza-vipmes-visto-'+eu()+'-'+d.presente_em;if(lido(chave))return false;
+ anota(chave,'1');
+ const fim=new Date(Vip.vipAte(as[0])),um=as.length===1,a=as[0];
+ const onde=as.length===ORDEM.length?'<b>nos 3 sisteminhas</b>':'em <b>'+as.map(x=>AREAS[x].nome).join(' e ')+'</b>';
+ folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 mês de VIP</b> ${onde}, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}. ${um?'':'Troque de sisteminha pelo nome lá no topo e '}${um?'Toque':'toque'} na <b>coroa 👑</b> pra ver o que liberou.`,
+  !um?'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>':a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
+ return true;
+}
 function avisoPresente(){
  const d=dados();if(!d||!d.presente)return false;
+ if(d.presente_vip)return avisoVipMes(d);
  if(d.presente_pacote)return avisoPacote(d);
  const a=Vip.gratis()||'make';if(!Vip.ativo(a))return false;
  const fim=new Date(Vip.vipAte(a));if(fim-Date.now()>7*864e5+36e5)return false; // já somou mais VIP: não é mais "uma semana"
  const chave='make-presente-visto-'+eu();if(lido(chave))return false;
  anota(chave,'1');
- folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP ${AREAS[a].nome}</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}: ${AREAS[a].vipFrase}.`,a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
+ folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP ${AREAS[a].nome}</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}. Com ele você libera ${AREAS[a].vipFrase}.`,a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
  return true;
 }
 async function avisar(){

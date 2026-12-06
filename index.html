@@ -264,6 +264,12 @@ select option{background:#24081a}
 .auth .inst2 .btn{margin-top:0}
 /* ===== os três sisteminhas ===== */
 .auth-nuvi{width:132px;margin-bottom:4px}
+.nuvi-topo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.nuvi-topo .auth-nuvi{flex:none;margin:0}
+.auth p.nuvi-diz{position:relative;flex:0 1 215px;margin:0;padding:9px 12px;border-radius:16px;background:#fff;color:#4a0a2c;font-size:12.5px;line-height:1.35;font-weight:600;text-align:left;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.nuvi-diz::before{content:"";position:absolute;left:-5px;top:50%;width:12px;height:12px;background:inherit;border-radius:3px;transform:translateY(-50%) rotate(45deg)}
+.nuvi-diz b{color:#d61a79}
+.nuvi-diz span{white-space:nowrap}
 .auth .marca{margin:0 0 6px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ouro)}
 .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .areas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mu);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:transform .15s var(--ease),border-color .2s,background .2s,color .2s}
@@ -292,7 +298,10 @@ header{flex-wrap:wrap;row-gap:4px}
 
 <div class="auth" id="auth">
  <div class="box">
-  <div class="auth-nuvi" id="auth-nuvi"></div>
+  <div class="nuvi-topo">
+   <div class="auth-nuvi" id="auth-nuvi"></div>
+   <p class="nuvi-diz" id="auth-diz">Psiu! Criou a conta agora? O <span>e-mail</span> de confirmação geralmente cai na caixa de <b>Spam</b> 📩</p>
+  </div>
   <div class="marca">Painel da Beleza</div>
   <h1 id="auth-h">Sua agenda de beleza, no bolso.</h1>
   <p id="auth-p">Um sisteminha pra cada trabalho. Escolha o seu.</p>

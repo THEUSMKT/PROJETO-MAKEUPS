@@ -24,6 +24,7 @@
 .nv-sobe { animation: nv-sobe 2.2s ease-out both; }
 .nv-pop { animation: nv-pop 1.9s ease-out both; }
 .nv-brilha { animation: nv-brilha 1.6s ease-in-out both; }
+.nv-chispa { animation: nv-chispa 1.3s cubic-bezier(.2,.7,.3,1) both; }
 .nv-boia { animation: nv-aparece .35s ease-out both, nv-boia 2.2s ease-in-out .35s infinite; }
 .nv-escorre { animation: nv-aparece .3s ease-out both, nv-escorre 2.4s ease-in infinite .3s; width: 7%; }
 .nv-pulsa { animation: nv-aparece .25s ease-out both, nv-pulsa .9s ease-in-out infinite .25s; width: 9%; }
@@ -44,6 +45,7 @@
 @keyframes nv-sobe { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.4); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(.9) rotate(-8deg); } }
 @keyframes nv-pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-12deg); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(4deg); } 24%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(.9); } }
 @keyframes nv-brilha { 0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(45deg); } 70% { opacity: .9; transform: translate(-50%, -50%) scale(.8) rotate(70deg); } }
+@keyframes nv-chispa { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); } 18% { opacity: 1; transform: translate(calc(-50% + var(--dx) * .25), calc(-50% + var(--dy) * .25)) scale(1.15) rotate(40deg); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.35) rotate(140deg); } }
 @keyframes nv-aparece { from { opacity: 0; transform: translate(-50%, -30%) scale(.5); } }
 @keyframes nv-boia { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12%; } }
 @keyframes nv-escorre { 0% { translate: 0 0; opacity: 1; } 85% { opacity: 1; } 100% { translate: 0 60%; opacity: 0; } }
@@ -68,6 +70,15 @@
   transform-origin: 0 100%; transition: opacity .25s, transform .3s var(--ease); }
 .nvajuda.curto .nvajuda-t { opacity: 0; transform: scale(.4); pointer-events: none; position: absolute; left: 66px; bottom: 0; }
 .nvajuda:active .nvajuda-n { transform: scale(.94); }
+/* arrastar a Nuvi: pegar com o dedo, balãozinho muda de lado e some enquanto ela é carregada */
+.nvajuda { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.nvajuda-n { transform-origin: 50% 88%; }
+.nvajuda.arrastando { z-index: 7; cursor: grabbing; }
+.nvajuda.arrastando .nvajuda-n { filter: drop-shadow(0 20px 22px rgb(255 20 140 / .5)); }
+.nvajuda.arrastando .nvajuda-t, .nvajuda.sem-balao .nvajuda-t { opacity: 0; transform: scale(.4); pointer-events: none; position: absolute; left: 66px; bottom: 0; }
+.nvajuda.dir { flex-direction: row-reverse; }
+.nvajuda.dir .nvajuda-t { border-radius: 16px 16px 4px 16px; transform-origin: 100% 100%; }
+.nvajuda.dir.curto .nvajuda-t, .nvajuda.dir.arrastando .nvajuda-t, .nvajuda.dir.sem-balao .nvajuda-t { left: auto; right: 66px; }
 
 /* ---------- tutorial ---------- */
 .tut { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
