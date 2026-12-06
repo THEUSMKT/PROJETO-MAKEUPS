@@ -392,7 +392,7 @@ function openSheet(html){
  if(!sheetOpen)SND.open();sheetOpen=true;
 }
 function closeSheet(){
- if(!sheetOpen)return;sheetOpen=false;
+ if(!sheetOpen)return;sheetOpen=false;if(window.Voz)Voz.fechouFolha();
  $('#back').classList.remove('on');$('#sheet').classList.remove('on');SND.close();F=null;if(P)applyBrand();
  const a=document.activeElement;a&&a.blur&&a.blur();
 }
@@ -740,6 +740,9 @@ async function removeDemo(){
 
 /* ---------- autenticação (tela) ---------- */
 let authNuvi=null,semGuia=false;
+/* a Nuvi lê o recadinho da tela de entrada quando a pessoa toca (precisa de um toque pra o som liberar) */
+const falaEntrada=()=>{if(window.Voz)Voz.id(authMode==='up'?'e02':'e01',authNuvi,'solto')};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#auth .nuvi-topo'))falaEntrada()});
 /* qual sisteminha: o do link (?s=), o último usado neste aparelho, ou nenhum (aí ela escolhe) */
 const lembrar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lembrado=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
@@ -1039,7 +1042,7 @@ document.addEventListener('click',async e=>{
   case'logout':arm(el,'Toque de novo para sair da conta',()=>logout());break;
   case'save-pass':{const p=$('#n-pass').value;if(p.length<6){$('#n-err').textContent='Mínimo 6 caracteres.';break}try{await MK.setPassword(p);closeSheet();SND.done();toast('Senha alterada ✓')}catch(err){$('#n-err').textContent=MK.authMsg(err)}break}
   /* login */
-  case'auth-mode':setAuthMode(el.dataset.mode);break;
+  case'auth-mode':{const antes=authMode;setAuthMode(el.dataset.mode);if(antes!==authMode)falaEntrada()}break;
   case'auth-go':authGo();break;
   case'auth-forgot':forgot();break;
   case'auth-resend':resend();break;
@@ -1089,7 +1092,7 @@ MK.app={
  closeSheet,
  perfil:()=>P,atendimentos:()=>AP,nomeServico:svcOf,aplicarMarca:()=>applyBrand(),render,
  salvarModulos,openSettings,go,toast,openWA,isIOS,isStandalone,guiaPendente,marcarGuia,
- salvarAjustes:saveSettings,seed:seedDemo,som:n=>SND[n]&&SND[n](),
+ salvarAjustes:saveSettings,seed:seedDemo,som:n=>SND[n]&&SND[n](),somLigado:()=>soundOn,
  aba:()=>tab,folhaAberta:()=>sheetOpen,ajustesAbertos:()=>sheetOpen&&!!(F&&F._settings),
  semDados:()=>!AP.length&&!CL.length,
  /* para os sisteminhas de cabelo e unhas */

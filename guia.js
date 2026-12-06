@@ -3,10 +3,14 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const ZAP='5551981947979'; // WhatsApp do desenvolvedor
 const App=()=>MK.app;
+const Voz=window.Voz||{texto(){},id(){},calar(){},fechouFolha(){},botao:()=>'',preparar(){},pintar(){}}; // a voz da Nuvi (voz.js)
 const zapURL=t=>'https://wa.me/'+ZAP+'?text='+encodeURIComponent(t);
 const {AREAS,ORDEM,PRECOS}=MK.areas;
 const area=()=>App().area();
 const reais=v=>'R$ '+v.toFixed(2).replace('.',',');
+/* o preço como ela falou na gravação: se o preço do app mudar, a voz não toca (ficaria errada) */
+const PRECO_FALA={'9,90':'nove e noventa','14,90':'quatorze e noventa','19,90':'dezenove e noventa','24,90':'vinte e quatro e noventa','49,90':'quarenta e nove e noventa'};
+const falaPreco=v=>PRECO_FALA[reais(v).replace('R$ ','')]||'?';
 const NOME_APP='Painel da Beleza';
 
 /* ---------- onde ficam as coisas dentro dos Ajustes ---------- */
@@ -125,7 +129,7 @@ function montar(){
  <div class="tut-seta" aria-hidden="true"><svg viewBox="0 0 24 34"><path d="M12 31V6M4 14l8-9 8 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
  <div class="tut-caixa"><div class="tut-nuvi"></div>
   <div class="tut-fala" role="dialog" aria-label="Tutorial da Nuvi">
-   <div class="tut-topo"><span class="tut-n"></span><button type="button" class="tut-pular" data-tut="pular">Pular tutorial</button></div>
+   <div class="tut-topo"><span class="tut-n"></span>${Voz.botao('tut-voz')}<button type="button" class="tut-pular" data-tut="pular">Pular tutorial</button></div>
    <div class="tut-texto" aria-live="polite"><h3></h3><p></p></div>
    <div class="tut-barra"><i></i></div><div class="tut-bts"></div>
   </div></div>`;
@@ -148,7 +152,7 @@ function abrir(m){
  mostrar();cancelAnimationFrame(raf);raf=requestAnimationFrame(seguir);
 }
 function fechar(){
- modo=null;vez++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
+ Voz.calar();modo=null;vez++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
  if(el){el.hidden=true;el.classList.remove('digitando');nuvi.parar('apontar')}
  document.body.classList.remove('tut-on','tut-ajustes');delete document.body.dataset.passo;
 }
@@ -158,7 +162,7 @@ function terminar(){
 }
 
 function mostrar(){
- const s=passos[i],A=App();vez++;timers.forEach(clearTimeout);timers=[];
+ const s=passos[i],A=App();vez++;timers.forEach(clearTimeout);timers=[];Voz.calar();
  let espera=30;
  if(s.tela==='ajustes'){if(!A.ajustesAbertos()){A.openSettings();espera=460}}
  else{if(A.folhaAberta()){A.closeSheet();espera=340}if(s.aba&&A.aba()!==s.aba){A.go(s.aba);espera=Math.max(espera,340)}}
@@ -182,6 +186,7 @@ function mostrar(){
   if(s.depois)depois(1900,()=>nuvi.humor(s.depois));
   if(s.confete){Nuvi.confete(90);App().som('done')}
  });
+ depois(espera+150,()=>{Voz.texto(s.titulo,s.texto,nuvi,'tutorial');const p=passos[i+1];if(p)Voz.preparar(p.titulo,p.texto)}); // só fala se o texto da tela for o que ela gravou
 }
 function rolarAte(s){
  if(s.tela!=='ajustes'||!s.alvo)return;
@@ -232,7 +237,7 @@ async function comando(c,botao){
  else if(c==='salvar'){botao.disabled=true;const ok=await A.salvarAjustes(true);botao.disabled=false;if(ok!==false&&modo){A.som('save');i++;mostrar()}}
  else if(c==='fim')terminar();
  else if(c==='exemplo'){terminar();A.seed()}
- else if(c==='pular'){const era=modo;terminar();if(era==='tour')A.toast('Quando quiser rever, é só tocar em Posso ajudar? 😊')}
+ else if(c==='pular'){const era=modo;terminar();if(era==='tour'){A.toast('Quando quiser rever, é só tocar em Posso ajudar? 😊');Voz.id('a07',null,'solto')}}
 }
 // tocar no próprio botãozinho também avança
 document.addEventListener('click',e=>{
@@ -491,7 +496,7 @@ function ajuda(){
   return`<details class="aj-item" data-p="${p.replace(/"/g,'&quot;')}" data-b="${limpa(p+' '+r+' '+(tags||'')).replace(/"/g,'')}"><summary>${p}</summary><div class="aj-r"><p>${r}</p>${o?`<button type="button" class="btn ghost sm" data-aj="onde" data-o="${o}">👀 Me mostra onde</button>`:''}
    <div class="aj-ok" id="aj-ok-${id}"><span>Isso te ajudou?</span><button type="button" class="chip" data-aj="sim">Sim 💗</button><button type="button" class="chip" data-aj="nao">Ainda não</button></div></div></details>`}).join('')}</div>`).join('');
  App().openSheet(`<div class="aj" id="aj">
-  <div class="aj-topo"><div class="aj-nuvi" id="aj-nuvi"></div><div><h2>Posso ajudar? 😊</h2><div class="sub" id="aj-fala">Escolha sua dúvida ou procure abaixo.</div></div></div>
+  <div class="aj-topo"><div class="aj-nuvi" id="aj-nuvi"></div><div><h2>Posso ajudar? 😊</h2><div class="sub" id="aj-fala">Escolha sua dúvida ou procure abaixo.</div></div>${Voz.botao('aj-voz')}</div>
   <input class="search" id="aj-q" type="search" placeholder="Ex.: pix, aviso, plano…" autocomplete="off" aria-label="Procurar dúvida">
   ${grupos}
   <div class="card accent aj-nada" id="aj-nada" hidden>Não achei essa por aqui. Fale direto com o desenvolvedor 👇</div>
@@ -499,27 +504,29 @@ function ajuda(){
   <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-aj="tour">✨ Ver o tutorial de novo</button></div></div>`);
  nvAj=Nuvi.nuvem($('#aj-nuvi'),{humor:'sorrindo',cena:false,falar:false});
  setTimeout(()=>nvAj&&nvAj.reagir('acenar'),420);
+ buscaVoz='';setTimeout(()=>{if($('#aj'))Voz.id('a01',nvAj,'folha')},700);
 }
-const falar=(t,h)=>{const f=$('#aj-fala');if(f)f.textContent=t;if(nvAj&&h)nvAj.humor(h)};
+let buscaVoz='';
+const falar=(t,h,v)=>{const f=$('#aj-fala');if(f)f.textContent=t;if(nvAj&&h)nvAj.humor(h);if(v)Voz.id(v,nvAj,'folha')};
 document.addEventListener('input',e=>{
  if(e.target.id!=='aj-q')return;
  const termos=limpa(e.target.value).split(/\s+/).filter(Boolean);let achou=0;
  $$('#aj .aj-g').forEach(g=>{let n=0;$$('.aj-item',g).forEach(it=>{const ok=termos.every(t=>it.dataset.b.includes(t));it.hidden=!ok;if(ok)n++});g.hidden=!n;achou+=n});
  $('#aj-nada').hidden=!!achou;
- falar(achou?'Olha o que encontrei:':'Hmm, essa eu não sei…',achou?'sorrindo':'pensativo');
+ const vz=achou?'a02':'a03';falar(achou?'Olha o que encontrei:':'Hmm, essa eu não sei…',achou?'sorrindo':'pensativo',vz!==buscaVoz?vz:null);buscaVoz=vz; // só fala quando muda (achou / não achou)
 });
 document.addEventListener('toggle',e=>{ // abrir uma pergunta fecha as outras
  const d=e.target;if(!d.classList||!d.classList.contains('aj-item')||!d.open)return;
  $$('#aj .aj-item[open]').forEach(o=>{if(o!==d)o.open=false});
- falar('Aqui está 👇','atento');App().som('tap');
+ falar('Aqui está 👇','atento','a04');App().som('tap');
 },true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('#aj [data-aj]');if(!b)return;
  const c=b.dataset.aj,item=b.closest('.aj-item'),A=App();
- if(c==='sim'){$('.aj-ok',item).innerHTML='<span>Que bom! Fico feliz 💗</span>';falar('Oba! 🎉','apaixonado');nvAj&&nvAj.efeito('coracoes');A.som('done')}
+ if(c==='sim'){$('.aj-ok',item).innerHTML='<span>Que bom! Fico feliz 💗</span>';falar('Oba! 🎉','apaixonado','a05');nvAj&&nvAj.efeito('coracoes');A.som('done')}
  else if(c==='nao'){
   $('.aj-ok',item).innerHTML=`<span>Poxa! Chama o desenvolvedor que ele te ajuda.</span><a class="btn zap sm" target="_blank" rel="noopener" href="${zapURL(`Oi! Estou usando o ${NOME_APP} (${AREAS[area()].nome}) e ainda tenho dúvida sobre: "${item.dataset.p}"`)}">💬 Chamar no WhatsApp</a>`;
-  falar('Vamos resolver juntas.','preocupado');A.som('tap')}
+  falar('Vamos resolver juntas.','preocupado','a06');A.som('tap')}
  else if(c==='zap'){const t=($('#aj-q').value||'').trim();A.openWA(zapURL(`Oi! Estou usando o ${NOME_APP} (${AREAS[area()].nome}) e preciso de ajuda`+(t?` com: "${t}"`:'.')))}
  else if(c==='tour'){A.closeSheet();setTimeout(iniciar,360)}
  else if(c==='onde'){const alvo=onde[b.dataset.o];A.closeSheet();setTimeout(()=>dica(alvo),360)}
@@ -532,23 +539,24 @@ const eu=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
 let olhando=false,agenda=0,nvAviso=null;
 const livre=()=>{const a=document.activeElement;
  return!!eu()&&!modo&&document.visibilityState==='visible'&&!$('#app').hidden&&!App().folhaAberta()&&!App().guiaPendente()&&!!App().perfil()&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
-function folhaNuvi(titulo,texto,botoes,humor){
- App().openSheet(`<div class="nvaviso" id="nvaviso"><div class="nvaviso-n"></div><h2>${titulo}</h2><p>${texto}</p>${botoes}<button type="button" class="btn ghost" data-aviso="depois">Agora não</button></div>`);
+function folhaNuvi(titulo,texto,botoes,humor,voz){
+ App().openSheet(`<div class="nvaviso" id="nvaviso">${Voz.botao('nv-voz')}<div class="nvaviso-n"></div><h2>${titulo}</h2><p>${texto}</p>${botoes}<button type="button" class="btn ghost" data-aviso="depois">Agora não</button></div>`);
  nvAviso=Nuvi.nuvem($('.nvaviso-n'),{humor,cena:false,falar:false});
  setTimeout(()=>nvAviso&&nvAviso.reagir('acenar'),420);App().som('done');
+ if(voz)setTimeout(()=>{if($('#nvaviso'))Voz.id(voz.id,nvAviso,'folha',voz)},800); // voz = {id da gravação, contem:[trechos que a tela mostra e a gravação precisa ter]}
 }
 async function avisoPush(){
  const chave='make-push-convite-'+eu();if(lido(chave))return false;
  const titulo='ATIVE AS NOTIFICAÇÕES PARA NÃO ESQUECER SUAS CLIENTES 😊';
  if(iosSemInstalar()){
   anota(chave,'1');
-  folhaNuvi(titulo,'No iPhone, primeiro coloque o app na tela inicial. Depois abra por lá que eu ligo os avisos com você.','<button type="button" class="btn" data-act="install" data-so="ios">📲 Como instalar no iPhone</button>','animado');
+  folhaNuvi(titulo,'No iPhone, primeiro coloque o app na tela inicial. Depois abra por lá que eu ligo os avisos com você.','<button type="button" class="btn" data-act="install" data-so="ios">📲 Como instalar no iPhone</button>','animado',{id:'v02'});
   return true;
  }
  const estado=await MK.pushState();
  if(estado!=='off'||!livre())return false; // já ligado, bloqueado ou sem suporte: não insiste
  anota(chave,'1');
- folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado');
+ folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado',{id:'v01'});
  return true;
 }
 /* quantos dias de calendário faltam */
@@ -562,7 +570,7 @@ function avisoVip(){
  const d=dados();if(!d)return false;
  const a=ORDEM.find(x=>Vip.ativo(x)&&faltamDias(Vip.vipAte(x))<=2);if(!a)return false;
  if(jaAvisou('make-vip-aviso-'+(a==='make'?'':a+'-')+eu(),Vip.vipAte(a)))return false;
- folhaNuvi(`Seu VIP ${AREAS[a].nome} acaba ${quandoAcaba(faltamDias(Vip.vipAte(a)))} 👑`,`Depois disso, ${AREAS[a].vipFrase} ficam trancados. Pra continuar são <b>${reais(PRECOS.vip[a])} por mês</b>.`,botaoPedir('vip',a,'👑 Renovar meu VIP'),'preocupado');
+ folhaNuvi(`Seu VIP ${AREAS[a].nome} acaba ${quandoAcaba(faltamDias(Vip.vipAte(a)))} 👑`,`Depois disso, ${AREAS[a].vipFrase} ficam trancados. Pra continuar são <b>${reais(PRECOS.vip[a])} por mês</b>.`,botaoPedir('vip',a,'👑 Renovar meu VIP'),'preocupado',{id:{make:'v03',cabelo:'v04',unhas:'v05'}[a],contem:[AREAS[a].vipFrase,falaPreco(PRECOS.vip[a])]});
  return true;
 }
 function avisoAcesso(){
@@ -573,7 +581,7 @@ function avisoAcesso(){
  if(jaAvisou('beleza-acesso-aviso-'+v.join('-')+'-'+eu(),fim(a)))return false;
  folhaNuvi(`${dois?'Seus acessos a '+v.map(x=>AREAS[x].nome).join(' e ')+' acabam':'Seu acesso a '+AREAS[a].nome+' acaba'} ${quandoAcaba(faltamDias(fim(a)))} ${dois?'💗':AREAS[a].icone}`,
   `Nada é apagado: ${dois?'eles só ficam':'ele só fica'} pra consulta. Pra continuar marcando ${dois?'nos três':''} são <b>${reais(dois?PRECOS.osTres:PRECOS.maisUm)} por mês</b>.`,
-  botaoPedir(dois?'tres':'um',a,dois?'Quero os 3':'Renovar o acesso'),'preocupado');
+  botaoPedir(dois?'tres':'um',a,dois?'Quero os 3':'Renovar o acesso'),'preocupado',{id:dois?'v09':{make:'v06',cabelo:'v07',unhas:'v08'}[a],contem:[falaPreco(dois?PRECOS.osTres:PRECOS.maisUm)]});
  return true;
 }
 function avisoPacote(d){
@@ -584,7 +592,7 @@ function avisoPacote(d){
  const chave='beleza-pacote-visto-'+eu()+'-'+d.presente_em;if(lido(chave))return false;
  anota(chave,'1');
  const fim=new Date(fins[0]);
- folhaNuvi('Seu presente chegou! 🎁',`Os <b>3 sisteminhas</b> estão liberados pra você até <b>${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}</b>. Toque no nome do sisteminha lá no topo pra conhecer os outros.`,'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>','apaixonado');
+ folhaNuvi('Seu presente chegou! 🎁',`Os <b>3 sisteminhas</b> estão liberados pra você até <b>${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}</b>. Toque no nome do sisteminha lá no topo pra conhecer os outros.`,'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>','apaixonado',{id:'p01'});
  return true;
 }
 /* link do painel com 1 mês de VIP em um, dois ou nos três */
@@ -596,7 +604,7 @@ function avisoVipMes(d){
  const fim=new Date(Vip.vipAte(as[0])),um=as.length===1,a=as[0];
  const onde=as.length===ORDEM.length?'<b>nos 3 sisteminhas</b>':'em <b>'+as.map(x=>AREAS[x].nome).join(' e ')+'</b>';
  folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 mês de VIP</b> ${onde}, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}. ${um?'':'Troque de sisteminha pelo nome lá no topo e '}${um?'Toque':'toque'} na <b>coroa 👑</b> pra ver o que liberou.`,
-  !um?'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>':a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
+  !um?'<button type="button" class="btn" data-act="areas">Ver meus sisteminhas</button>':a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado',{id:um?'p02':'p03'});
  return true;
 }
 function avisoPresente(){
@@ -607,7 +615,7 @@ function avisoPresente(){
  const fim=new Date(Vip.vipAte(a));if(fim-Date.now()>7*864e5+36e5)return false; // já somou mais VIP: não é mais "uma semana"
  const chave='make-presente-visto-'+eu();if(lido(chave))return false;
  anota(chave,'1');
- folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP ${AREAS[a].nome}</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}. Com ele você libera ${AREAS[a].vipFrase}.`,a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado');
+ folhaNuvi('Seu presente chegou! 🎁',`Você tem <b>1 semana de VIP ${AREAS[a].nome}</b>, até ${MK.u.pad(fim.getDate())}/${MK.u.pad(fim.getMonth()+1)}. Com ele você libera ${AREAS[a].vipFrase}.`,a===area()?'<button type="button" class="btn" data-vip="abrir">👑 Ver o que liberou</button>':`<button type="button" class="btn" data-act="area" data-area="${a}">Abrir ${AREAS[a].nome}</button>`,'apaixonado',{id:{make:'p04',cabelo:'p05',unhas:'p06'}[a],contem:[AREAS[a].vipFrase]});
  return true;
 }
 async function avisar(){
@@ -624,13 +632,13 @@ document.addEventListener('click',async e=>{
   try{await MK.pushEnable();A.closeSheet();A.som('save');A.toast('Notificações ativadas ✓')}
   catch(err){A.closeSheet();A.toast((err&&err.message)||'Não consegui ativar. Tente em Ajustes.')}
   avisarDaqui(2600);
- }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');avisarDaqui(900)}
+ }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');Voz.id('a08',null,'solto');avisarDaqui(900)}
  else if(b.dataset.vip==='pedir')setTimeout(()=>A.closeSheet(),0);
 });
 
 /* ---------- ligação com o app ---------- */
 window.Guia={
- aoEntrar(){montarBotao();if(App().guiaPendente())setTimeout(()=>{if(!modo&&App().guiaPendente())iniciar()},650);else avisarDaqui(1600)},
+ aoEntrar(){montarBotao();Voz.preparar();if(App().guiaPendente())setTimeout(()=>{if(!modo&&App().guiaPendente())iniciar()},650);else avisarDaqui(1600)},
  aoSair(){clearTimeout(agenda);fechar()},
  aoRender,iniciar,ajuda,
  get passo(){return modo?passos[i].id:null}

@@ -144,3 +144,10 @@ body.tut-ajustes #sheet-body { padding-bottom: 60vh; }
 .nvaviso h2 { margin: 0; line-height: 1.2; }
 .nvaviso p { margin: 0 0 4px; color: var(--mu); }
 .nvaviso .btn { flex: none; width: 100%; }
+
+/* botão da voz da Nuvi (tutorial, ajuda e avisos) */
+.voz-bt { border: 1px solid var(--line); background: none; color: var(--mu); font: inherit; font-size: 12px; line-height: 1; text-transform: none; letter-spacing: 0; white-space: nowrap; padding: 6px 10px; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.voz-bt[aria-pressed="false"] { opacity: .65; }
+.tut-voz { margin-left: auto; margin-right: 6px; }
+.aj-voz { margin-left: auto; align-self: flex-start; flex: none; }
+.nv-voz { align-self: flex-end; }
