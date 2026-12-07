@@ -125,7 +125,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid()&&Da
 
 /* ---------- link de convite ---------- */
 const linkConvite=()=>MK.appURL()+'?convite='+dados.codigo;
-const textoConvite=()=>'Amiga, tô usando o Painel da Beleza pra organizar agenda, clientes e Pix 💗 Cria a sua conta por esse link: '+linkConvite()+'\n\n(Se pedir código de convite: '+dados.codigo+')';
+/* central de indicação: um link por sisteminha (cada um com a sua prévia bonita nos apps de mensagem) */
+const IND={
+ make:{ativ:'maquiagem',sub:'A agenda das maquiadoras 💄',msg:'clientes, noivas, Pix do sinal e lembretes',itens:['Pix do sinal na hora','Noivas e clientes no lugar','Lembrete no celular']},
+ cabelo:{ativ:'cabelo',sub:'A agenda de quem faz cabelo ✂️',msg:'fórmulas, retoque de raiz, Pix e lembretes',itens:['Fórmula de cada cliente','Aviso na hora do retoque','Pix e agenda no celular']},
+ unhas:{ativ:'unhas',sub:'A agenda de quem faz unhas 💅',msg:'manutenção das clientes, fidelidade, Pix e lembretes',itens:['Manutenção de cada cliente','Cartão fidelidade','Esmaltes e Pix']}
+};
+let indArea='',arteBlob=null,arteTimer=0,nuviImg=null;
+const areaInd=()=>IND[indArea]?indArea:(IND[areaAtual()]?areaAtual():'make');
+const linkIndica=a=>MK.appURL()+'convite-'+a+'?c='+dados.codigo;
+const primeiroNome=()=>{const p=App().perfil();return String((p&&p.display_name)||'').trim().split(/\s+/)[0]||''};
+const msgIndica=a=>{const n=primeiroNome();
+ return 'Oi, amiga! 💗 Tô usando o Painel da Beleza pra organizar minha agenda de '+IND[a].ativ+': '+IND[a].msg+'. O primeiro sisteminha é grátis! Cria a tua conta por aqui:\n'+linkIndica(a)+'\n\n(Se pedir código de convite: '+dados.codigo+')'+(n?'\n— '+n:'');
+};
+const msgAtual=()=>{const t=$('#ind-msg');return(t&&t.value.trim())||msgIndica(areaInd())};
 async function copiar(texto,campo){
  try{await navigator.clipboard.writeText(texto);return true}catch(e){}
  try{campo.focus();campo.select();return document.execCommand('copy')}catch(e){return false}
@@ -203,7 +216,7 @@ function planos(){
 function abrir(travado){
  if(!disponivel){App().toast('A Área VIP ainda não está disponível. Tente mais tarde.');return}
  // confere de novo no banco: uma amiga pode ter confirmado agora há pouco
- if(Date.now()-ultima>15000){const antes=JSON.stringify(dados);carregar().then(()=>{if(disponivel&&App().folhaAberta()&&$('#vip-link')&&JSON.stringify(dados)!==antes)abrir(travado)})}
+ if(Date.now()-ultima>15000){const antes=JSON.stringify(dados);carregar().then(()=>{if(disponivel&&App().folhaAberta()&&$('#central')&&JSON.stringify(dados)!==antes)abrir(travado)})}
  const a=areaAtual(),A=AREAS[a],g=gratis()||'make',emCasa=a===g,eVip=ativo(a),ate=vipAte(a),preco=reais(PRECOS.vip[a]);
  const n=dados.confirmadas||0,prox=DEGRAUS.find(d=>d[0]>n),falta=prox?prox[0]-n:0;
  const faltam=falta===1?'Falta 1':'Faltam '+falta;
@@ -219,15 +232,81 @@ function abrir(travado){
   <div class="hint">${preco} por mês. O pagamento e a liberação são combinados pelo WhatsApp.</div>
   <div class="sec2">O que o VIP ${A.nome} libera</div>
   ${A.vip.map(v=>`<button type="button" class="vip-item" data-vip="${v.k}"><i>${v.ic}</i><span><b>${v.n}</b><small>${v.d}</small></span><em>${eVip?'›':'🔒'}</em></button>`).join('')}
-  <div class="sec2">Seu link de convite</div>
+  <div class="sec2" id="central-t">Indique e ganhe VIP</div>
   ${emCasa?'':`<div class="hint">Os meses grátis dos convites valem no seu sisteminha grátis (${AREAS[g].nome}).</div>`}
-  <input id="vip-link" readonly value="${esc(linkConvite())}">
-  <div class="actions" style="margin-top:8px"><button class="btn zap" data-vip="zap">Mandar no WhatsApp</button><button class="btn ghost" data-vip="copiar">Copiar link</button></div>
+  ${central()}
   <div class="vip-escada">${DEGRAUS.map(([q,m])=>`<div class="${n>=q?'feito':''}"><b>${q}</b><span>${q===1?'amiga':'amigas'}</span><em>${m} ${m===1?'mês':'meses'}</em></div>`).join('')}</div>
   <div class="hint">${n} confirmada${n===1?'':'s'}${dados.pendentes?` · ${dados.pendentes} esperando confirmar o e-mail`:''}. ${prox?`${faltam} pra chegar em ${prox[1]} ${prox[1]===1?'mês':'meses'}.`:'Você chegou no máximo de meses grátis: 3! 🏆'}</div>
   <div class="hint">Vale quando ela cria a conta pelo seu link e confirma o e-mail. Os meses grátis vão somando, até 3 no total, no VIP ${AREAS[g].nome}.</div>
   <div class="actions"><button type="button" class="btn ghost" data-vip="sisteminhas">Meus sisteminhas</button><button type="button" class="btn ghost" data-vip="planos">💳 Planos</button></div>
  </div>`);
+}
+function central(){
+ const a=areaInd();
+ setTimeout(prepararArte,60);
+ return `<div class="central" id="central">
+  <div class="central-q">Qual sisteminha você quer indicar?</div>
+  <div class="central-areas">${ORDEM.map(k=>`<button type="button" class="${k===a?'on':''}" data-vip="ind-area" data-a="${k}" aria-pressed="${k===a}">${AREAS[k].icone} ${AREAS[k].nome}</button>`).join('')}</div>
+  <div class="central-previa"><img src="img/previa-convite-${a}.jpg" alt="" width="1200" height="630"><div><b>💗 Uma amiga te indicou o Painel da Beleza</b><small>Assim a sua amiga vê o link no WhatsApp</small></div></div>
+  <button type="button" class="btn zap" data-vip="ind-zap">Compartilhar no WhatsApp</button>
+  <button type="button" class="btn" data-vip="ind-arte">🖼️ Baixar arte de indicação</button>
+  <button type="button" class="btn ghost" data-vip="ind-copiar">📋 Copiar mensagem personalizada</button>
+  <details class="central-msg"><summary>Ver e editar a mensagem</summary><textarea id="ind-msg" rows="7" maxlength="700" aria-label="Mensagem do convite">${esc(msgIndica(a))}</textarea></details>
+ </div>`;
+}
+function trocarAreaInd(k){
+ if(!IND[k])return;indArea=k;const c=$('#central');if(!c)return;
+ const aberto=!!c.querySelector('details[open]');
+ c.outerHTML=central();if(aberto){const d=$('#central details');if(d)d.open=true}
+}
+const carregarNuvi=()=>nuviImg||(nuviImg=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/nuvi-arte.webp'}));
+/* arte vertical 1080x1920 (Stories e Status do WhatsApp): Nuvi, o que o sisteminha faz e o código de convite */
+async function pintarArte(a){
+ const D=IND[a],nome=primeiroNome(),codigo=String(dados.codigo||'').toUpperCase();
+ const W=1080,H=1920,OURO='#f6d29b',SERIF='Georgia, "Times New Roman", serif',SANS='system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const img=await carregarNuvi();
+ const glow=(x,y,r,cor)=>{const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,cor);f.addColorStop(1,cor.replace(/[\d.]+\)$/,'0)'));g.fillStyle=f;g.fillRect(0,0,W,H)};
+ g.fillStyle='#14030d';g.fillRect(0,0,W,H);
+ glow(W/2,520,780,'rgba(255,79,169,.85)');glow(0,H,820,'rgba(255,31,143,.5)');glow(W,0,700,'rgba(246,210,155,.28)');
+ g.strokeStyle=OURO;g.lineWidth=3;g.strokeRect(40,40,W-80,H-80);g.lineWidth=1;g.strokeRect(54,54,W-108,H-108);
+ const t=(txt,x,y,fonte,tinta,al='center')=>{g.font=fonte;g.fillStyle=tinta;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(txt,x,y)};
+ const caixa=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ t('✦  P A I N E L   D A   B E L E Z A  ✦',W/2,150,'600 30px '+SANS,OURO);
+ [[150,330,46],[930,300,38],[180,760,34],[920,720,52]].forEach(([x,y,z])=>t('✦',x,y,z+'px '+SANS,'rgba(246,210,155,.9)'));
+ if(img){const w=620,h=w*img.height/img.width;g.drawImage(img,(W-w)/2,190,w,h)}
+ t('Eu organizo minha agenda',W/2,940,'700 76px '+SERIF,'#fff');
+ t('no Painel da Beleza 💗',W/2,1030,'700 76px '+SERIF,'#fff');
+ t(D.sub,W/2,1110,'600 40px '+SANS,'#ffe3f1');
+ g.font='40px '+SANS;const larg=Math.max(...D.itens.map(i=>g.measureText(i).width))+64,x0=(W-larg)/2;
+ D.itens.forEach((i,k)=>{const y=1218+k*68;t('✓',x0,y,'700 42px '+SANS,OURO,'left');t(i,x0+64,y,'40px '+SANS,'#fff','left')});
+ const px=(W-720)/2,pf=g.createLinearGradient(0,1430,0,1526);pf.addColorStop(0,'#fff1d6');pf.addColorStop(1,'#f3c983');
+ caixa(px,1430,720,96,48);g.fillStyle=pf;g.fill();
+ t('🎁 O 1º sisteminha é grátis',W/2,1493,'800 44px '+SANS,'#6d0b43');
+ t('No cadastro, digite o meu código:',W/2,1606,'34px '+SANS,'rgba(255,255,255,.86)');
+ caixa((W-600)/2,1634,600,116,30);g.fillStyle='rgba(255,255,255,.1)';g.fill();g.strokeStyle=OURO;g.lineWidth=2;g.stroke();
+ t(codigo.split('').join('\u2009'),W/2,1712,'700 66px '+SANS,'#fff');
+ if(nome)t('Indicação de '+nome,W/2,1806,'italic 38px '+SERIF,OURO);
+ t(MK.appURL().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,1846,'28px '+SANS,'rgba(255,255,255,.7)');
+ return c;
+}
+/* a imagem fica pronta antes do toque: o iPhone só deixa compartilhar na hora do toque */
+function prepararArte(){
+ clearTimeout(arteTimer);arteBlob=null;
+ arteTimer=setTimeout(async()=>{
+  if(!$('#central')||!dados)return;
+  const c=await pintarArte(areaInd());
+  c.toBlob(b=>{if($('#central'))arteBlob=b},'image/png');
+ },120);
+}
+function indArte(){
+ if(!arteBlob){App().toast('Só um instante, ainda estou desenhando…');return}
+ const nome='indicacao-painel-da-beleza-'+areaInd()+'.png',f=new File([arteBlob],nome,{type:'image/png'});
+ let copiou=false;
+ try{navigator.clipboard.writeText(linkIndica(areaInd())).then(()=>{copiou=true},()=>{})}catch(e){}
+ const fim=()=>App().toast(copiou?'Arte pronta ✓ O link foi copiado: cole no adesivo de link do Stories.':'Arte pronta ✓');
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{}).then(()=>setTimeout(fim,250));return}
+ baixar(arteBlob,nome);setTimeout(fim,350);
 }
 const exigir=nome=>{if(ativo())return true;abrir(nome);return false};
 
@@ -447,12 +526,12 @@ function vantagens(){
   ${A.vip.map(v=>itemVant(v,atual,eVip,true)).join('')}
   ${outros}
   ${faltaAlgum?`<div class="vant-outro"><h3>👑 Tudo Liberado</h3><div class="sub">Os 3 sisteminhas + os 3 VIPs</div><button type="button" class="btn" data-vip="pedir" data-tipo="tudo">Quero tudo · ${reais(PRECOS.tudo)}/mês</button></div>`:''}
-  <div class="vant-acoes"><button type="button" class="btn ghost" data-vip="abrir">🎁 Convidar amigas e ganhar VIP de graça</button><button type="button" class="btn ghost" data-vip="planos">💳 Ver todos os planos</button></div>
+  <div class="vant-acoes"><button type="button" class="btn ghost" data-vip="convidar">🎁 Convidar amigas e ganhar VIP de graça</button><button type="button" class="btn ghost" data-vip="planos">💳 Ver todos os planos</button></div>
  </div>`;
 }
 
 /* ---------- toques ---------- */
-const ABRE={abrir:()=>abrir(),vantagens:()=>{if(!disponivel){App().toast('A Área VIP ainda não está disponível. Tente mais tarde.');return}App().go('vantagens')},
+const ABRE={abrir:()=>abrir(),convidar:()=>{abrir();setTimeout(()=>{const c=$('#central-t');if(c)c.scrollIntoView({block:'start'})},120)},vantagens:()=>{if(!disponivel){App().toast('A Área VIP ainda não está disponível. Tente mais tarde.');return}App().go('vantagens')},
  recarregar:()=>carregar(true).then(()=>App().render()),sisteminhas,planos,oferta:el=>oferta(el.dataset.a),mensagens,temas,relatorio:()=>relatorio(0),orcamento:el=>orcamento(el.dataset.id)};
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-vip]');if(!el||el.disabled)return;
@@ -460,9 +539,11 @@ document.addEventListener('click',async e=>{
  if(ABRE[k]){A.som('tap');ABRE[k](el)}
  else if(extra&&extra.vip&&extra.vip[k]){A.som('tap');extra.vip[k](el)}
  else if(k==='pedir')A.openWA(linkPedido(el.dataset.tipo,el.dataset.a));
- else if(k==='zap')A.openWA('https://wa.me/?text='+encodeURIComponent(textoConvite()));
+ else if(k==='ind-zap')A.openWA('https://wa.me/?text='+encodeURIComponent(msgAtual()));
+ else if(k==='ind-area'){A.som('tap');trocarAreaInd(el.dataset.a)}
+ else if(k==='ind-arte'){A.som('tap');indArte()}
  else if(k==='comprar')A.openWA(linkPedido('vip',A.area()));
- else if(k==='copiar'){const ok=await copiar(linkConvite(),$('#vip-link'));A.toast(ok?'Link copiado ✓':'Segure no link pra copiar.')}
+ else if(k==='ind-copiar'){const ok=await copiar(msgAtual(),$('#ind-msg'));A.toast(ok?'Mensagem copiada ✓ Agora é só colar na conversa.':'Segure na mensagem pra copiar.')}
  else if(k==='modelo'){const t=$('#m-'+el.dataset.k);if(!t.value.trim())t.value=MSGS[el.dataset.k].ex;t.focus()}
  else if(k==='salvar-msgs')salvarMensagens();
  else if(k==='tema')escolherTema(el.dataset.t);
