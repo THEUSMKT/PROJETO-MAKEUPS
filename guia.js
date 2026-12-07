@@ -639,62 +639,6 @@ document.addEventListener('click',async e=>{
  else if(b.dataset.vip==='pedir')setTimeout(()=>A.closeSheet(),0);
 });
 
-/* ---------- avisos da Nuvi: ligar as notificações (depois do tutorial) e VIP acabando (faltando 2 dias) ---------- */
-const lido=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
-const anota=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const eu=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
-let olhando=false,agenda=0,nvAviso=null;
-const livre=()=>{const a=document.activeElement;
- return!!eu()&&!modo&&document.visibilityState==='visible'&&!$('#app').hidden&&!App().folhaAberta()&&!App().guiaPendente()&&!!App().perfil()&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
-function folhaNuvi(titulo,texto,botoes,humor){
- App().openSheet(`<div class="nvaviso" id="nvaviso"><div class="nvaviso-n"></div><h2>${titulo}</h2><p>${texto}</p>${botoes}<button type="button" class="btn ghost" data-aviso="depois">Agora não</button></div>`);
- nvAviso=Nuvi.nuvem($('.nvaviso-n'),{humor,cena:false,falar:false});
- setTimeout(()=>nvAviso&&nvAviso.reagir('acenar'),420);App().som('done');
-}
-async function avisoPush(){
- const chave='make-push-convite-'+eu();if(lido(chave))return false;
- const titulo='ATIVE AS NOTIFICAÇÕES PARA NÃO ESQUECER SUAS CLIENTES 😊';
- if(iosSemInstalar()){
-  anota(chave,'1');
-  folhaNuvi(titulo,'No iPhone, primeiro coloque o app na tela inicial. Depois abra por lá que eu ligo os avisos com você.','<button type="button" class="btn" data-act="install" data-so="ios">📲 Como instalar no iPhone</button>','animado');
-  return true;
- }
- const estado=await MK.pushState();
- if(estado!=='off'||!livre())return false; // já ligado, bloqueado ou sem suporte: não insiste
- anota(chave,'1');
- folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado');
- return true;
-}
-function avisoVip(){
- const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d)return false;
- const meiaNoite=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),fim=new Date(d.vip_ate);
- const faltam=Math.round((meiaNoite(fim)-meiaNoite(new Date()))/864e5);
- if(faltam>2)return false;
- const chave='make-vip-aviso-'+eu(),marca=MK.u.dayKey(new Date())+'|'+d.vip_ate; // uma vez por dia
- if(lido(chave)===marca)return false;
- anota(chave,marca);
- const quando=faltam<=0?'hoje':faltam===1?'amanhã':'em 2 dias';
- folhaNuvi(`Seu VIP acaba ${quando} 👑`,`Depois disso, orçamento em imagem, mensagens do seu jeito, relatório e temas ficam trancados. Pra continuar são <b>R$ 19,90 por mês</b>.`,'<button type="button" class="btn" data-vip="comprar">👑 Renovar meu VIP</button>','preocupado');
- return true;
-}
-async function avisar(){
- if(olhando||!livre())return;olhando=true;
- try{if(!await avisoPush()&&livre())avisoVip()}catch(e){}
- olhando=false;
-}
-const avisarDaqui=ms=>{clearTimeout(agenda);agenda=setTimeout(avisar,ms)};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avisarDaqui(1800)});
-document.addEventListener('click',async e=>{
- const b=e.target.closest('#nvaviso button');if(!b)return;const A=App();
- if(b.dataset.aviso==='ligar'){
-  b.disabled=true;
-  try{await MK.pushEnable();A.closeSheet();A.som('save');A.toast('Notificações ativadas ✓')}
-  catch(err){A.closeSheet();A.toast((err&&err.message)||'Não consegui ativar. Tente em Ajustes.')}
-  avisarDaqui(2600);
- }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');avisarDaqui(900)}
- else if(b.dataset.vip==='comprar')setTimeout(()=>A.closeSheet(),0);
-});
-
 /* ---------- ligação com o app ---------- */
 window.Guia={
  aoEntrar(){montarBotao();Voz.preparar();if(App().guiaPendente())setTimeout(()=>{if(!modo&&App().guiaPendente())iniciar()},650);else avisarDaqui(1600)},
