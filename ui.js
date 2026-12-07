@@ -352,12 +352,14 @@ function pintarArea(){
  document.body.dataset.area=area;
 }
 function pintarMusica(){
- const b=$('#btn-musica');if(!b||!window.Musica)return;
+ if(!window.Musica)return;
  const q=Musica.querido;
- b.innerHTML=q?IC.nota:IC.notaOff;b.classList.toggle('on',q);b.classList.toggle('carregando',Musica.preparando);
- b.setAttribute('aria-pressed',q?'true':'false');b.setAttribute('aria-label',q?'Desligar a música de fundo':'Ligar a música de fundo');
+ ['#btn-musica','#btn-musica-login'].forEach(sel=>{const b=$(sel);if(!b)return;
+  b.innerHTML=q?IC.nota:IC.notaOff;b.classList.toggle('on',q);b.classList.toggle('carregando',Musica.preparando);
+  b.setAttribute('aria-pressed',q?'true':'false');b.setAttribute('aria-label',q?'Desligar a música de fundo':'Ligar a música de fundo');
+ });
 }
-if(window.Musica)Musica.aoMudar(pintarMusica);
+if(window.Musica){Musica.aoMudar(pintarMusica);pintarMusica()}
 function render(){
  if(!P)return;
  if(!(sheetOpen&&F&&F._settings))applyBrand();
@@ -768,7 +770,7 @@ function lembrarEmail(){
 }
 function outroEmail(){try{localStorage.removeItem('beleza-mail')}catch(e){}$('#a-mail').value='';$('#a-pass').value='';verSenha('a-pass',false);$('#a-outro').hidden=true;$('#a-mail').focus()}
 function showAuth(msg){
- $('#app').hidden=true;$('#auth').classList.add('on');
+ $('#app').hidden=true;$('#auth').classList.add('on');pintarMusica();
  verSenha('a-pass',false);lembrarEmail();pintarEscolha();
  if(window.Nuvi){if(!authNuvi)authNuvi=Nuvi.nuvem($('#auth-nuvi'),{humor:'sorrindo',cena:false,seguir:true,falar:false});setTimeout(()=>authNuvi.reagir('acenar'),500)}
  const ai=$('#auth-inst');if(ai){ai.hidden=isStandalone();$('#auth-inst-btns').innerHTML=botoesInstalar()}

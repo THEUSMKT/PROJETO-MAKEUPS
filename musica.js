@@ -168,17 +168,20 @@
   }
 
   // ---------- liga / desliga ----------
-  let querido = false;
-  try { querido = localStorage.getItem(CHAVE) === "1"; } catch (e) {}
+  let querido = false, semEscolha = false; // semEscolha: a pessoa nunca ligou nem desligou. Na tela de entrada e no tutorial isso vale como LIGADA (a voz da Nuvi sozinha não fica boa).
+  try { const v = localStorage.getItem(CHAVE); querido = v === "1"; semEscolha = v === null; } catch (e) {}
   let tocando = false, preparando = false, baixo = false, suave = false;
   let ctx = null, ganho = null, fonte = null, bufRT = null, pronto = null, rendendo = null;
   let motor = "", aud = null, desligando = 0;
   const ouvintes = [];
 
   const alvo = () => (baixo ? (suave ? VOLUME_VOZ : VOLUME_BAIXO) : VOLUME);
-  const guardar = () => { try { localStorage.setItem(CHAVE, querido ? "1" : "0"); } catch (e) {} };
+  const guardar = () => { semEscolha = false; try { localStorage.setItem(CHAVE, querido ? "1" : "0"); } catch (e) {} };
   const avisar = () => ouvintes.forEach(f => { try { f(); } catch (e) {} });
   const appAberto = () => { const a = document.getElementById("app"); return !!a && !a.hidden; };
+  const authAberto = () => { const a = document.getElementById("auth"); return !!a && a.classList.contains("on"); };
+  const tourAberto = () => !!document.querySelector(".tut:not([hidden]):not(.dica)"); // o tutorial da Nuvi ("1 de 25")
+  const quer = () => querido || (semEscolha && (authAberto() || tourAberto())); // é pra tocar? (a escolha dela, ou o padrão da tela de entrada e do tutorial)
 
   async function viaWebAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -257,7 +260,26 @@
     preparando = false; avisar();
   }
 
-  const alternar = () => (querido ? (desligar(), Promise.resolve(true)) : ligar());
+  const alternar = () => (quer() ? (desligar(), Promise.resolve(true)) : ligar());
+
+  // adianta a montagem da música (não precisa de toque), pra ela entrar na hora quando a pessoa tocar na tela
+  function preaquecer() {
+    if (rendendo || bufRT || pronto) return;
+    try { rendendo = renderizar(); rendendo.catch(() => { rendendo = null; }); } catch (e) { rendendo = null; }
+  }
+
+  // espera a música começar (no máximo ms), pra a voz da Nuvi não tocar sozinha. Se não é pra tocar, resolve na hora.
+  function pronta(ms) {
+    if (tocando || !quer()) return Promise.resolve(tocando);
+    return new Promise(ok => {
+      let fim = false, t = null;
+      const sair = () => { if (fim) return; fim = true; clearTimeout(t); const i = ouvintes.indexOf(olhar); if (i >= 0) ouvintes.splice(i, 1); ok(tocando); };
+      const olhar = () => { if (tocando || (!preparando && !quer())) sair(); };
+      ouvintes.push(olhar);
+      t = setTimeout(sair, ms);
+      olhar();
+    });
+  }
 
   function abaixar(on, leve) {
     baixo = !!on; suave = !!on && !!leve;
@@ -277,19 +299,22 @@
 
   // se a pessoa já tinha ligado antes, começa no primeiro toque dentro do app; e destrava se o iPhone pausou
   function gesto(e) {
-    if (e.target && e.target.closest && e.target.closest("#btn-musica")) return;
+    if (e.target && e.target.closest && e.target.closest("#btn-musica, #btn-musica-login")) return;
     if (tocando && motor === "A" && ctx && ctx.state !== "running") ctx.resume().catch(() => {});
-    else if (!tocando && !preparando && querido && appAberto()) ligar().then(() => avisar());
+    else if (!tocando && !preparando && quer() && (appAberto() || authAberto() || tourAberto())) ligar().then(() => avisar());
   }
   document.addEventListener("pointerdown", gesto, { capture: true, passive: true });
   document.addEventListener("keydown", gesto, { capture: true });
 
+  setTimeout(() => { if (!tocando && quer()) preaquecer(); }, 1200);
+  setTimeout(() => { if (!tocando && quer()) preaquecer(); }, 4000);
+
   window.Musica = {
-    get querido() { return querido; },
+    get querido() { return quer(); },
     get tocando() { return tocando; },
     get preparando() { return preparando; },
     get motor() { return motor; },
-    alternar, ligar, desligar, abaixar,
+    alternar, ligar, desligar, abaixar, pronta, preaquecer, avisar,
     aoMudar(f) { ouvintes.push(f); },
   };
 })();

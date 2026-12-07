@@ -119,6 +119,8 @@
     let ab;
     try { ab = await baixar(id); } catch (e) { return false; }
     if (meu !== seq || !pode()) return false;
+    // a voz sozinha não fica boa: se a música é pra tocar, espera ela começar (até 5 s) e a voz entra por cima
+    if (window.Musica && Musica.pronta) { try { await Musica.pronta(5000); } catch (e) {} if (meu !== seq || !pode()) return false; }
     let faixa = null;
     try { faixa = await rotaA(id, ab); } catch (e) { faixa = null; }
     if (meu !== seq) { try { faixa && faixa.parar(); } catch (e) {} return false; }

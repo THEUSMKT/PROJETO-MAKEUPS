@@ -149,12 +149,14 @@ function dica(passo){montar();passos=[{botoes:[['fim','Entendi 💗']],humor:'so
 function abrir(m){
  modo=m;el.hidden=false;chave='';document.body.classList.add('tut-on');
  el.classList.toggle('dica',m==='dica');
+ if(m==='tour'&&window.Musica&&Musica.querido){Musica.preaquecer();Musica.avisar()} // música de cama já vai sendo preparada (padrão ligada no tutorial)
  mostrar();cancelAnimationFrame(raf);raf=requestAnimationFrame(seguir);
 }
 function fechar(){
  Voz.calar();modo=null;vez++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
  if(el){el.hidden=true;el.classList.remove('digitando');nuvi.parar('apontar')}
  document.body.classList.remove('tut-on','tut-ajustes');delete document.body.dataset.passo;
+ if(window.Musica&&Musica.avisar)Musica.avisar();
 }
 function terminar(){
  const era=modo;fechar();

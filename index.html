@@ -167,6 +167,11 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px}
 .auth{position:fixed;inset:0;z-index:15;overflow-y:auto;display:none;padding:calc(30px + env(safe-area-inset-top)) 22px 30px}
 .auth.on{display:block}
 .auth .box{max-width:400px;margin:0 auto}
+.auth .marca-linha{position:relative;display:flex;align-items:center;justify-content:center;min-height:34px;margin:0 0 4px}
+.auth .marca-linha .marca{margin:0}
+.auth .musica-login{position:absolute;right:0;top:50%;width:34px;height:34px;border-radius:11px;transform:translateY(-50%)}
+.auth .musica-login:active{transform:translateY(-50%) scale(.9)}
+.auth .musica-login svg{width:18px;height:18px}
 .logo{width:68px;height:68px;border-radius:22px;background:linear-gradient(160deg,var(--accA),var(--accB));display:grid;place-items:center;box-shadow:0 18px 40px -12px rgba(var(--acc-rgb),.8);margin:18px 0 18px}
 .logo svg{width:36px;height:36px;color:#fff}
 .auth h1{font-size:30px;line-height:1.1;margin:0 0 8px;letter-spacing:-.03em}
@@ -311,7 +316,7 @@ header{flex-wrap:wrap;row-gap:4px}
    <div class="auth-nuvi" id="auth-nuvi"></div>
    <p class="nuvi-diz" id="auth-diz">Psiu! Criou a conta agora? O <span>e-mail</span> de confirmação geralmente cai na caixa de <b>Spam</b> 📩</p>
   </div>
-  <div class="marca">Painel da Beleza</div>
+  <div class="marca-linha"><div class="marca">Painel da Beleza</div><button class="ibtn musica-login" data-act="musica" id="btn-musica-login" aria-label="Desligar a música de fundo" aria-pressed="true"></button></div>
   <h1 id="auth-h">Sua agenda de beleza, no bolso.</h1>
   <p id="auth-p">Um sisteminha pra cada trabalho. Escolha o seu.</p>
   <div class="areas" id="auth-areas" role="radiogroup" aria-label="Qual é o seu trabalho?">
