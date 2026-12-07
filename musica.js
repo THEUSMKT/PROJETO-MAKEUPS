@@ -3,11 +3,11 @@
    Começa DESLIGADA. O navegador só deixa tocar depois de um toque, por isso só liga pelo botão 🎵
    (ou, se a pessoa já tinha ligado, no primeiro toque dentro do app).
    API: Musica.querido / tocando / preparando, Musica.alternar(), ligar(), desligar(),
-        Musica.abaixar(true|false) (pra baixar o volume enquanto a Nuvi fala), Musica.aoMudar(fn). */
+        Musica.abaixar(true|false, suave) (pra baixar o volume enquanto a Nuvi fala; suave=true só dá uma abaixadinha, a música continua de cama pra voz), Musica.aoMudar(fn). */
 (() => {
   "use strict";
   const CHAVE = "make-musica";
-  const VOLUME = 0.22, VOLUME_BAIXO = 0.08, SR = 32000; // 32 mil: prepara mais rápido no celular e soa igual (a música quase não tem agudo)
+  const VOLUME = 0.22, VOLUME_BAIXO = 0.08, VOLUME_VOZ = 0.15, SR = 32000; // 32 mil: prepara mais rápido no celular e soa igual (a música quase não tem agudo)
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // ---------- a música (a mesma que o Mateus aprovou) ----------
@@ -170,12 +170,12 @@
   // ---------- liga / desliga ----------
   let querido = false;
   try { querido = localStorage.getItem(CHAVE) === "1"; } catch (e) {}
-  let tocando = false, preparando = false, baixo = false;
+  let tocando = false, preparando = false, baixo = false, suave = false;
   let ctx = null, ganho = null, fonte = null, bufRT = null, pronto = null, rendendo = null;
   let motor = "", aud = null, desligando = 0;
   const ouvintes = [];
 
-  const alvo = () => (baixo ? VOLUME_BAIXO : VOLUME);
+  const alvo = () => (baixo ? (suave ? VOLUME_VOZ : VOLUME_BAIXO) : VOLUME);
   const guardar = () => { try { localStorage.setItem(CHAVE, querido ? "1" : "0"); } catch (e) {} };
   const avisar = () => ouvintes.forEach(f => { try { f(); } catch (e) {} });
   const appAberto = () => { const a = document.getElementById("app"); return !!a && !a.hidden; };
@@ -259,8 +259,8 @@
 
   const alternar = () => (querido ? (desligar(), Promise.resolve(true)) : ligar());
 
-  function abaixar(on) {
-    baixo = !!on;
+  function abaixar(on, leve) {
+    baixo = !!on; suave = !!on && !!leve;
     if (motor === "A" && ctx && ganho && tocando) {
       const t = ctx.currentTime;
       ganho.gain.cancelScheduledValues(t); ganho.gain.setValueAtTime(ganho.gain.value, t);

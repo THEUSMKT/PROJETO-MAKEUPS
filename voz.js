@@ -22,7 +22,7 @@
 
   const somLigado = () => { try { const a = window.MK && MK.app; return !(a && a.somLigado) || a.somLigado() !== false; } catch (e) { return true; } };
   const pode = () => ligada && !document.hidden && somLigado();
-  const duck = (on) => { try { window.Musica && Musica.abaixar(!!on); } catch (e) {} };
+  const duck = (on) => { try { window.Musica && Musica.abaixar(!!on, true); } catch (e) {} }; // só uma abaixadinha: a música fica de cama embaixo da voz
 
   /* ---------- dados (partituras + textos) e áudios, baixados só quando precisa ---------- */
   let dadosP = null;
@@ -53,6 +53,19 @@
   }
   ["pointerdown", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, destravar, { capture: true, passive: true }));
 
+  /* a voz passa por um ganho um pouco menor + compressor suave (segura os picos, não deixa a fala "estourar") */
+  const NIVEL_VOZ = 0.5;
+  let cad = null;
+  function cadeia(c) {
+    if (cad && cad.c === c) return cad.entrada;
+    const g = c.createGain(); g.gain.value = NIVEL_VOZ;
+    const k = c.createDynamicsCompressor();
+    k.threshold.value = -26; k.knee.value = 10; k.ratio.value = 3.5; k.attack.value = 0.004; k.release.value = 0.16;
+    const saida = c.createGain(); saida.gain.value = 0.7; // o compressor do navegador já levanta o volume sozinho; isso devolve ao nível certo
+    g.connect(k); k.connect(saida); saida.connect(c.destination);
+    cad = { c, entrada: g };
+    return g;
+  }
   const decodificar = (c, ab) => new Promise((ok, no) => { const r = c.decodeAudioData(ab, ok, no); if (r && r.then) r.then(ok, no); });
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,7 +75,7 @@
     if (c.state !== "running") return null;
     let buf = decod.get(id);
     if (!buf) { buf = await decodificar(c, ab.slice(0)); decod.set(id, buf); }
-    const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(cadeia(c));
     const t0 = c.currentTime + 0.06;
     const rel = { paused: false, ended: false, get currentTime() { return Math.max(0, c.currentTime - t0); } };
     return {
@@ -73,7 +86,7 @@
   }
   async function rotaB(ab) {
     const url = URL.createObjectURL(new Blob([ab], { type: "audio/mpeg" }));
-    const a = new Audio(); a.preload = "auto"; a.src = url;
+    const a = new Audio(); a.preload = "auto"; a.volume = NIVEL_VOZ; a.src = url;
     const solta = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
     return {
       rel: a,
