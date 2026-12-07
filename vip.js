@@ -259,35 +259,102 @@ function trocarAreaInd(k){
  const aberto=!!c.querySelector('details[open]');
  c.outerHTML=central();if(aberto){const d=$('#central details');if(d)d.open=true}
 }
+/* QR code (modo bytes, correção M, versões 1 a 10): feito aqui mesmo, sem biblioteca e sem internet */
+function qrMatriz(txt){
+ const bytes=Array.from(new TextEncoder().encode(txt));
+ const ECC=[0,10,16,26,18,24,16,18,22,22,26],BLK=[0,1,1,1,2,2,4,4,4,5,5];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const q=Math.floor(v/7)+2;r-=(25*q-10)*q-55;if(v>=7)r-=36}return r};
+ const capac=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+ let ver=0;
+ for(let v=1;v<=10&&!ver;v++)if(4+(v<10?8:16)+bytes.length*8<=capac(v)*8)ver=v;
+ if(!ver)return null;
+ const bits=[],put=(val,q)=>{for(let i=q-1;i>=0;i--)bits.push((val>>>i)&1)};
+ put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+ const total=capac(ver)*8;
+ put(0,Math.min(4,total-bits.length));
+ while(bits.length%8)bits.push(0);
+ for(let p=0xEC;bits.length<total;p^=0xEC^0x11)put(p,8);
+ const dados=[];
+ for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];dados.push(b)}
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const deg=ECC[ver],div=Array(deg).fill(0);div[deg-1]=1;
+ for(let i=0,raiz=1;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],raiz);if(j+1<deg)div[j]^=div[j+1]}raiz=mul(raiz,2)}
+ const resto=d=>{const r=Array(deg).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,i)=>{r[i]^=mul(c,f)})});return r};
+ const nb=BLK[ver],rawCw=Math.floor(raw(ver)/8),curtos=nb-rawCw%nb,lenCurto=Math.floor(rawCw/nb),blocos=[];
+ for(let i=0,k=0;i<nb;i++){const d=dados.slice(k,k+lenCurto-deg+(i<curtos?0:1));k+=d.length;const e=resto(d);if(i<curtos)d.push(0);blocos.push(d.concat(e))}
+ const cw=[];
+ for(let i=0;i<blocos[0].length;i++)blocos.forEach((b,j)=>{if(i!==lenCurto-deg||j>=curtos)cw.push(b[i])});
+ const n=ver*4+17,m=Array.from({length:n},()=>Array(n).fill(false)),fx=Array.from({length:n},()=>Array(n).fill(false));
+ const set=(x,y,v)=>{m[y][x]=v;fx[y][x]=true};
+ for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}});
+ const na=ver===1?0:Math.floor(ver/7)+2,pos=[];
+ if(na){const passo=Math.ceil((ver*4+4)/(na*2-2))*2;pos.push(6);for(let p=n-7;pos.length<na;p-=passo)pos.splice(1,0,p)}
+ pos.forEach((x,i)=>pos.forEach((y,j)=>{if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const v=((b>>>i)&1)===1,a=n-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+ const formato=mk=>{let r=mk;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(mk<<10|r)^0x5412,g=i=>((b>>>i)&1)===1;
+  for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,true)};
+ formato(0);
+ for(let k=0,r=n-1;r>=1;r-=2){if(r===6)r=5;for(let v=0;v<n;v++)for(let j=0;j<2;j++){const x=r-j,y=((r+1)&2)===0?n-1-v:v;if(!fx[y][x]&&k<cw.length*8){m[y][x]=((cw[k>>>3]>>>(7-(k&7)))&1)===1;k++}}}
+ const MASC=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const aplica=mk=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fx[y][x]&&MASC[mk](x,y))m[y][x]=!m[y][x]};
+ const P1=[1,0,1,1,1,0,1,0,0,0,0],P2=[0,0,0,0,1,0,1,1,1,0,1];
+ const pena=()=>{
+  let p=0,esc=0;
+  const linha=g=>{let run=1;for(let i=1;i<n;i++){if(g(i)===g(i-1))run++;else{if(run>=5)p+=run-2;run=1}}if(run>=5)p+=run-2;
+   for(let i=0;i+11<=n;i++){if(P1.every((v,j)=>(g(i+j)?1:0)===v))p+=40;if(P2.every((v,j)=>(g(i+j)?1:0)===v))p+=40}};
+  for(let a=0;a<n;a++){linha(i=>m[a][i]);linha(i=>m[i][a])}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(m[y][x])esc++;if(y<n-1&&x<n-1&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3}
+  return p+Math.max(0,Math.ceil(Math.abs(esc*20-n*n*10)/(n*n))-1)*10;
+ };
+ let melhor=0,menor=Infinity;
+ for(let mk=0;mk<8;mk++){aplica(mk);formato(mk);const p=pena();if(p<menor){menor=p;melhor=mk}aplica(mk)}
+ aplica(melhor);formato(melhor);
+ return m;
+}
 const carregarNuvi=()=>nuviImg||(nuviImg=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/nuvi-arte.webp'}));
-/* arte vertical 1080x1920 (Stories e Status do WhatsApp): Nuvi, o que o sisteminha faz e o código de convite */
+/* arte vertical 1080x1920 (Stories e Status do WhatsApp): Nuvi, o que o sisteminha faz, QR code do link e o código de convite */
 async function pintarArte(a){
- const D=IND[a],nome=primeiroNome(),codigo=String(dados.codigo||'').toUpperCase();
+ const D=IND[a],nome=primeiroNome(),codigo=String(dados.codigo||'').toUpperCase(),qr=qrMatriz(linkIndica(a));
  const W=1080,H=1920,OURO='#f6d29b',SERIF='Georgia, "Times New Roman", serif',SANS='system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const img=await carregarNuvi();
  const glow=(x,y,r,cor)=>{const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,cor);f.addColorStop(1,cor.replace(/[\d.]+\)$/,'0)'));g.fillStyle=f;g.fillRect(0,0,W,H)};
  g.fillStyle='#14030d';g.fillRect(0,0,W,H);
- glow(W/2,520,780,'rgba(255,79,169,.85)');glow(0,H,820,'rgba(255,31,143,.5)');glow(W,0,700,'rgba(246,210,155,.28)');
+ glow(W/2,430,760,'rgba(255,79,169,.85)');glow(0,H,820,'rgba(255,31,143,.5)');glow(W,0,700,'rgba(246,210,155,.28)');
  g.strokeStyle=OURO;g.lineWidth=3;g.strokeRect(40,40,W-80,H-80);g.lineWidth=1;g.strokeRect(54,54,W-108,H-108);
  const t=(txt,x,y,fonte,tinta,al='center')=>{g.font=fonte;g.fillStyle=tinta;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(txt,x,y)};
  const caixa=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  t('✦  P A I N E L   D A   B E L E Z A  ✦',W/2,150,'600 30px '+SANS,OURO);
- [[150,330,46],[930,300,38],[180,760,34],[920,720,52]].forEach(([x,y,z])=>t('✦',x,y,z+'px '+SANS,'rgba(246,210,155,.9)'));
- if(img){const w=620,h=w*img.height/img.width;g.drawImage(img,(W-w)/2,190,w,h)}
- t('Eu organizo minha agenda',W/2,940,'700 76px '+SERIF,'#fff');
- t('no Painel da Beleza 💗',W/2,1030,'700 76px '+SERIF,'#fff');
- t(D.sub,W/2,1110,'600 40px '+SANS,'#ffe3f1');
+ [[150,300,46],[930,280,38],[190,620,34],[915,590,52]].forEach(([x,y,z])=>t('✦',x,y,z+'px '+SANS,'rgba(246,210,155,.9)'));
+ if(img){const w=470,h=w*img.height/img.width;g.drawImage(img,(W-w)/2,175,w,h)}
+ t('Eu organizo minha agenda',W/2,780,'700 76px '+SERIF,'#fff');
+ t('no Painel da Beleza 💗',W/2,864,'700 76px '+SERIF,'#fff');
+ t(D.sub,W/2,940,'600 40px '+SANS,'#ffe3f1');
  g.font='40px '+SANS;const larg=Math.max(...D.itens.map(i=>g.measureText(i).width))+64,x0=(W-larg)/2;
- D.itens.forEach((i,k)=>{const y=1218+k*68;t('✓',x0,y,'700 42px '+SANS,OURO,'left');t(i,x0+64,y,'40px '+SANS,'#fff','left')});
- const px=(W-720)/2,pf=g.createLinearGradient(0,1430,0,1526);pf.addColorStop(0,'#fff1d6');pf.addColorStop(1,'#f3c983');
- caixa(px,1430,720,96,48);g.fillStyle=pf;g.fill();
- t('🎁 O 1º sisteminha é grátis',W/2,1493,'800 44px '+SANS,'#6d0b43');
- t('No cadastro, digite o meu código:',W/2,1606,'34px '+SANS,'rgba(255,255,255,.86)');
- caixa((W-600)/2,1634,600,116,30);g.fillStyle='rgba(255,255,255,.1)';g.fill();g.strokeStyle=OURO;g.lineWidth=2;g.stroke();
- t(codigo.split('').join('\u2009'),W/2,1712,'700 66px '+SANS,'#fff');
- if(nome)t('Indicação de '+nome,W/2,1806,'italic 38px '+SERIF,OURO);
- t(MK.appURL().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,1846,'28px '+SANS,'rgba(255,255,255,.7)');
+ D.itens.forEach((i,k)=>{const y=1030+k*66;t('✓',x0,y,'700 42px '+SANS,OURO,'left');t(i,x0+64,y,'40px '+SANS,'#fff','left')});
+ const px=(W-720)/2,pf=g.createLinearGradient(0,1215,0,1305);pf.addColorStop(0,'#fff1d6');pf.addColorStop(1,'#f3c983');
+ caixa(px,1215,720,90,45);g.fillStyle=pf;g.fill();
+ t('🎁 O 1º sisteminha é grátis',W/2,1275,'800 44px '+SANS,'#6d0b43');
+ /* QR code à esquerda (fundo branco com borda de silêncio) e o código digitável à direita */
+ let cx=W/2,col=600;
+ if(qr){
+  const M=8,lado=(qr.length+8)*M,qx=100,qy=1550-lado/2;
+  caixa(qx,qy,lado,lado,22);g.fillStyle='#fff';g.fill();
+  g.fillStyle='#14030d';
+  qr.forEach((lin,y)=>lin.forEach((v,x)=>{if(v)g.fillRect(qx+(x+4)*M,qy+(y+4)*M,M,M)}));
+  col=W-100-(qx+lado)-40;cx=qx+lado+40+col/2;
+ }
+ t(qr?'Aponte a câmera':'No cadastro, digite o meu código:',cx,qr?1468:1580,(qr?'700 44px ':'34px ')+SANS,qr?'#fff':'rgba(255,255,255,.86)');
+ if(qr)t('ou digite o meu código:',cx,1516,'32px '+SANS,'rgba(255,255,255,.86)');
+ const by=qr?1546:1610,bh=qr?100:116;
+ caixa(cx-col/2,by,col,bh,28);g.fillStyle='rgba(255,255,255,.1)';g.fill();g.strokeStyle=OURO;g.lineWidth=2;g.stroke();
+ const cod=codigo.split('').join('\u2009');let tam=qr?54:66;g.font='700 '+tam+'px '+SANS;
+ const lc=g.measureText(cod).width;if(lc>col-40)tam=Math.floor(tam*(col-40)/lc);
+ t(cod,cx,by+bh/2+tam*.35,'700 '+tam+'px '+SANS,'#fff');
+ if(nome)t('Indicação de '+nome,W/2,1800,'italic 38px '+SERIF,OURO);
+ t(MK.appURL().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,1840,'28px '+SANS,'rgba(255,255,255,.7)');
  return c;
 }
 /* a imagem fica pronta antes do toque: o iPhone só deixa compartilhar na hora do toque */
