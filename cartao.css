@@ -1,0 +1,34 @@
+/* cartao.css — cartão público da profissional (página sem login) */
+:root{--bg:#14030d;--acc-rgb:255,31,143;--acc:#ff1f8f;--acc2:#ff6db5;--accA:#ff3a9d;--accB:#d61a79;--ouro:#f6d29b;--ouro-rgb:246,210,155;--ok:#34d399;--tx:#fff4fa;--mu:#d3a6c0;--line:rgba(255,140,206,.22);--chique:ui-serif,"New York","Playfair Display",Georgia,"Noto Serif","Times New Roman",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+html,body{margin:0;min-height:100%;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(760px 460px at 88% -10%,rgba(var(--acc-rgb),.5),transparent 62%),radial-gradient(640px 520px at -16% 36%,rgba(var(--acc-rgb),.24),transparent 62%),radial-gradient(700px 520px at 70% 108%,rgba(var(--acc-rgb),.26),transparent 62%),var(--bg)}
+.cx{max-width:460px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+.cartao{position:relative;text-align:center;padding:22px 18px 20px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,160,214,.1),rgba(255,160,214,.04));box-shadow:0 30px 60px -30px rgba(var(--acc-rgb),.7);animation:sobe .6s cubic-bezier(.22,.8,.24,1) both}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.selo{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);border:1px solid rgba(var(--ouro-rgb),.4);border-radius:99px;padding:4px 12px;background:rgba(var(--ouro-rgb),.08)}
+.nuvi{width:min(210px,62vw);margin:14px auto 16px}
+h1{margin:6px 0 2px;font:700 clamp(26px,8.4vw,34px)/1.1 var(--chique);letter-spacing:-.02em;overflow-wrap:anywhere}
+.dona{margin:0;color:var(--tx);font-size:16px;font-weight:600}
+.local{margin:4px 0 0;color:var(--mu);font-size:14px}
+.areas,.extras{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:12.5px;padding:4px 11px;border-radius:99px;border:1px solid var(--line);color:var(--tx);background:rgba(255,255,255,.04)}
+.badge.fogo{border-color:rgba(255,190,110,.55);background:linear-gradient(160deg,rgba(255,170,60,.22),rgba(255,31,143,.14))}
+.badge.vip{color:#ffe2a8;border-color:rgba(246,210,155,.6);background:rgba(246,210,155,.12);font-weight:650}
+.bio{margin:14px 0 0;padding:11px 13px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.acoes{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.btn{display:block;width:100%;border:0;border-radius:15px;padding:14px 16px;font:inherit;font-weight:700;font-size:16px;color:#fff;text-align:center;text-decoration:none;cursor:pointer;background:linear-gradient(180deg,var(--accA),var(--accB));box-shadow:0 10px 24px -10px rgba(var(--acc-rgb),.85);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.zap{background:linear-gradient(180deg,#3ddc9c,#1fb87d);box-shadow:0 10px 24px -10px rgba(52,211,153,.75)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--tx)}
+.rodape{margin:22px 4px 0;text-align:center;color:var(--mu);font-size:13px;line-height:1.5}
+.rodape a{color:var(--acc2);font-weight:650;text-decoration:none}
+.rodape .mini{display:block;margin-top:8px}
+.aviso{margin:8px 0;color:var(--mu)}
+.vazio h1{font-size:24px}
+.vazio .nuvi{width:140px}
+.sk{height:58px;border-radius:18px;margin:10px 0;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:220% 100%;animation:sk 1.3s linear infinite}
+.sk.curto{height:30px;width:60%;margin-left:auto;margin-right:auto}
+@keyframes sk{to{background-position:-220% 0}}
+@media (prefers-reduced-motion:reduce){.cartao,.sk{animation:none}}

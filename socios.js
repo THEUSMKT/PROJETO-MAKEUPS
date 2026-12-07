@@ -367,11 +367,67 @@ $('#x-sim').addEventListener('click',excluir);
 // enquanto está apagando, o Esc não fecha (pra não parecer que cancelou)
 $('#excluir').addEventListener('cancel',e=>{if($('#x-nao').disabled)e.preventDefault()});
 
+/* ---------- Vitrine: ver quem está lá e esconder/devolver um perfil ---------- */
+let vit=[],vitFiltro='todas';
+const VIT_FILTROS=[['todas','Todas',()=>true],['denunciadas','Denunciadas',v=>v.denuncias>0],['escondidas','Escondidas',v=>v.oculto]];
+const MOTIVOS={falso:'perfil falso',spam:'spam',ofensivo:'ofensivo',outro:'outro'};
+const CHAVE_OK=/^[a-f0-9]{16}$/;
+function estadoVit(v){
+ if(v.oculto)return['bad','Escondida'+(v.oculto_motivo==='denuncias'?' (denúncias)':v.oculto_motivo==='socios'?' (por você)':'')];
+ if(v.na_vitrine)return['ok','Na Vitrine'];
+ return v.cartao_publico?['warn','Só o cartão']:['warn','Fora da Vitrine'];
+}
+function cartaoVit(v){
+ const [cls,txt]=estadoVit(v),ig=/^[a-z0-9._]{1,30}$/.test(v.instagram||'')?v.instagram:'';
+ const nome=[v.nome,[v.cidade,v.estado].filter(Boolean).join('/'),v.whatsapp?fone(v.whatsapp):''].filter(Boolean).join(' · ');
+ const motivos=(v.motivos||[]).map(m=>MOTIVOS[m]||'outro');
+ const tags=[
+  v.denuncias>0?`<span class="tag alerta">🚩 ${esc(v.denuncias)} ${v.denuncias===1?'denúncia':'denúncias'}: ${esc(motivos.join(', '))}</span>`:'',
+  `<span class="tag">📲 ${esc(v.chamadas)} ${v.chamadas===1?'chamada':'chamadas'}</span>`,
+  ...(v.areas||[]).filter(a=>AREAS[a]).map(a=>`<span class="tag">${AREAS[a].i} ${AREAS[a].n}</span>`),
+  v.cartao_publico&&CHAVE_OK.test(v.cartao_chave||'')?`<a class="tag link" href="${esc(APP+'cartao.html?c='+v.cartao_chave)}" target="_blank" rel="noopener noreferrer">🔗 cartão público</a>`:''
+ ].join('');
+ return`<article class="card" data-id="${esc(v.id)}">
+  <div class="topo"><div class="quem"><div class="nome">${esc(v.negocio)}</div><div class="sub">${esc(nome)}</div>${ig?`<div class="sub">@${esc(ig)}</div>`:''}<div class="sub">${esc(v.email)}</div></div><span class="selo ${cls}">${esc(txt)}</span></div>
+  ${v.bio?`<div class="sub bio">${esc(v.bio)}</div>`:''}
+  <div class="tags">${tags}</div>
+  <div class="acoes"><button type="button" class="mini ${v.oculto?'':'vermelho'}" data-vit="${v.oculto?'devolver':'esconder'}">${v.oculto?'Devolver à Vitrine':'Esconder da Vitrine'}</button></div>
+</article>`;
+}
+function desenharVit(){
+ const n=f=>vit.filter(f).length;
+ $('#vit-sub').textContent=vit.length?`${vit.length} ${vit.length===1?'perfil':'perfis'} · ${n(v=>v.na_vitrine&&!v.oculto)} na Vitrine · ${n(v=>v.cartao_publico&&!v.oculto)} com cartão público`:'';
+ $('#vit-filtros').innerHTML=VIT_FILTROS.map(([k,t,f])=>`<button type="button" data-vf="${k}" class="${k===vitFiltro?'on':''}">${t} (${n(f)})</button>`).join('');
+ const f=VIT_FILTROS.find(x=>x[0]===vitFiltro)[2],L=vit.filter(f);
+ $('#vit-lista').innerHTML=L.length?L.map(cartaoVit).join(''):`<div class="vazio">${vit.length?(vitFiltro==='denunciadas'?'Nenhuma denúncia pendente 🎉':'Nenhum perfil escondido.'):'Ninguém entrou na Vitrine ainda.'}</div>`;
+}
+async function abrirVitrine(){
+ $('#vit-erro').textContent='';$('#vit-lista').innerHTML='<div class="vazio">Carregando…</div>';$('#vit-filtros').innerHTML='';$('#vit-sub').textContent='';
+ $('#vit').showModal();
+ try{vit=(await chamar('socios_vitrine',{senha})).lista||[];desenharVit()}
+ catch(e){if(e.codigo==='senha'){sair(e.message);return}$('#vit-lista').innerHTML='';$('#vit-erro').textContent=e.message}
+}
+async function moderarVit(b){
+ const art=b.closest('[data-id]'),v=vit.find(x=>x.id===art.dataset.id);if(!v)return;
+ const esconder=b.dataset.vit==='esconder';
+ if(!certeza(b,esconder?'Esconder da Vitrine':'Devolver à Vitrine'))return;
+ b.disabled=true;$('#vit-erro').textContent='';
+ try{
+  await chamar('socios_vitrine_moderar',{senha,pessoa:v.id,esconder});
+  v.oculto=esconder;v.oculto_motivo=esconder?'socios':null;
+  if(!esconder){v.denuncias=0;v.motivos=[]}
+  desenharVit();avisar(esconder?'Escondida da Vitrine ✓':'Devolvida à Vitrine ✓');
+ }catch(e){
+  if(e.codigo==='senha'){sair(e.message);return}
+  b.disabled=false;b.textContent=esconder?'Esconder da Vitrine':'Devolver à Vitrine';$('#vit-erro').textContent=e.message;
+ }
+}
+
 /* ---------- entrada e eventos ---------- */
 function sair(msg){
- senha='';pessoas=[];guarda.por(SESSAO,'make-socios','');
+ senha='';pessoas=[];vit=[];vitFiltro='todas';guarda.por(SESSAO,'make-socios','');
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- $('#lista').innerHTML='';$('#nums').innerHTML='';$('#porarea').textContent='';$('#pl-areas').innerHTML='';$('#pl-sub').textContent='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];$('#x-sub').textContent='';$('#x-alertas').innerHTML='';$('#toast').hidden=true;atual=null;
+ $('#lista').innerHTML='';$('#vit-lista').innerHTML='';$('#vit-sub').textContent='';$('#nums').innerHTML='';$('#porarea').textContent='';$('#pl-areas').innerHTML='';$('#pl-sub').textContent='';$('#busca').value='';$('#p-lista').innerHTML='';$('#p-texto').value='';convites=[];$('#x-sub').textContent='';$('#x-alertas').innerHTML='';$('#toast').hidden=true;atual=null;
  $('#painel').hidden=true;$('#porta').hidden=false;$('#senha').value='';$('#erro').textContent=msg||'';
 }
 async function entrar(s){
@@ -388,6 +444,9 @@ async function atualizar(){
 }
 $('#porta').addEventListener('submit',e=>{e.preventDefault();const s=$('#senha').value;if(s)entrar(s);else $('#erro').textContent='Digite a senha.'});
 $('#atualizar').addEventListener('click',atualizar);
+$('#vit-abrir').addEventListener('click',abrirVitrine);
+$('#vit-filtros').addEventListener('click',e=>{const b=e.target.closest('[data-vf]');if(b){vitFiltro=b.dataset.vf;desenharVit()}});
+$('#vit-lista').addEventListener('click',e=>{const b=e.target.closest('[data-vit]');if(b&&!b.disabled)moderarVit(b)});
 $('#sair').addEventListener('click',()=>sair());
 $('#busca').addEventListener('input',listar);
 $('#filtros').addEventListener('click',e=>{const b=e.target.closest('[data-filtro]');if(b){filtro=b.dataset.filtro;desenhar()}});

@@ -31,6 +31,7 @@
     <div class="nums" id="nums"></div>
     <div class="porarea" id="porarea"></div>
     <button type="button" class="btn presentear" id="presentear">💌 Mandar link ou presente</button>
+    <button type="button" class="btn ghost vitrine-abrir" id="vit-abrir">🏆 Vitrine · ver e moderar</button>
     <input id="busca" type="search" placeholder="Buscar nome, studio, e-mail ou número" aria-label="Buscar">
     <div class="filtros" id="filtros"></div>
     <div id="lista"></div>
@@ -113,6 +114,17 @@
   <h3>Links e presentes criados</h3>
   <div id="p-lista"></div>
   <button type="button" class="btn ghost" data-fecha>Fechar</button>
+</dialog>
+
+<dialog id="vit" aria-labelledby="vit-t">
+  <h2 id="vit-t">Vitrine 🏆</h2>
+  <div class="sub" id="vit-sub"></div>
+  <div class="filtros" id="vit-filtros"></div>
+  <div id="vit-lista"></div>
+  <div class="rodape">
+    <div class="err" id="vit-erro" role="alert"></div>
+    <button type="button" class="btn ghost" data-fecha>Fechar</button>
+  </div>
 </dialog>
 
 <dialog id="planos" aria-labelledby="pl-t">

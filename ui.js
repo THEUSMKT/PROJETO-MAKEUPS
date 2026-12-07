@@ -9,7 +9,7 @@ const DAY=864e5;
 const {AREAS,ORDEM}=MK.areas;
 const ROSA='#ff1f8f',ROSA_ANTIGO='#e8749a';
 const PRESETS=[ROSA,'#e87ba4','#d4a373','#a78bfa','#b0405e','#5b7fd6','#2fb39a'];
-const TITLES={hoje:'Hoje',agenda:'Agenda',clientes:'Clientes',numeros:'Números'};
+const TITLES={hoje:'Hoje',agenda:'Agenda',clientes:'Clientes',numeros:'Números',vitrine:'Vitrine'};
 const SEGS=[['semana','Semana'],['proximos','Próximos'],['aguardando','Aguardando'],['historico','Histórico']];
 const TONES=['Frio','Neutro','Quente'],SKINS=['Seca','Normal','Mista','Oleosa','Sensível'];
 
@@ -20,6 +20,7 @@ const IC={
  agenda:svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
  clientes:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6.2 4.2 1.8 4.7 4.5"/>'),
  numeros:svg('<path d="M5 20V11M12 20V4M19 20v-7"/>'),
+ vitrine:svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a1 1 0 0 0-1 1c0 2.3 1.5 3.9 3.8 4.3M16 6h2.5a1 1 0 0 1 1 1c0 2.3-1.5 3.9-3.8 4.3"/><path d="M12 13v4M8.5 20h7M10 17h4"/>'),
  gear:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
  volOn:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
  volOff:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>'),
@@ -35,7 +36,7 @@ let P=null,CL=[],AP=[],WN={},PR=[];
 let area='make';
 const AR=()=>AREAS[area];
 const X=()=>MK.extras[area]||null; // recursos próprios do sisteminha (cabelo.js, unhas.js)
-const abas=()=>AR().extra?['hoje','agenda','clientes','studio','numeros']:['hoje','agenda','clientes','numeros'];
+const abas=()=>(AR().extra?['hoje','agenda','clientes','studio','numeros']:['hoje','agenda','clientes','numeros']).concat(window.Vitrine?['vitrine']:[]);
 const tituloDe=t=>t==='studio'?AR().extra.titulo:TITLES[t];
 const kindDe=k=>AR().kinds[k]||AR().kinds.outro;
 let tab='hoje',tabIdx=0,animateNext=false,q='';
@@ -361,12 +362,13 @@ function render(){
  $('#shopname').textContent=P.brand_name||(MK.session()&&MK.session().user&&MK.session().user.email)||'';
  $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;pintarMusica();
  pintarArea();
- const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros'||(tab==='studio'&&!(X()&&X().fab)));
+ const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros'||tab==='vitrine'||(tab==='studio'&&!(X()&&X().fab)));
  const sc=$('#s-'+tab);
- const fn={hoje:rHoje,agenda:rAgenda,clientes:rClientes,numeros:rNumeros,studio:()=>X()?X().render():''}[tab];
+ const fn={hoje:rHoje,agenda:rAgenda,clientes:rClientes,numeros:rNumeros,studio:()=>X()?X().render():'',vitrine:()=>window.Vitrine?Vitrine.render():''}[tab];
  if(window.Guia)Guia.aoRender(tab);
  const keepQ=document.activeElement&&sc.contains(document.activeElement)&&/^(q|q-prod)$/.test(document.activeElement.id)?document.activeElement.id:'';
- sc.innerHTML=faixaTrava()+fn();
+ sc.innerHTML=(tab==='vitrine'?'':faixaTrava())+fn();
+ if(tab==='vitrine'&&window.Vitrine)Vitrine.depois(sc);
  countUp(sc);
  if(tab==='agenda')slide($('.seg .pill',sc),view.segPrev,SEGS.findIndex(s=>s[0]===view.seg));
  if(tab==='numeros'){requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#bars',sc);b&&b.classList.add('go');$$('.meter i',sc).forEach(m=>m.style.width=m.dataset.w+'%')}))}
@@ -863,6 +865,7 @@ async function logout(aviso){
  if(window.Guia)Guia.aoSair();
  if(window.Vip)Vip.sair();
  if(window.Seq)Seq.sair();
+ if(window.Vitrine)Vitrine.sair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};PR=[];try{ORDEM.forEach(a=>localStorage.removeItem(chaveCache(a)))}catch(e){}
  tocouArea=false;area='make';tab='hoje';tabIdx=0;

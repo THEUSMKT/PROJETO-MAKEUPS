@@ -1,0 +1,97 @@
+/* vitrine.css — Vitrine da Beleza: placar, pódio, cartão e folhas */
+.vt-lead{margin:2px 2px 12px;color:var(--mu);font-size:13.5px;line-height:1.45}
+
+/* meu cartão */
+.vt-eu{margin-bottom:12px}
+.vt-convite{display:flex;align-items:center;gap:12px;border-color:rgba(var(--acc-rgb),.45);background:linear-gradient(180deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.05))}
+.vt-alerta{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.vt-eu-topo{display:flex;align-items:center;gap:12px}
+.vt-nuvi-eu{flex:none;width:74px}
+.vt-eu-txt{flex:1;min-width:0}
+.vt-eu-txt>b{display:block;font-size:16.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-eu-txt .sub{margin-top:1px}
+.vt-eu-txt .btn{margin-top:10px}
+.vt-eu-txt .badges{margin-top:6px}
+.vt-cham{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.3);font-size:13px}
+
+/* filtros */
+.vt-filtros{margin:2px 0 8px}
+.vt-chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vt-chips::-webkit-scrollbar{display:none}
+.vt-chips .chip{flex:none;white-space:nowrap}
+.vt-chips .chip i{font-style:normal;opacity:.65;margin-left:3px;font-size:12px}
+
+/* pódio */
+.vt-pod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr) minmax(0,1fr);gap:8px;align-items:end;margin:6px 0 12px}
+.vt-pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.vt-pc.p1{padding-top:12px;padding-bottom:12px;border-color:rgba(var(--ouro-rgb),.65);background:linear-gradient(180deg,rgba(var(--ouro-rgb),.22),rgba(var(--acc-rgb),.07));box-shadow:0 14px 30px -16px rgba(var(--ouro-rgb),.7)}
+.vt-pc.p2{border-color:rgba(205,215,235,.4)}
+.vt-pc.p3{border-color:rgba(214,150,104,.45)}
+.vt-pc.eu{outline:2px solid rgba(var(--acc-rgb),.7);outline-offset:1px}
+.vt-pc .vt-ver{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.vt-med{font-size:22px;line-height:1;margin-bottom:-4px;position:relative;z-index:1}
+.vt-pc.p1 .vt-med{font-size:27px}
+.vt-nuvi-g{display:block;width:100%}
+.vt-pc .vt-nuvi-g{width:74px}
+.vt-pc.p1 .vt-nuvi-g{width:92px}
+.vt-neg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:13px;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.vt-pc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:11px}
+.vt-pc .vt-fogo{margin-top:3px}
+.vt-pc .vt-wa{width:100%;padding:8px 4px;font-size:12.5px}
+.vt-pc .badge{align-self:center}
+
+/* linhas */
+.vt-lista{display:flex;flex-direction:column;gap:8px}
+.vt-row{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 8px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.vt-row.eu{border-color:rgba(var(--acc-rgb),.65);background:linear-gradient(180deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.05))}
+.vt-row .vt-ver{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vt-pos{flex:none;width:22px;text-align:center;font-weight:750;font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums}
+.vt-nuvi{flex:none;display:block;width:50px;min-height:44px}
+.vt-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vt-info b{font-size:14.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-info small{font-size:11.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-info .vt-ar em{font-style:normal;color:var(--ok);margin-left:4px}
+.vt-fogo{flex:none;display:inline-flex;align-items:center;gap:1px;font-weight:760;font-size:14px;font-variant-numeric:tabular-nums}
+.vt-fogo i{font-style:normal;font-size:15px}
+.vt-fogo.off{opacity:.55}
+.vt-fogo.off i{filter:grayscale(1)}
+.vt-row .vt-wa{flex:none;width:42px;height:42px;padding:0;border-radius:14px;display:grid;place-items:center;font-size:18px}
+.vt-row .badge{flex:none}
+.vt-rodape{text-align:center;margin-top:12px}
+.vt-fim{text-align:center;margin-top:4px}
+
+/* vazio, carregando */
+.vt-vazio{padding:26px 14px}
+.vt-vazio-e{font-size:40px;line-height:1}
+.vt-vazio b{color:var(--tx);font-size:16px}
+.vt-sk i{display:block;height:64px;border-radius:18px;margin-bottom:8px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:220% 100%;animation:vt-sk 1.3s linear infinite}
+@keyframes vt-sk{to{background-position:-220% 0}}
+.vt-recarrega .vt-placar{opacity:.55;transition:opacity .2s}
+
+/* folhas */
+.vtf h2{margin-bottom:2px}
+.vt-perfil{display:flex;align-items:center;gap:14px;margin:8px 0 10px}
+.vt-perfil-n{flex:none;width:104px}
+.vt-perfil-t{flex:1;min-width:0}
+.vt-perfil-t .nm{font-size:16px}
+.vt-ar2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vt-bio{margin:4px 0 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+a.btn{display:block;text-align:center;text-decoration:none}
+.vt-ig-l{color:var(--acc2)}
+.vt-denuncia{text-align:center;margin-top:8px}
+.vt-denuncia .link{color:var(--mu);font-size:12.5px}
+.vt-motivos{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.vt-motivos .btn{text-align:left;flex:none}
+#vt-err:empty{display:none}
+
+@media (max-width:360px){
+ .vt-pc .vt-nuvi-g{width:62px}.vt-pc.p1 .vt-nuvi-g{width:76px}
+ .vt-nuvi{width:44px}.vt-info b{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.vt-sk i{animation:none}}
+
+/* selo VIP: coroinha antes do nome + borda dourada */
+.vt-vip{margin-right:3px}
+.badge.vip{color:#ffe2a8;border-color:rgba(246,210,155,.55);background:rgba(246,210,155,.12)}
+.vt-row.vip{border-color:rgba(246,210,155,.5);background:linear-gradient(90deg,rgba(246,210,155,.10),transparent 70%)}
+.vt-pc.vip{border-color:rgba(246,210,155,.55)}
