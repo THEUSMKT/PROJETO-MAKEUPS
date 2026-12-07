@@ -10,7 +10,7 @@ const sinalOuCombinado=(v,coracao)=>v.sinalPendente?` O sinal de ${v.sinal} gara
 const emLocal=v=>v.local?', em '+v.local:'';
 const dias=n=>n+(n===1?' dia':' dias');
 const MOD={
- vespera:{k:'vespera',n:'Avisos no celular',d:'Resumo da véspera e lembrete antes de cada atendimento, com o app fechado'},
+ vespera:{k:'vespera',n:'Avisos no celular',d:'Resumo dos atendimentos de amanhã e lembrete antes de cada um, mesmo com o app fechado'},
  deslocamento:{k:'deslocamento',n:'Deslocamento inteligente',d:'Trânsito entre atendimentos, hora de sair e alerta de horário apertado'},
  pix:{k:'pix',n:'Sinal por Pix',d:'Gera o Pix copia e cola e controla quem já pagou o sinal'}
 };
@@ -19,7 +19,7 @@ const AREAS={
 /* ---------------------------------------------------------------- maquiagem */
 make:{
  id:'make',nome:'Maquiagem',icone:'💄',txid:'MAKE',
- h1:'Sua agenda de maquiagem, no bolso.',p:'Agenda, clientes, sinal por Pix e aviso na véspera.',
+ h1:'Sua agenda de maquiagem, no bolso.',p:'Agenda, clientes, sinal por Pix e lembretes dos atendimentos.',
  kinds:{social:{label:'Social',min:60},noiva:{label:'Noiva',min:150},madrinha:{label:'Madrinha/Mãe',min:60},formatura:{label:'Formatura',min:90},outro:{label:'Outro',min:60}},
  inicial:'social',exServico:'Ex.: make + penteado',
  mods:[

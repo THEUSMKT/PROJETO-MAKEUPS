@@ -98,7 +98,7 @@ function roteiro(){
  {id:'antes',tela:'ajustes',alvo:()=>{const s=$('#s-lead');return s?[$('label[for="s-lead"]'),s,s.nextElementSibling]:[]},toque:true,humor:'feliz',titulo:'Lembrete antes ⏰',
   texto:'Escolha com quanto tempo de antecedência quer ser avisada. Se tiver trânsito, eu somo o tempo do caminho.'},
  {id:'horas',tela:'ajustes',alvo:()=>{const r=$('#s-rem');return r?[r.closest('.row2')]:[]},toque:true,humor:'sorrindo',titulo:'Dois ajustes rápidos',
-  texto:`À esquerda, a hora do <b>resumo da véspera</b>. À direita, ${F.horas}.`},
+  texto:`À esquerda, a hora em que eu te mando o <b>resumo de amanhã</b>. À direita, ${F.horas}.`},
  {id:'meta',tela:'ajustes',alvo:campo('s-goal'),toque:true,humor:'animado',efeito:'estrelas',titulo:'Sua meta do mês 🎯',
   texto:'Quanto você quer faturar? Na tela <b>Números</b> aparece uma barrinha mostrando quanto já entrou.'},
  {id:'salvar',tela:'ajustes',alvo:q('#sheet-body [data-act="save-set"]'),humor:'sorrindo',titulo:'Salvar ajustes ✅',

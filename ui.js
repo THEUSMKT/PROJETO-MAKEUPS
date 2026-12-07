@@ -605,7 +605,7 @@ async function openSettings(){
   <div class="hint" id="push-st">Verificando…</div>
   <div class="actions" style="margin-top:8px" id="push-btns"></div>
   <label for="s-lead">Lembrete antes de cada atendimento</label><select id="s-lead">${[30,60,90,120,180].map(v=>`<option value="${v}"${v===(P.appt_lead_min||60)?' selected':''}>${v<60?v+' min':Math.floor(v/60)+'h'+(v%60?pad(v%60):'')} antes</option>`).join('')}</select><div class="hint">Se o atendimento tem trânsito, o aviso chega antes, somando o tempo de deslocamento.</div>
-  <div class="row2"><div><label for="s-rem">Resumo da véspera às</label><input id="s-rem" type="time" value="${esc(String(P.reminder_time||'20:00').slice(0,5))}"></div><div><label for="s-recall">${AR().retorno.campo}</label><input id="s-recall" type="number" inputmode="numeric" min="7" value="${diasRetorno()}"></div></div>
+  <div class="row2"><div><label for="s-rem">Resumo de amanhã às</label><input id="s-rem" type="time" value="${esc(String(P.reminder_time||'20:00').slice(0,5))}"></div><div><label for="s-recall">${AR().retorno.campo}</label><input id="s-recall" type="number" inputmode="numeric" min="7" value="${diasRetorno()}"></div></div>
   <label for="s-goal">Meta mensal (R$)</label><input id="s-goal" inputmode="decimal" value="${meta()?String(meta()).replace('.',','):''}" placeholder="0">
   <div class="actions"><button class="btn" data-act="save-set">Salvar ajustes</button></div>
   ${window.Vip&&Vip.disponivel?`<div class="sec2">Meus sisteminhas</div>
