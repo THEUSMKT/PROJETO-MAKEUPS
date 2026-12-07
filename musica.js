@@ -7,7 +7,7 @@
 (() => {
   "use strict";
   const CHAVE = "make-musica";
-  const VOLUME = 0.22, VOLUME_BAIXO = 0.08, VOLUME_VOZ = 0.15, SR = 32000; // 32 mil: prepara mais rápido no celular e soa igual (a música quase não tem agudo)
+  const VOLUME = 0.22, VOLUME_BAIXO = 0.08, VOLUME_VOZ = 0.21, SR = 32000; // 32 mil: prepara mais rápido no celular e soa igual (a música quase não tem agudo)
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // ---------- a música (a mesma que o Mateus aprovou) ----------
