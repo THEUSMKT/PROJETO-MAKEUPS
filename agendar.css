@@ -1,0 +1,41 @@
+/* agendar.css — formulário público de pedido de horário (usa a base do cartao.css) */
+.cartao.form{text-align:left;padding:20px 16px 18px}
+.cartao.form .cab{text-align:center}
+.cartao.form .nuvi{width:min(120px,34vw);margin:10px auto 8px}
+.cartao.form h1{font-size:clamp(24px,7.6vw,30px)}
+.cartao.form .dona{font-size:15px;color:var(--mu);font-weight:500}
+.cartao.form .intro{margin:10px 2px 4px;text-align:center;color:var(--mu);font-size:14.5px;line-height:1.5}
+.cartao.form label,.cartao.form .rot{display:block;margin:15px 2px 6px;font-size:13.5px;font-weight:650;color:var(--tx)}
+.cartao.form .dica{margin:5px 2px 0;font-size:12.5px;color:var(--mu);line-height:1.45}
+.cartao.form input[type=text],.cartao.form input[type=tel],.cartao.form input[type=date],.cartao.form textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 13px;outline:0;-webkit-appearance:none;appearance:none;min-height:48px}
+.cartao.form input[type=date]{color-scheme:dark}
+.cartao.form textarea{min-height:84px;resize:vertical}
+.cartao.form input:focus,.cartao.form textarea:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25)}
+.cartao.form .invalido{border-color:#ff7a8a!important;box-shadow:0 0 0 3px rgba(255,122,138,.2)}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:340px){.dois{grid-template-columns:1fr}}
+.opcoes{display:flex;flex-wrap:wrap;gap:7px}
+.opcoes input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.cartao.form .opcoes label{margin:0;display:inline-block;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:14px;font-weight:600;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s,transform .12s;user-select:none}
+.cartao.form .opcoes label:active{transform:scale(.96)}
+.opcoes input:checked+label{background:linear-gradient(180deg,var(--accA),var(--accB));border-color:transparent;color:#fff;box-shadow:0 8px 18px -9px rgba(var(--acc-rgb),.9)}
+.opcoes input:focus-visible+label{outline:2px solid var(--ouro);outline-offset:2px}
+.data{margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.data .tit{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ouro);letter-spacing:.02em}
+.data .opcoes{margin-top:9px}
+.cartao.form .data .opcoes label{padding:7px 10px;font-size:12.5px}
+.cartao.form .data .opcoes{gap:6px}
+.isca{position:absolute!important;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.cartao.form label.aceite{display:flex;gap:10px;align-items:flex-start;margin:16px 2px 0;font-size:13.5px;line-height:1.45;color:var(--tx)}
+.aceite input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc)}
+.aceite span{font-weight:500}
+.erro{margin:14px 2px 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,122,138,.55);background:rgba(255,122,138,.12);color:#ffd4da;font-size:14px;line-height:1.4}
+.erro[hidden]{display:none}
+.cartao.form .btn{margin-top:16px}
+.cartao.form .btn[disabled]{opacity:.65;pointer-events:none}
+.cartao.ok,.cartao.fechado{text-align:center}
+.cartao.ok h1{font-size:26px}
+.cartao.ok .nuvi{width:min(170px,50vw)}
+.resumo{margin:14px 0 0;padding:11px 13px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14.5px;line-height:1.55;text-align:left}
+.resumo b{color:var(--ouro)}
+@media (prefers-reduced-motion:reduce){.cartao.form .opcoes label{transition:none}}

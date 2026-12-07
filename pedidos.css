@@ -1,0 +1,23 @@
+/* pedidos.css — pedidos de horário (Hoje, Agenda e folha) e link de agendamento (Ajustes) */
+.card.ped-card{cursor:pointer;border-color:rgba(var(--acc-rgb),.38)}
+.card.ped-card.novo{border-color:rgba(var(--acc-rgb),.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(var(--acc-rgb),.2),0 16px 34px -20px rgba(var(--acc-rgb),.95)}
+.card.ped-dica .sub{margin-top:4px}
+.ped-dica-t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ped-it{padding:13px}
+.ped-it.conv{border-color:rgba(251,191,36,.35)}
+.ped-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ped-topo .nm{overflow-wrap:anywhere}
+.ped-datas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ped-d{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:13px}
+.ped-d i{font-style:normal;font-size:11px;font-weight:700;color:var(--acc2)}
+.ped-obs{margin-top:9px;font-size:13px;color:var(--mu);line-height:1.45;overflow-wrap:anywhere}
+.ped-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ped-bt .zap{flex:1 1 100%;justify-content:center}
+.ped-bt .btn:not(.zap){flex:1 1 0;justify-content:center;white-space:nowrap}
+.btn.zap{background:linear-gradient(180deg,#3ddc9c,#1fb87d);box-shadow:0 8px 20px -8px rgba(52,211,153,.7)}
+.ped-esc{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.ped-esc .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:13px;flex:none}
+.ped-esc small{font-weight:500;font-size:12.5px;opacity:.92}
+.ped-link{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.ped-link.pausado{opacity:.78}
+.ped-url{min-width:0;flex:1;font-size:12.5px;color:var(--tx);overflow-wrap:anywhere;user-select:all}

@@ -12,8 +12,7 @@ const dias=n=>n+(n===1?' dia':' dias');
 const MOD={
  vespera:{k:'vespera',n:'Avisos no celular',d:'Resumo da véspera e lembrete antes de cada atendimento, com o app fechado'},
  deslocamento:{k:'deslocamento',n:'Deslocamento inteligente',d:'Trânsito entre atendimentos, hora de sair e alerta de horário apertado'},
- pix:{k:'pix',n:'Sinal por Pix',d:'Gera o Pix copia e cola e controla quem já pagou o sinal'},
- link:{k:'link',n:'Link de agendamento',d:'A cliente escolhe o horário sozinha. Em breve.',soon:true}
+ pix:{k:'pix',n:'Sinal por Pix',d:'Gera o Pix copia e cola e controla quem já pagou o sinal'}
 };
 
 const AREAS={
@@ -28,7 +27,7 @@ make:{
   {k:'receita',n:'Receita da make',d:'Tom, subtom, pele, alergias e os produtos usados em cada cliente'},
   MOD.vespera,MOD.deslocamento,
   {k:'recall',n:'Chamar de volta',d:'Lembra clientes sumidas e aniversários, com mensagem pronta'},
-  MOD.pix,MOD.link],
+  MOD.pix],
  kit:k=>{const base=['Base e corretivo','Primer e pó','Paleta de sombras','Cílios e cola','Pincéis higienizados','Lenços e algodão','Espelho e luz','Fixador de maquiagem'];return k==='noiva'?[...base,'Kit de retoque da noiva','Fixador extra','Grampos e fitas','Batom extra']:base},
  msg:{
   confirm:v=>`Oi, ${v.nome}! Aqui é ${v.studio} 💄 Seu horário de ${v.servico} está reservado para ${v.data} às ${v.hora}${emLocal(v)}.${sinalOuCombinado(v,'💗')}`,
@@ -62,7 +61,7 @@ cabelo:{
  mods:[
   {k:'receita',n:'Ficha e fórmula',d:'Tipo de fio, histórico de química e a fórmula usada em cada atendimento'},
   {k:'recall',n:'Retoque e aniversário',d:'Avisa quem está na hora de retocar a raiz, com mensagem pronta'},
-  MOD.vespera,MOD.deslocamento,MOD.pix,MOD.link],
+  MOD.vespera,MOD.deslocamento,MOD.pix],
  kit:()=>['Tesouras e navalha','Pentes e presilhas','Tigela e pincel de tintura','Luvas e capa','Coloração e oxidante','Secador e prancha','Toalhas limpas'],
  msg:{
   confirm:v=>`Oi, ${v.nome}! Aqui é ${v.studio} ✂️ Seu horário de ${v.servico} está reservado para ${v.data} às ${v.hora}${emLocal(v)}.${sinalOuCombinado(v,'💗')}`,
@@ -96,7 +95,7 @@ unhas:{
  mods:[
   {k:'receita',n:'Cor, formato e decoração',d:'Guarda o que cada cliente fez, pra repetir igualzinho'},
   {k:'recall',n:'Manutenção e aniversário',d:'Avisa quem está na hora da manutenção, com mensagem pronta'},
-  MOD.vespera,MOD.deslocamento,MOD.pix,MOD.link],
+  MOD.vespera,MOD.deslocamento,MOD.pix],
  kit:()=>['Alicate e espátula esterilizados','Lixas e polidor','Cabine LED/UV','Esmaltes e top coat','Gel e preparadores','Algodão e removedor','Luvas e máscara','Toalha limpa'],
  msg:{
   confirm:v=>`Oi, ${v.nome}! Aqui é ${v.studio} 💅 Seu horário de ${v.servico} está reservado para ${v.data} às ${v.hora}${emLocal(v)}.${sinalOuCombinado(v,'💗')}`,

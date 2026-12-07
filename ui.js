@@ -244,6 +244,7 @@ function rHoje(){
  let h='',i=0;
  h+=`<div class="card hero${R(i++)}"><div class="sub">${greet}</div><h2>${dLong(now)}</h2>
   <div class="stats"><div class="stat"><b data-count="${today.length}">0</b><span>hoje</span></div><div class="stat"><b data-count="${tom.length}">0</b><span>amanhã</span></div><div class="stat ${receber?'ok':''}"><b data-count="${receber}" data-money="1">0</b><span>a receber hoje</span></div></div></div>`;
+ if(window.Ped)h+=Ped.cartao();
  if(window.Seq)h+=Seq.cartao();
  if(!isStandalone()&&!localStorage.getItem('make-install-x')&&MK.configured)h+=`<div class="card install${R(i++)}"><div class="inst-topo"><div><b>Coloque na tela inicial</b><div class="sub">Abre direto, igual aplicativo.</div></div><button class="x" data-act="install-x" aria-label="Dispensar">×</button></div>${botoesInstalar()}</div>`;
  if(!AP.length&&!CL.length&&!semAcesso())h+=`<div class="card demo${R(i++)}"><p>${AR().demoTexto}</p><button class="btn sm" data-act="seed">Ver exemplo</button></div>`;
@@ -281,6 +282,7 @@ function rAgenda(){
  };
  const idx=SEGS.findIndex(s=>s[0]===view.seg);
  let h=`<div class="seg" style="--n:4"><div class="pill" style="transform:translateX(${idx*100}%)"></div>${SEGS.map(([k,l])=>`<button data-act="seg" data-seg="${k}" class="${view.seg===k?'on':''}">${l}${k==='semana'?'':`<i>${sets[k].length}</i>`}</button>`).join('')}</div>`;
+ if(window.Ped)h+=Ped.cartao(true);
  if(view.seg==='semana')return h+rSemana();
  const list=sets[view.seg];let i=0;
  if(!list.length)return h+empty(view.seg==='proximos'?'Nenhum atendimento marcado ainda.':view.seg==='aguardando'?'Ninguém aguardando confirmação 🎉':'Seu histórico aparece aqui.',view.seg==='proximos'?'Novo atendimento':'','new');
@@ -411,15 +413,15 @@ function openAppt(id,pre={}){
  const c0=a?cl(a.client_id):(pre.cid?cl(pre.cid):null);
  const d0=a?st(a):(pre.date?mkDate(pre.date,'09:00'):nextSlot());
  const w=a&&a.wedding;
- F={id:a?a.id:null,kind:a?a.kind:(pre.kind||AR().inicial),det:{...((a&&a.detalhes)||{})},cid:c0?c0.id:null,status:a?a.status:'confirmado',paid:a?a.paid:false,depPaid:a?a.deposit_paid:false,ack:false,
+ F={id:a?a.id:null,pedido:pre.pedido||null,kind:a?a.kind:(pre.kind&&AR().kinds[pre.kind]?pre.kind:AR().inicial),det:{...((a&&a.detalhes)||{})},cid:c0?c0.id:null,status:a?a.status:'confirmado',paid:a?a.paid:false,depPaid:a?a.deposit_paid:false,ack:false,
     wp:w?{ceremony:w.ceremony,margin:w.margin,venueMin:w.venueMin,buffer:w.buffer,setup:w.setup}:{ceremony:'16:00',margin:30,venueMin:20,buffer:10,setup:20},
     people:w&&w.people?w.people.map(p=>({...p})):[{name:'Madrinha',min:50},{name:'Mãe da noiva',min:60},{name:'Noiva',min:120}],
     useWp:!!(w&&w.use),checked:new Set(a?a.kit_checked||[]:[])};
- const name=a?a.client_name:(c0?c0.name:'');
+ const name=a?a.client_name:(c0?c0.name:(pre.name||''));
  const dateS=dayKey(d0),timeS=pre.time||hhmm(d0);
  openSheet(`<h2>${a?'Editar atendimento':'Novo atendimento'}</h2>
   <label for="f-client">Cliente</label><input id="f-client" list="dl-cli" value="${esc(name)}" placeholder="Nome da cliente" autocomplete="off"><datalist id="dl-cli">${CL.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
-  <label for="f-phone">WhatsApp</label><input id="f-phone" inputmode="tel" value="${esc(c0?c0.phone||'':'')}" placeholder="(51) 99999-9999">
+  <label for="f-phone">WhatsApp</label><input id="f-phone" inputmode="tel" value="${esc(c0?c0.phone||'':(pre.phone||''))}" placeholder="(51) 99999-9999">
   <label>Serviço</label><div class="chips" id="kinds">${Object.entries(AR().kinds).map(([k,v])=>`<button type="button" class="chip${F.kind===k?' on':''}" data-act="kind" data-kind="${k}">${v.label}</button>`).join('')}</div>
   <label for="f-svc">Detalhe (opcional)</label><input id="f-svc" value="${esc(a&&a.service&&a.service!==kindDe(a.kind).label?a.service:'')}" placeholder="${AR().exServico}">
   <div class="row2"><div><label for="f-date">Data</label><input id="f-date" type="date" value="${dateS}"></div><div><label for="f-time">Hora</label><input id="f-time" type="time" value="${timeS}"></div></div>
@@ -433,7 +435,7 @@ function openAppt(id,pre={}){
   <div id="nvwrap">${nvHTML()}</div>
   ${mod('receita')?(X()?X().formAppt(a):`<label for="f-recipe">Receita da make (produtos e tons usados)</label><textarea id="f-recipe" placeholder="Ex.: base Fenty 230, corretivo 20N, sombra Morphe 35O…">${esc(a?a.recipe||'':'')}</textarea><div class="chips"><button type="button" class="chip" data-act="last-recipe">Usar a última receita dela</button></div>`):''}
   ${mod('vespera')?`<label>Kit do dia</label><div class="kit" id="kit">${kitHTML()}</div>`:''}
-  <label for="f-notes">Anotações (aparecem no board da semana)</label><textarea id="f-notes">${esc(a?a.notes||'':'')}</textarea>
+  <label for="f-notes">Anotações (aparecem no board da semana)</label><textarea id="f-notes">${esc(a?a.notes||'':(pre.notes||''))}</textarea>
   <div class="err" id="cf" role="alert"></div>
   <div class="actions"><button class="btn" id="f-save" data-act="save-appt">Salvar</button></div>
   ${a?`<div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="cal" data-id="${a.id}">Calendário</button>${mod('pix')?`<button class="btn ghost" data-act="pix" data-id="${a.id}">Pix</button>`:''}<button class="btn ghost" data-act="wa-confirm" data-id="${a.id}">WhatsApp</button></div>${area==='make'&&window.Vip&&Vip.disponivel?`<div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="orcamento" data-id="${a.id}">👑 Orçamento em imagem</button></div>`:''}${X()&&X().botoesAppt?X().botoesAppt(a):''}<div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="del-appt" data-id="${a.id}">Apagar atendimento</button></div>`:''}`);
@@ -505,7 +507,7 @@ async function saveAppt(){
  if(row.paid){row.deposit_paid=row.deposit_paid||row.deposit>0}
  // avisos de choque / trânsito (confirma na 2ª vez)
  if(row.status!=='cancelado'&&!F.ack){const cf=conflicts(row);if(cf.length){F.ack=true;$('#cf').textContent='⚠ '+cf.join(' · ');$('#f-save').textContent='Salvar mesmo assim';SND.warn();vib(30);return}}
- const wasNewClient=!!newClient;
+ const wasNewClient=!!newClient,pedido=F.pedido||null;
  // se tinha cliente e o telefone mudou/preencheu, atualiza a ficha
  let phonePatch=null;if(client&&!newClient&&phone&&digits(client.phone)!==phone)phonePatch=phone;
  const ok=await mut(()=>{
@@ -520,6 +522,7 @@ async function saveAppt(){
  });
  if(ok===false)return;
  closeSheet();SND.save();vib(12);toast(old?'Atendimento salvo ✓':'Agendado ✓');
+ if(pedido&&window.Ped)Ped.fechou(pedido,row.id);
  if(!old&&tab!=='agenda'&&tab!=='hoje')go('agenda');
 }
 
@@ -587,6 +590,7 @@ async function openSettings(){
   <label>Cor do app</label><div class="colors" id="s-colors">${PRESETS.map(c=>`<button type="button" class="dot${c.toLowerCase()===String(F.color).toLowerCase()?' on':''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}<input id="s-color" type="color" value="${esc(F.color)}" style="width:48px" aria-label="Outra cor"></div>${window.Vip&&Vip.tema()?'<div class="hint">Um tema VIP está ligado. Escolher uma cor aqui desliga o tema.</div>':''}
   <div class="sec2">Módulos — ligue só o que você usa</div>
   ${mods.map(x=>`<div class="mod"><div><b>${x.n}</b><span>${x.d}</span></div><button type="button" class="sw${F.mods[x.k]&&!x.soon?' on':''}" data-act="mod" data-k="${x.k}" ${x.soon?'disabled':''} aria-label="${x.n}" aria-pressed="${!!F.mods[x.k]}"></button></div>`).join('')}
+  ${window.Ped?Ped.ajustes():''}
   <div class="sec2">Pix do sinal</div>
   <label for="s-pix">Chave Pix</label><input id="s-pix" value="${esc(P.pix_key||'')}" placeholder="CPF, e-mail, +5551999999999 ou chave aleatória" autocapitalize="off"><div class="hint">Digite exatamente como está cadastrada no banco. Telefone vai com +55.</div>
   <label for="s-city">Cidade</label><input id="s-city" value="${esc(P.pix_city||'')}" placeholder="Ex.: São Leopoldo">
@@ -865,6 +869,7 @@ async function logout(aviso){
  if(window.Guia)Guia.aoSair();
  if(window.Vip)Vip.sair();
  if(window.Seq)Seq.sair();
+ if(window.Ped)Ped.sair();
  if(window.Vitrine)Vitrine.sair();
  try{if(MK.pushSupported())await MK.pushDisable()}catch(e){}
  await MK.signOut();P=null;CL=[];AP=[];WN={};PR=[];try{ORDEM.forEach(a=>localStorage.removeItem(chaveCache(a)))}catch(e){}
@@ -923,6 +928,7 @@ async function enterApp(){
  render0();
  if(MK.marcarAcesso)MK.marcarAcesso();
  if(window.Seq)Seq.aoEntrar();
+ if(window.Ped)Ped.aoEntrar();
  if(pediu)return Vip.oferta(pediu); // quis abrir um que não tem: mostra como liberar
  if(window.Guia&&MK.session())Guia.aoEntrar();
 }
@@ -1083,6 +1089,7 @@ document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState!=='visible'||!P||!MK.session())return;
  if(MK.marcarAcesso)MK.marcarAcesso();
  if(window.Seq)Seq.checar();
+ if(window.Ped)Ped.checar();
  if(Date.now()-lastLoad>60000&&!sheetOpen){try{await loadAll();render()}catch(e){if(e.status===401)logout(e.apagada?e.message:'')}}else if(!sheetOpen)render();
 });
 
