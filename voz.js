@@ -131,6 +131,7 @@
     try { ab = await baixar(id); } catch (e) { return false; }
     if (meu !== seq || !pode()) return false;
     // a voz sozinha não fica boa: se a música é pra tocar, espera ela começar (até 5 s) e a voz entra por cima
+    if (window.Musica && Musica.acompanhar) { try { Musica.acompanhar(); } catch (e) {} } // onde a Nuvi fala, a musiquinha vem junto (quem nunca escolheu); quem desligou continua sem
     if (window.Musica && Musica.pronta) { try { await Musica.pronta(5000); } catch (e) {} if (meu !== seq || !pode()) return false; }
     let faixa = null;
     try { faixa = await rotaA(id, ab); } catch (e) { faixa = null; }
@@ -187,6 +188,7 @@
   window.Voz = {
     get ligada() { return ligada; },
     get falando() { return !!atual; },
+    get podeFalar() { return pode(); },
     get ultimo() { return ultimo; }, // id da última gravação que tocou (útil pra testar)
     texto, id, calar, fechouFolha, alternar, botao, preparar, pintar,
     aoMudar(f) { ouvintes.push(f); }

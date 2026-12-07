@@ -400,7 +400,7 @@ const onde={
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
  areas:{aba:'hoje',alvo:q('#area-chip'),modo:'perto',titulo:'Seus sisteminhas',texto:'Toque aqui pra trocar de sisteminha.',olhar:[-.8,-.9],toque:true,fechaNoToque:'#area-chip'},
  studio:{aba:'studio',alvo:q('#btn-menu'),modo:'perto',titulo:'É nessa aba',texto:'As ferramentas ficam aqui.',olhar:[-.9,-.9],toque:true},
- vip:{aba:'hoje',alvo:q('#btn-vip'),titulo:'A coroa 👑',texto:'Toque nela para abrir a <b>Área VIP</b>.',olhar:[.9,-.9],toque:true,fechaNoToque:'#btn-vip'}
+ vip:{aba:'hoje',alvo:q('#btn-vip'),titulo:'A coroa 👑',texto:'Toque nela para ver as <b>Vantagens VIP</b>.',olhar:[.9,-.9],toque:true,fechaNoToque:'#btn-vip'}
 };
 /* perguntas que mudam de um sisteminha pro outro */
 const DA_AREA={
@@ -492,6 +492,7 @@ const limpa=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').r
 let nvAj=null;
 function ajuda(){
  if(modo)return;
+ if(window.Musica&&Musica.acompanhar)Musica.acompanhar(true); // abriu pelo toque: a musiquinha já começa (a Nuvi vai falar aqui), se a pessoa não desligou
  let n=0;
  const grupos=perguntas().filter(([g])=>(g!=='VIP e convites'&&g!=='Sisteminhas e planos')||temVip()).map(([g,itens])=>`<div class="aj-g"><div class="sec2">${g}</div>${itens.map(([p,r,o,tags])=>{
   const id=n++;

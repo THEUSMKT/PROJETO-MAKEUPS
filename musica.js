@@ -181,9 +181,12 @@
   const appAberto = () => { const a = document.getElementById("app"); return !!a && !a.hidden; };
   const authAberto = () => { const a = document.getElementById("auth"); return !!a && a.classList.contains("on"); };
   const tourAberto = () => !!document.querySelector(".tut:not([hidden]):not(.dica)"); // o tutorial da Nuvi ("1 de 25")
-  const quer = () => querido || (semEscolha && (authAberto() || tourAberto())); // é pra tocar? (a escolha dela, ou o padrão da tela de entrada e do tutorial)
+  let vozAte = 0; // a Nuvi vai falar (achou gravação): por uns segundos, quem nunca escolheu fica com a música LIGADA por padrão, como na entrada e no tutorial
+  const nuviFalando = () => Date.now() < vozAte;
+  const quer = () => querido || (semEscolha && (authAberto() || tourAberto() || nuviFalando())); // é pra tocar? (a escolha dela, ou o padrão de onde a Nuvi fala)
+  const esperaToque = () => querido || (semEscolha && (authAberto() || tourAberto())); // aqui a voz espera o 1º toque (até 5 s) pra entrar junto com a música
 
-  async function viaWebAudio() {
+  async function viaWebAudio(semToque) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) throw new Error("sem Web Audio");
     if (!ctx) { ctx = new AC(); ganho = ctx.createGain(); ganho.gain.value = 0; ganho.connect(ctx.destination); }
@@ -195,8 +198,10 @@
       if (!rendendo) rendendo = renderizar();
       pronto = await rendendo;
     }
-    await destravando;
-    if (ctx.state !== "running") await ctx.resume();
+    // sem toque agora (a voz pediu): no iPhone o resume pode ficar pendurado, então não espera mais que 1,5 s (aí o próximo toque começa)
+    const espera = (p) => (semToque ? Promise.race([p, new Promise((r) => setTimeout(r, 1500))]) : p);
+    await espera(destravando);
+    if (ctx.state !== "running") await espera(ctx.resume());
     if (ctx.state !== "running") throw new Error("Web Audio parado");
     if (!bufRT) {
       bufRT = ctx.createBuffer(2, pronto.n, pronto.sr);
@@ -228,7 +233,7 @@
 
   // auto = começou sozinha por um toque na tela (não foi a pessoa apertando o botão 🎵). Se o navegador não deixar tocar ainda,
   // isso NÃO apaga a escolha dela: só tenta de novo no próximo toque.
-  async function ligar(auto) {
+  async function ligar(auto, semToque) {
     if (tocando || preparando) return tocando;
     const antes = { querido, semEscolha };
     querido = true; if (!auto) guardar(); preparando = true; avisar();
@@ -237,7 +242,7 @@
     try {
       if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: toca mesmo no silencioso
       let b = null;
-      try { b = await viaWebAudio(); } catch (e1) { b = null; }
+      try { b = await viaWebAudio(semToque); } catch (e1) { b = null; }
       if (minhaVez !== desligando || !querido) { preparando = false; avisar(); return false; } // desligou enquanto preparava
       if (b) comecarWebAudio(b); else await viaPlayer();
       pronto = bufRT ? null : pronto; // libera a memória quando já está no Web Audio
@@ -278,14 +283,27 @@
   // espera a música começar (no máximo ms), pra a voz da Nuvi não tocar sozinha. Se não é pra tocar, resolve na hora.
   function pronta(ms) {
     if (tocando || !quer()) return Promise.resolve(tocando);
+    if (!preparando && !esperaToque()) return Promise.resolve(false); // armada só pela voz e sem poder tocar agora: a voz não fica esperando à toa
     return new Promise(ok => {
       let fim = false, t = null;
       const sair = () => { if (fim) return; fim = true; clearTimeout(t); const i = ouvintes.indexOf(olhar); if (i >= 0) ouvintes.splice(i, 1); ok(tocando); };
-      const olhar = () => { if (tocando || (!preparando && !quer())) sair(); };
+      const olhar = () => { if (tocando || (!preparando && (!quer() || !esperaToque()))) sair(); };
       ouvintes.push(olhar);
       t = setTimeout(sair, ms);
       olhar();
     });
+  }
+
+  // a Nuvi vai falar (ou acabou de abrir a ajuda): quem nunca escolheu fica com a musiquinha LIGADA por padrão, pra acompanhar a voz.
+  // Quem desligou de propósito continua sem música. noToque = chamado de dentro de um toque (o iPhone deixa começar na hora).
+  function acompanhar(noToque) {
+    if (tocando || preparando || querido || !semEscolha) return Promise.resolve(tocando);
+    if (window.Voz && Voz.podeFalar === false) return Promise.resolve(false); // voz desligada: não tem fala pra acompanhar
+    if (!(appAberto() || authAberto())) return Promise.resolve(false);
+    vozAte = Date.now() + 15000; setTimeout(avisar, 15300); avisar();
+    const ua = navigator.userActivation;
+    if (!noToque && !(ua && ua.hasBeenActive)) return Promise.resolve(false); // ainda sem nenhum toque: fica armada e começa no próximo toque
+    return ligar(true, !noToque).then(() => { avisar(); return tocando; });
   }
 
   function abaixar(on, leve) {
@@ -364,7 +382,7 @@
     get tocando() { return tocando; },
     get preparando() { return preparando; },
     get motor() { return motor; },
-    alternar, ligar, desligar, abaixar, pronta, preaquecer, avisar,
+    alternar, ligar, desligar, abaixar, pronta, preaquecer, avisar, acompanhar,
     aoMudar(f) { ouvintes.push(f); },
   };
 })();
