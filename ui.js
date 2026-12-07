@@ -673,34 +673,48 @@ async function marcarGuia(){
 /* --- instalar --- */
 const UA=navigator.userAgent||'';
 const isIOS=()=>/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const inApp=()=>/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(UA);
+const inApp=()=>/FBAN|FBAV|FB_IAB|Messenger|Instagram|WhatsApp|TikTok|musical_ly|Snapchat|LinkedInApp|Pinterest|Twitter|Line\/|; wv\)/i.test(UA);
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;SND.done();toast('App instalado ✓');render()});
 const isAndroid=()=>!isIOS()&&/android/i.test(UA);
+/* UM botão só: ele descobre sozinho se é iPhone ou Android. Quem usa outro aparelho tem o link pequeno logo abaixo. */
 function botoesInstalar(){
- const b=(so,nome,meu)=>`<button type="button" class="btn${meu?'':' ghost'}" data-act="install" data-so="${so}">📲 ${nome}</button>`;
- return `<div class="actions inst2">${b('ios','iPhone',isIOS())}${b('android','Android',isAndroid())}</div>`;
+ const nav=isIOS()?'Safari':'Chrome';
+ return `${inApp()?`<div class="inst-aviso">⚠️ Você está dentro de outro app. Toque nos <b>⋯</b> e em <b>Abrir no ${nav}</b> pra conseguir instalar.</div>`:''}<div class="actions inst2"><button type="button" class="btn" data-act="install">📲 Instalar o app</button></div>
+ <div class="inst-outro">Outro aparelho? <button type="button" class="lk" data-act="install" data-so="ios">iPhone</button> · <button type="button" class="lk" data-act="install" data-so="android">Android</button></div>`;
 }
-/* o iPhone não deixa um site se instalar sozinho: lá o botão mostra o passo a passo */
+/* o iPhone não deixa um site se instalar sozinho: lá o botão mostra o passo a passo, bem visual e curtinho */
+const ICO_INST={
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>',
+ mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ pontos:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>'
+};
 const PASSOS_INSTALAR={
- ios:['No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta). Não achou? Toque antes no botão de menu ao lado do endereço (<b>≡</b> ou <b>•••</b>).',
-  'Role a lista, ou toque em <b>Ver Mais</b>, e escolha <b>Adicionar à Tela de Início</b>.',
-  'Toque em <b>Adicionar</b>. Se aparecer a chave de abrir como app, deixe ligada.',
-  'Abra pelo ícone novo e entre na sua conta.'],
- android:['No <b>Chrome</b>, toque nos <b>três pontinhos ⋮</b> no canto.',
-  'Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.',
-  'Confirme em <b>Instalar</b>. O ícone aparece na tela do celular.']
+ ios:[
+  ['share','Toque em <b>Compartilhar</b>','O quadradinho com seta, embaixo da tela. Não achou? Toque nos <b>•••</b> ao lado do endereço.'],
+  ['mais','Escolha <b>Adicionar à Tela de Início</b>','Role a lista pra baixo, ou toque em <b>Ver Mais</b>.'],
+  ['ok','Toque em <b>Adicionar</b>','Se aparecer <b>Abrir como app</b>, deixe ligado. Depois é só abrir pelo ícone novo.']],
+ android:[
+  ['pontos','Toque nos <b>três pontinhos</b>','No canto de cima do Chrome.'],
+  ['mais','Escolha <b>Instalar app</b>','Ou <b>Adicionar à tela inicial</b>.'],
+  ['ok','Toque em <b>Instalar</b>','O ícone aparece na tela do celular.']]
 };
 async function doInstall(so){
  if(isStandalone()){toast('O app já está instalado ✓');return}
  so=so||(isIOS()?'ios':'android');
  if(so==='android'&&isAndroid()&&deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();await ev.userChoice}catch(e){}return}
- const meu=so==='ios'?isIOS():isAndroid();
- openSheet(`<h2>Colocar no ${so==='ios'?'iPhone':'Android'}</h2>${meu&&inApp()?'<div class="card demo" style="margin-top:10px"><p>Você está num navegador dentro de outro app. Toque nos ⋯ e escolha <b>Abrir no '+(so==='ios'?'Safari':'Chrome')+'</b> antes.</p></div>':''}
-  <ol class="steps">${PASSOS_INSTALAR[so].map(p=>`<li><span>${p}</span></li>`).join('')}</ol>
+ const meu=so==='ios'?isIOS():isAndroid(),nav=so==='ios'?'Safari':'Chrome';
+ openSheet(`<h2>Colocar no ${so==='ios'?'iPhone':'Android'}</h2>${meu&&inApp()?`<div class="card inst-fora"><b>Abra no ${nav} primeiro</b><p>Aqui dentro não dá pra instalar. Toque nos <b>⋯</b> (ou no menu) e escolha <b>Abrir no ${nav}</b>. Se não aparecer, copie o link e cole no ${nav}.</p><button type="button" class="btn ghost" data-act="copiar-link">🔗 Copiar link</button></div>`:''}
+  <ol class="ipasso">${PASSOS_INSTALAR[so].map((p,n)=>`<li><span class="ipn">${n+1}</span><i class="ipi">${ICO_INST[p[0]]}</i><div><strong class="ipt">${p[1]}</strong><small>${p[2]}</small></div></li>`).join('')}</ol>
   <div class="actions"><button class="btn" data-act="close">Entendi</button></div>`);
+}
+async function copiarLink(){
+ const u=location.href.split('#')[0];
+ try{await navigator.clipboard.writeText(u);toast('Link copiado ✓ Cole no navegador')}catch(e){
+  try{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Link copiado ✓ Cole no navegador')}catch(_){toast('Não consegui copiar. Segure no endereço do navegador.')}}
 }
 
 /* --- calendário --- */
@@ -1057,6 +1071,7 @@ document.addEventListener('click',async e=>{
   case'wa-client':{const c=cl(el.dataset.cid);if(c)openWA(waURL(c.phone,AR().msg.oi({nome:first(c.name),studio:brandN()})));break}
   case'seed':seedDemo();break;
   case'install':doInstall(el.dataset.so);break;
+  case'copiar-link':copiarLink();break;
   case'install-x':try{localStorage.setItem('make-install-x','1')}catch(_){}render();break;
   case'cal':{const a=A();if(a)addCal(a);break}
   /* formulário de atendimento */

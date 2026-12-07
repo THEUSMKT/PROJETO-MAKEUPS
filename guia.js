@@ -94,7 +94,7 @@ function roteiro(){
  {id:'chave',tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],toque:true,humor:'atento',titulo:'Sua chave Pix 🔑',
   texto:'Vai usar o sinal por Pix? Coloque a chave igualzinha à do banco e a sua cidade. Se a chave for o telefone, ela vai com +55. Se não vai usar, deixe em branco.'},
  {id:'push',tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')].filter(Boolean),toque:!iosSemInstalar(),humor:'atento',titulo:'Ligar os avisos 📲',
-  texto:iosSemInstalar()?'No iPhone, os avisos só funcionam com o app na tela inicial. Depois do tutorial, vá em <b>App na tela inicial</b> e toque em <b>iPhone</b>, que o passo a passo aparece.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
+  texto:iosSemInstalar()?'No iPhone, os avisos só funcionam com o app na tela inicial. Depois do tutorial, vá em <b>App na tela inicial</b> e toque em <b>Instalar o app</b>, que o passo a passo aparece.':'Para receber os avisos neste aparelho, toque em <b>Ativar avisos</b> e permita as notificações.'},
  {id:'antes',tela:'ajustes',alvo:()=>{const s=$('#s-lead');return s?[$('label[for="s-lead"]'),s,s.nextElementSibling]:[]},toque:true,humor:'feliz',titulo:'Lembrete antes ⏰',
   texto:'Escolha com quanto tempo de antecedência quer ser avisada. Se tiver trânsito, eu somo o tempo do caminho.'},
  {id:'horas',tela:'ajustes',alvo:()=>{const r=$('#s-rem');return r?[r.closest('.row2')]:[]},toque:true,humor:'sorrindo',titulo:'Dois ajustes rápidos',
@@ -396,7 +396,7 @@ const onde={
  push:{tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')],titulo:'Avisos no celular',texto:'Aqui você vê se os avisos estão ligados neste aparelho.',toque:true},
  meta:{tela:'ajustes',alvo:campo('s-goal'),titulo:'Meta do mês',texto:'Escreva o valor e toque em <b>Salvar ajustes</b>.',toque:true},
  dados:{tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');return b?[b.parentElement,b.parentElement.nextElementSibling]:[]},titulo:'Seus dados',texto:'Aqui você baixa uma cópia, apaga os exemplos e sai.',toque:true},
- instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
+ instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>Instalar o app</b> para colocar o app na tela do celular.',toque:true},
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
  areas:{aba:'hoje',alvo:q('#area-chip'),modo:'perto',titulo:'Seus sisteminhas',texto:'Toque aqui pra trocar de sisteminha.',olhar:[-.8,-.9],toque:true,fechaNoToque:'#area-chip'},
  studio:{aba:'studio',alvo:q('#btn-menu'),modo:'perto',titulo:'É nessa aba',texto:'As ferramentas ficam aqui.',olhar:[-.9,-.9],toque:true},
@@ -462,7 +462,7 @@ function perguntas(){
  ['Avisos e aplicativo',[
   ['Como ligo os avisos no celular?','Nos Ajustes, deixe <b>Avisos no celular</b> ligado, salve e toque em <b>Ativar avisos neste aparelho</b>. No iPhone, instale o app na tela de início antes.','push','notificacao lembrete iphone'],
   ['Não estou recebendo os avisos','Confira nos Ajustes se aparece <b>Avisos ligados neste aparelho ✓</b> e toque em <b>Enviar teste</b>. Veja também se o celular permite notificações do app. No iPhone, abra sempre pelo ícone da tela de início.','push','notificacao nao chega'],
-  ['Como instalo o app no celular?','Nos Ajustes, em <b>App na tela inicial</b>, toque em <b>iPhone</b> ou <b>Android</b> e siga o passo a passo. Os mesmos botões aparecem na tela de entrada.','instalar','baixar icone tela inicial iphone android adicionar'],
+  ['Como instalo o app no celular?','Nos Ajustes, em <b>App na tela inicial</b>, toque em <b>Instalar o app</b> e siga o passo a passo. O mesmo botão aparece na tela de entrada.','instalar','baixar icone tela inicial iphone android adicionar'],
   ['Funciona sem internet?','Dá pra consultar o que você já abriu. Para salvar qualquer coisa, precisa de internet.','','offline conexao']
  ]],
  ['Sisteminhas e planos',[
@@ -637,6 +637,62 @@ document.addEventListener('click',async e=>{
   avisarDaqui(2600);
  }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');Voz.id('a08',null,'solto');avisarDaqui(900)}
  else if(b.dataset.vip==='pedir')setTimeout(()=>A.closeSheet(),0);
+});
+
+/* ---------- avisos da Nuvi: ligar as notificações (depois do tutorial) e VIP acabando (faltando 2 dias) ---------- */
+const lido=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const anota=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const eu=()=>{const s=MK.session();return(s&&s.user&&s.user.id)||''};
+let olhando=false,agenda=0,nvAviso=null;
+const livre=()=>{const a=document.activeElement;
+ return!!eu()&&!modo&&document.visibilityState==='visible'&&!$('#app').hidden&&!App().folhaAberta()&&!App().guiaPendente()&&!!App().perfil()&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+function folhaNuvi(titulo,texto,botoes,humor){
+ App().openSheet(`<div class="nvaviso" id="nvaviso"><div class="nvaviso-n"></div><h2>${titulo}</h2><p>${texto}</p>${botoes}<button type="button" class="btn ghost" data-aviso="depois">Agora não</button></div>`);
+ nvAviso=Nuvi.nuvem($('.nvaviso-n'),{humor,cena:false,falar:false});
+ setTimeout(()=>nvAviso&&nvAviso.reagir('acenar'),420);App().som('done');
+}
+async function avisoPush(){
+ const chave='make-push-convite-'+eu();if(lido(chave))return false;
+ const titulo='ATIVE AS NOTIFICAÇÕES PARA NÃO ESQUECER SUAS CLIENTES 😊';
+ if(iosSemInstalar()){
+  anota(chave,'1');
+  folhaNuvi(titulo,'No iPhone, primeiro coloque o app na tela inicial. Depois abra por lá que eu ligo os avisos com você.','<button type="button" class="btn" data-act="install" data-so="ios">📲 Como instalar no iPhone</button>','animado');
+  return true;
+ }
+ const estado=await MK.pushState();
+ if(estado!=='off'||!livre())return false; // já ligado, bloqueado ou sem suporte: não insiste
+ anota(chave,'1');
+ folhaNuvi(titulo,'Eu te aviso antes de cada atendimento e mando o resumo do dia seguinte, mesmo com o app fechado.','<button type="button" class="btn" data-aviso="ligar">🔔 Ativar notificações</button>','animado');
+ return true;
+}
+function avisoVip(){
+ const d=window.Vip&&Vip.ativo()&&Vip.dados;if(!d)return false;
+ const meiaNoite=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),fim=new Date(d.vip_ate);
+ const faltam=Math.round((meiaNoite(fim)-meiaNoite(new Date()))/864e5);
+ if(faltam>2)return false;
+ const chave='make-vip-aviso-'+eu(),marca=MK.u.dayKey(new Date())+'|'+d.vip_ate; // uma vez por dia
+ if(lido(chave)===marca)return false;
+ anota(chave,marca);
+ const quando=faltam<=0?'hoje':faltam===1?'amanhã':'em 2 dias';
+ folhaNuvi(`Seu VIP acaba ${quando} 👑`,`Depois disso, orçamento em imagem, mensagens do seu jeito, relatório e temas ficam trancados. Pra continuar são <b>R$ 19,90 por mês</b>.`,'<button type="button" class="btn" data-vip="comprar">👑 Renovar meu VIP</button>','preocupado');
+ return true;
+}
+async function avisar(){
+ if(olhando||!livre())return;olhando=true;
+ try{if(!await avisoPush()&&livre())avisoVip()}catch(e){}
+ olhando=false;
+}
+const avisarDaqui=ms=>{clearTimeout(agenda);agenda=setTimeout(avisar,ms)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avisarDaqui(1800)});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#nvaviso button');if(!b)return;const A=App();
+ if(b.dataset.aviso==='ligar'){
+  b.disabled=true;
+  try{await MK.pushEnable();A.closeSheet();A.som('save');A.toast('Notificações ativadas ✓')}
+  catch(err){A.closeSheet();A.toast((err&&err.message)||'Não consegui ativar. Tente em Ajustes.')}
+  avisarDaqui(2600);
+ }else if(b.dataset.aviso==='depois'){A.closeSheet();A.toast('Quando quiser, é só chamar 💗');avisarDaqui(900)}
+ else if(b.dataset.vip==='comprar')setTimeout(()=>A.closeSheet(),0);
 });
 
 /* ---------- ligação com o app ---------- */
