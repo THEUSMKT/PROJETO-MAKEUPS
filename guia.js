@@ -91,8 +91,6 @@ function roteiro(){
  {id:'recall',tela:'ajustes',alvo:modulo('recall'),toque:true,humor:'triste',depois:'animado',titulo:F.recall[0],texto:F.recall[1]},
  {id:'pix',tela:'ajustes',alvo:modulo('pix'),toque:true,humor:'animado',efeito:'estrelas',titulo:'Sinal por Pix 💸',
   texto:'Eu crio o Pix copia e cola do sinal e mostro quem ainda não pagou. Ótimo pra garantir o horário.'},
- {id:'link',tela:'ajustes',alvo:()=>{const e=$('#ped-ajustes');return e?[e]:[]},humor:'animado',efeito:'estrelas',titulo:'Link de agendamento 🔗',
-  texto:'Crie o seu link e mande pra cliente: ela escolhe o serviço e duas datas, e o pedido cai na sua Agenda. Aí é só chamar no WhatsApp com a mensagem pronta.'},
  {id:'chave',tela:'ajustes',alvo:()=>[...campo('s-pix')(),...campo('s-city')()],toque:true,humor:'atento',titulo:'Sua chave Pix 🔑',
   texto:'Vai usar o sinal por Pix? Coloque a chave igualzinha à do banco e a sua cidade. Se a chave for o telefone, ela vai com +55. Se não vai usar, deixe em branco.'},
  {id:'push',tela:'ajustes',alvo:()=>[$('#push-st'),$('#push-btns')].filter(Boolean),toque:!iosSemInstalar(),humor:'atento',titulo:'Ligar os avisos 📲',
@@ -108,6 +106,8 @@ function roteiro(){
   botoes:[['voltar','Voltar'],['salvar','Salvar e continuar']]},
  {id:'dados',tela:'ajustes',alvo:()=>{const b=$('#sheet-body [data-act="export"]');if(!b)return[];const out=[];let n=b.parentElement.previousElementSibling;while(n){out.push(n);n=n.nextElementSibling}return out},humor:'tranquilo',titulo:'Seus dados 🔒',
   texto:`Dá pra <b>baixar</b> uma cópia, <b>apagar os exemplos</b> e <b>sair</b>. Cuidado com o botão <b>apagar tudo</b> de ${AREAS[k].nome.toLowerCase()}: não tem volta.`},
+ {id:'link',aba:'agenda',alvo:q('#s-agenda .ped-lk'),humor:'animado',efeito:'estrelas',titulo:'Link de agendamento 🔗',
+  texto:'Neste cartãozinho da <b>Agenda</b> você cria o seu link e manda pra cliente: ela escolhe o serviço e duas datas, e o pedido cai aqui. Aí é só chamar no WhatsApp com a mensagem pronta.'},
  ...(temVip()?[{id:'vip',aba:'hoje',alvo:q('#btn-vip'),modo:'perto',humor:'apaixonado',efeito:'estrelas',titulo:`VIP ${AREAS[k].nome} 👑`,
   texto:Vip.gratis()===k?`Convide <b>2 amigas</b> pelo seu link e <b>ganhe 1 mês VIP</b>, ou pague ${reais(PRECOS.vip[k])} por mês. O VIP libera ${F.vip}`
    :`O VIP deste sisteminha é ${reais(PRECOS.vip[k])} por mês. Ele libera ${F.vip}`}]:[]),

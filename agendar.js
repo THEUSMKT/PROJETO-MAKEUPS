@@ -27,7 +27,7 @@ const ERROS={
 };
 const raiz=document.getElementById('raiz');
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-const chave=(()=>{const c=new URLSearchParams(location.search).get('c')||'';return /^[a-f0-9]{16}$/.test(c)?c:''})();
+const chave=(()=>{const c=new URLSearchParams(location.search).get('c')||'';return /^(?:[a-f0-9]{10}|[a-f0-9]{16})$/.test(c)?c:''})();
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const somaDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};

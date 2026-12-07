@@ -1,4 +1,7 @@
-/* pedidos.css — pedidos de horário (Hoje, Agenda e folha) e link de agendamento (Ajustes) */
+/* pedidos.css — pedidos de horário (Hoje, Agenda e folha) e link de agendamento (cartão na Agenda + folha própria) */
+.card.ped-lk{cursor:pointer;gap:10px;border-color:rgba(var(--acc-rgb),.28)}
+.card.ped-lk .nm,.card.ped-lk .sub{overflow-wrap:anywhere}
+.card.ped-lk .btn{flex:none;white-space:nowrap}
 .card.ped-card{cursor:pointer;border-color:rgba(var(--acc-rgb),.38)}
 .card.ped-card.novo{border-color:rgba(var(--acc-rgb),.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(var(--acc-rgb),.2),0 16px 34px -20px rgba(var(--acc-rgb),.95)}
 .card.ped-dica .sub{margin-top:4px}

@@ -189,6 +189,7 @@
     if (!ctx) { ctx = new AC(); ganho = ctx.createGain(); ganho.gain.value = 0; ganho.connect(ctx.destination); }
     // precisa ser chamado dentro do toque (antes de qualquer await), senão o iPhone não destrava
     const destravando = ctx.state === "running" ? Promise.resolve() : ctx.resume();
+    destravando.catch(() => {}); // (a recusa é tratada mais abaixo; isso só evita aviso de erro solto)
     try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); } catch (e) {}
     if (!bufRT) {
       if (!rendendo) rendendo = renderizar();
@@ -225,9 +226,12 @@
     motor = "B";
   }
 
-  async function ligar() {
+  // auto = começou sozinha por um toque na tela (não foi a pessoa apertando o botão 🎵). Se o navegador não deixar tocar ainda,
+  // isso NÃO apaga a escolha dela: só tenta de novo no próximo toque.
+  async function ligar(auto) {
     if (tocando || preparando) return tocando;
-    querido = true; guardar(); preparando = true; avisar();
+    const antes = { querido, semEscolha };
+    querido = true; if (!auto) guardar(); preparando = true; avisar();
     const minhaVez = ++desligando;
     let ok = false;
     try {
@@ -237,9 +241,12 @@
       if (minhaVez !== desligando || !querido) { preparando = false; avisar(); return false; } // desligou enquanto preparava
       if (b) comecarWebAudio(b); else await viaPlayer();
       pronto = bufRT ? null : pronto; // libera a memória quando já está no Web Audio
-      tocando = true; ok = true;
+      tocando = true; ok = true; voltou = false;
+      if (auto) guardar(); // tocou de verdade: agora sim vale como "ligada"
     } catch (e) {
-      querido = false; guardar(); tocando = false; ok = false;
+      if (auto) { querido = antes.querido; semEscolha = antes.semEscolha; }
+      else { querido = false; guardar(); }
+      tocando = false; ok = false;
     }
     preparando = false; avisar();
     return ok;
@@ -290,21 +297,64 @@
     } else if (aud && tocando) aud.volume = alvo();
   }
 
-  // some quando o app vai pro segundo plano e volta quando abre de novo
-  document.addEventListener("visibilitychange", () => {
+  // some quando o app vai pro segundo plano e volta quando abre de novo.
+  // No iPhone o áudio volta "interrompido" e só destrava com um toque de verdade (touchend/click): por isso `voltou` fica marcado
+  // até o som voltar a rodar, e o 1º toque refaz o áudio (reviver).
+  let voltou = false;
+  const rodando = () => (motor === "A" ? !!ctx && ctx.state === "running" : !!aud && !aud.paused);
+  function acordar() { // tenta voltar sozinho (funciona no Android e no computador)
+    if (!tocando || document.hidden) return;
+    try {
+      if (motor === "A" && ctx) ctx.resume().then(() => { if (ctx && ctx.state === "running") voltou = false; }).catch(() => {});
+      else if (aud) aud.play().then(() => { voltou = false; }).catch(() => {});
+    } catch (e) {}
+  }
+  function aoVoltar() {
     if (!tocando) return;
-    if (document.hidden) { if (motor === "A" && ctx) ctx.suspend().catch(() => {}); else if (aud) aud.pause(); }
-    else { if (motor === "A" && ctx) ctx.resume().catch(() => {}); else if (aud) aud.play().catch(() => {}); }
-  });
+    voltou = true; acordar();
+    setTimeout(() => { if (voltou && rodando()) voltou = false; }, 400);
+  }
+  function aoSair() {
+    if (!tocando) return;
+    if (motor === "A" && ctx) ctx.suspend().catch(() => {}); else if (aud) aud.pause();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) aoSair(); else aoVoltar(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) aoVoltar(); });
+
+  // dentro de um toque: acorda o áudio; se o iPhone não deixou, refaz o áudio do zero (contexto novo criado dentro do toque)
+  function refazerAudio() {
+    const b = (fonte && fonte.buffer) || bufRT; if (!b) return false;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { if (fonte) { fonte.stop(); fonte.disconnect(); } } catch (e) {}
+    fonte = null;
+    const velho = ctx;
+    try { if (velho && velho.close) velho.close().catch(() => {}); } catch (e) {}
+    try {
+      ctx = new AC(); ganho = ctx.createGain(); ganho.gain.value = 0; ganho.connect(ctx.destination);
+      ctx.resume().catch(() => {});
+      try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); } catch (e) {}
+      comecarWebAudio(b);
+      return true;
+    } catch (e) { return false; }
+  }
+  function reviver() {
+    if (!tocando || document.hidden) return;
+    if (motor === "A" && ctx) {
+      if (ctx.state === "running") { voltou = false; return; }
+      if (voltou || ctx.state === "interrupted" || falhouAcordar) { falhouAcordar = false; if (refazerAudio()) { voltou = false; setTimeout(() => { if (ctx && ctx.state !== "running") falhouAcordar = true; }, 700); } }
+      else { try { ctx.resume().catch(() => {}); } catch (e) {} setTimeout(() => { if (tocando && ctx && ctx.state !== "running") falhouAcordar = true; }, 700); }
+    } else if (aud && aud.paused) { aud.play().then(() => { voltou = false; }).catch(() => {}); }
+  }
+  let falhouAcordar = false;
 
   // se a pessoa já tinha ligado antes, começa no primeiro toque dentro do app; e destrava se o iPhone pausou
   function gesto(e) {
     if (e.target && e.target.closest && e.target.closest("#btn-musica, #btn-musica-login")) return;
-    if (tocando && motor === "A" && ctx && ctx.state !== "running") ctx.resume().catch(() => {});
-    else if (!tocando && !preparando && quer() && (appAberto() || authAberto() || tourAberto())) ligar().then(() => avisar());
+    if (tocando) { if (!rodando() || voltou) reviver(); }
+    else if (!preparando && quer() && (appAberto() || authAberto() || tourAberto())) ligar(true).then(() => avisar());
   }
-  document.addEventListener("pointerdown", gesto, { capture: true, passive: true });
-  document.addEventListener("keydown", gesto, { capture: true });
+  // só os toques que o iPhone aceita como "gesto" (touchend/click/keydown; pointerdown não conta lá)
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, gesto, { capture: true, passive: true }));
 
   setTimeout(() => { if (!tocando && quer()) preaquecer(); }, 1200);
   setTimeout(() => { if (!tocando && quer()) preaquecer(); }, 4000);

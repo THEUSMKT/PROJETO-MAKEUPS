@@ -7,7 +7,7 @@ const AREAS={make:['💄','Maquiagem'],cabelo:['✂️','Cabelo'],unhas:['💅',
 const raiz=document.getElementById('raiz');
 
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-const chave=(()=>{const c=new URLSearchParams(location.search).get('c')||'';return /^[a-f0-9]{16}$/.test(c)?c:''})();
+const chave=(()=>{const c=new URLSearchParams(location.search).get('c')||'';return /^(?:[a-f0-9]{10}|[a-f0-9]{16})$/.test(c)?c:''})();
 const dias=n=>n+(n===1?' dia':' dias');
 
 function rodape(){

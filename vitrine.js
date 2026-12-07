@@ -35,8 +35,8 @@ const roupaLimpa=v=>{const o={};for(const k of ['cabeca','rosto','pescoco','efei
 const iconeArea=a=>(AREAS()[a]&&AREAS()[a].icone)||'';
 const nomeArea=a=>(AREAS()[a]&&AREAS()[a].nome)||'';
 const iconesAreas=l=>(l||[]).filter(a=>AREAS()[a]).map(iconeArea).join(' ');
-const CHAVE_OK=c=>typeof c==='string'&&/^[a-f0-9]{16}$/.test(c);
-const cartaoURL=chave=>MK.appURL()+'cartao.html?c='+encodeURIComponent(chave);
+const CHAVE_OK=c=>typeof c==='string'&&/^(?:[a-f0-9]{10}|[a-f0-9]{16})$/.test(c);
+const cartaoURL=chave=>MK.appURL()+'c?c='+encodeURIComponent(chave);
 const eu=()=>{const p=App().perfil()||{};return{nome:(M&&M.existe&&M.nome)||p.display_name||'',negocio:(M&&M.existe&&M.negocio)||p.brand_name||''}};
 const aqui=()=>App().aba()==='vitrine'&&!$('#app').hidden;
 const dias=n=>n+(n===1?' dia':' dias');

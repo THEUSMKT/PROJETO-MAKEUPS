@@ -371,7 +371,7 @@ $('#excluir').addEventListener('cancel',e=>{if($('#x-nao').disabled)e.preventDef
 let vit=[],vitFiltro='todas';
 const VIT_FILTROS=[['todas','Todas',()=>true],['denunciadas','Denunciadas',v=>v.denuncias>0],['escondidas','Escondidas',v=>v.oculto]];
 const MOTIVOS={falso:'perfil falso',spam:'spam',ofensivo:'ofensivo',outro:'outro'};
-const CHAVE_OK=/^[a-f0-9]{16}$/;
+const CHAVE_OK=/^(?:[a-f0-9]{10}|[a-f0-9]{16})$/;
 function estadoVit(v){
  if(v.oculto)return['bad','Escondida'+(v.oculto_motivo==='denuncias'?' (denúncias)':v.oculto_motivo==='socios'?' (por você)':'')];
  if(v.na_vitrine)return['ok','Na Vitrine'];
@@ -385,7 +385,7 @@ function cartaoVit(v){
   v.denuncias>0?`<span class="tag alerta">🚩 ${esc(v.denuncias)} ${v.denuncias===1?'denúncia':'denúncias'}: ${esc(motivos.join(', '))}</span>`:'',
   `<span class="tag">📲 ${esc(v.chamadas)} ${v.chamadas===1?'chamada':'chamadas'}</span>`,
   ...(v.areas||[]).filter(a=>AREAS[a]).map(a=>`<span class="tag">${AREAS[a].i} ${AREAS[a].n}</span>`),
-  v.cartao_publico&&CHAVE_OK.test(v.cartao_chave||'')?`<a class="tag link" href="${esc(APP+'cartao.html?c='+v.cartao_chave)}" target="_blank" rel="noopener noreferrer">🔗 cartão público</a>`:''
+  v.cartao_publico&&CHAVE_OK.test(v.cartao_chave||'')?`<a class="tag link" href="${esc(APP+'c?c='+v.cartao_chave)}" target="_blank" rel="noopener noreferrer">🔗 cartão público</a>`:''
  ].join('');
  return`<article class="card" data-id="${esc(v.id)}">
   <div class="topo"><div class="quem"><div class="nome">${esc(v.negocio)}</div><div class="sub">${esc(nome)}</div>${ig?`<div class="sub">@${esc(ig)}</div>`:''}<div class="sub">${esc(v.email)}</div></div><span class="selo ${cls}">${esc(txt)}</span></div>

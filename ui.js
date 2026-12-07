@@ -282,7 +282,7 @@ function rAgenda(){
  };
  const idx=SEGS.findIndex(s=>s[0]===view.seg);
  let h=`<div class="seg" style="--n:4"><div class="pill" style="transform:translateX(${idx*100}%)"></div>${SEGS.map(([k,l])=>`<button data-act="seg" data-seg="${k}" class="${view.seg===k?'on':''}">${l}${k==='semana'?'':`<i>${sets[k].length}</i>`}</button>`).join('')}</div>`;
- if(window.Ped)h+=Ped.cartao(true);
+ if(window.Ped)h+=Ped.cartao(true)+Ped.cartaoLink();
  if(view.seg==='semana')return h+rSemana();
  const list=sets[view.seg];let i=0;
  if(!list.length)return h+empty(view.seg==='proximos'?'Nenhum atendimento marcado ainda.':view.seg==='aguardando'?'Ninguém aguardando confirmação 🎉':'Seu histórico aparece aqui.',view.seg==='proximos'?'Novo atendimento':'','new');
@@ -592,7 +592,6 @@ async function openSettings(){
   <label>Cor do app</label><div class="colors" id="s-colors">${PRESETS.map(c=>`<button type="button" class="dot${c.toLowerCase()===String(F.color).toLowerCase()?' on':''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}<input id="s-color" type="color" value="${esc(F.color)}" style="width:48px" aria-label="Outra cor"></div>${window.Vip&&Vip.tema()?'<div class="hint">Um tema VIP está ligado. Escolher uma cor aqui desliga o tema.</div>':''}
   <div class="sec2">Módulos — ligue só o que você usa</div>
   ${mods.map(x=>`<div class="mod"><div><b>${x.n}</b><span>${x.d}</span></div><button type="button" class="sw${F.mods[x.k]&&!x.soon?' on':''}" data-act="mod" data-k="${x.k}" ${x.soon?'disabled':''} aria-label="${x.n}" aria-pressed="${!!F.mods[x.k]}"></button></div>`).join('')}
-  ${window.Ped?Ped.ajustes():''}
   <div class="sec2">Pix do sinal</div>
   <label for="s-pix">Chave Pix</label><input id="s-pix" value="${esc(P.pix_key||'')}" placeholder="CPF, e-mail, +5551999999999 ou chave aleatória" autocapitalize="off"><div class="hint">Digite exatamente como está cadastrada no banco. Telefone vai com +55.</div>
   <label for="s-city">Cidade</label><input id="s-city" value="${esc(P.pix_city||'')}" placeholder="Ex.: São Leopoldo">

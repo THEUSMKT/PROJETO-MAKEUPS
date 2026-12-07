@@ -44,13 +44,24 @@
     try { const C = window.AudioContext || window.webkitAudioContext; if (!C) { semWebAudio = true; return null; } ctx = new C(); } catch (e) { semWebAudio = true; ctx = null; }
     return ctx;
   }
+  let voltou = false; // saiu do app e voltou: no iPhone o áudio volta "interrompido" e só destrava com um toque
   function destravar() { // roda dentro de um toque: o navegador só libera som depois de um gesto
-    if (!ligada || (ctx && ctx.state === "running")) return;
+    if (!ligada || (ctx && ctx.state === "running")) { if (ctx && ctx.state === "running") voltou = false; return; }
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    if (ctx && voltou && !atual) { // não acordou sozinho: joga fora e cria um novo aqui dentro do toque
+      try { ctx.close().catch(() => {}); } catch (e) {}
+      ctx = null; cad = null;
+    }
     const c = criarCtx(); if (!c) return;
-    if (c.state !== "running") { try { c.resume().catch(() => {}); } catch (e) {} }
+    if (c.state !== "running") { try { c.resume().then(() => { if (c.state === "running") voltou = false; }).catch(() => {}); } catch (e) {} }
     try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {}
   }
+  function aoVoltar() {
+    voltou = true;
+    if (ctx && ctx.state !== "running") { try { ctx.resume().then(() => { if (ctx && ctx.state === "running") voltou = false; }).catch(() => {}); } catch (e) {} }
+    else if (ctx) voltou = false;
+  }
+  window.addEventListener("pageshow", (e) => { if (e.persisted) aoVoltar(); });
   ["pointerdown", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, destravar, { capture: true, passive: true }));
 
   /* a voz passa por um ganho um pouco menor + compressor suave (segura os picos, não deixa a fala "estourar") */
@@ -171,7 +182,7 @@
     pintar();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest('[data-voz="alternar"]'); if (b) alternar(); }, true);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) calar(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) calar(); else aoVoltar(); });
 
   window.Voz = {
     get ligada() { return ligada; },

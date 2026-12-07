@@ -1,6 +1,6 @@
-/* pedidos.js — link de agendamento (em Ajustes) e pedidos de horário (cartão na Hoje e na Agenda).
+/* pedidos.js — link de agendamento (cartão na Agenda + folha própria) e pedidos de horário (cartão na Hoje e na Agenda).
    O banco decide tudo (funções agendar_* e pedido*): quem pode ter link, limite do mês e o que entra.
-   A cliente preenche agendar.html; o pedido cai aqui e a profissional chama no WhatsApp, fecha na agenda ou descarta. */
+   A cliente preenche a página /a (a.html); o pedido cai aqui e a profissional chama no WhatsApp, fecha na agenda ou descarta. */
 (()=>{'use strict';
 const MK=window.MK,{esc,digits,first,WD,pad}=MK.u;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -11,7 +11,7 @@ const AR=a=>MK.areas.AREAS[a||area()];
 const TURNO={manha:'manhã',tarde:'tarde',noite:'noite',qualquer:'qualquer horário'};
 const HORA={manha:'09:00',tarde:'14:00',noite:'19:00'};
 const COISA={make:'sua make',cabelo:'seu cabelo',unhas:'suas unhas'};
-const CHAVE_OK=/^[a-f0-9]{16}$/;
+const CHAVE_OK=/^(?:[a-f0-9]{10}|[a-f0-9]{16})$/;
 const DICA_K='make-ped-dica-x';
 
 let S={};            // por sisteminha: {meu, lista, em}
@@ -37,7 +37,7 @@ function refrescar(){
  if(['hoje','agenda'].includes(A.aba()))A.render();
 }
 const est=(a=area())=>S[a]||null;
-const urlDe=chave=>MK.appURL()+'agendar.html?c='+encodeURIComponent(chave);
+const urlDe=chave=>MK.appURL()+'a?c='+encodeURIComponent(chave);
 
 /* ---------- textos ---------- */
 const dataLabel=(iso,turno)=>{
@@ -79,9 +79,22 @@ function cartao(compacto){
   return`<div class="card cli ped-card${novos?' novo':''}" data-ped="abrir" role="button" tabindex="0" aria-label="Ver pedidos de horário"><div><div class="nm">📩 ${n} ${n===1?'pedido':'pedidos'} de horário${novos?` <span class="badge acc">${novos} ${novos===1?'novo':'novos'}</span>`:''}</div><div class="sub">${quem}${mais} ${n===1?'quer':'querem'} marcar</div></div><button type="button" class="btn sm" data-ped="abrir">Ver</button></div>`;
  }
  if(!compacto&&s.meu&&s.meu.existe===false&&!dispensado()&&App().semAcesso()===false){
-  return`<div class="card ped-dica"><div class="ped-dica-t"><b>🔗 Novo: link de agendamento</b><button type="button" class="x" data-ped="dispensar" aria-label="Esconder">×</button></div><div class="sub">A cliente escolhe duas datas sozinha e o pedido cai aqui na sua agenda.</div><div class="actions" style="margin-top:10px"><button type="button" class="btn sm" data-ped="ajustes">Criar meu link</button></div></div>`;
+  return`<div class="card ped-dica"><div class="ped-dica-t"><b>🔗 Novo: link de agendamento</b><button type="button" class="x" data-ped="dispensar" aria-label="Esconder">×</button></div><div class="sub">A cliente escolhe duas datas sozinha e o pedido cai aqui na sua agenda.</div><div class="actions" style="margin-top:10px"><button type="button" class="btn sm" data-ped="abrirlink">Criar meu link</button></div></div>`;
  }
  return'';
+}
+/* cartão fixo do link na Agenda: abre a folha só do link (fora dos Ajustes) */
+function cartaoLink(){
+ const a=area(),s=est(a);
+ if(!s)carregar(a);
+ if(App().semAcesso()===true)return'';
+ const m=s&&s.meu;
+ let sub,bt;
+ if(!m){sub='A cliente escolhe duas datas e o pedido cai aqui.';bt='<button type="button" class="btn ghost sm" data-ped="abrirlink">Abrir</button>'}
+ else if(!m.existe){sub='Crie o seu link e mande pra cliente pedir horário.';bt='<button type="button" class="btn sm" data-ped="abrirlink">Criar meu link</button>'}
+ else if(!m.ativo){sub='Pausado: não está recebendo pedidos.';bt='<button type="button" class="btn ghost sm" data-ped="abrirlink">Abrir</button>'}
+ else{sub='Recebendo pedidos. Mande pra cliente.';bt='<button type="button" class="btn sm" data-ped="copiar">📋 Copiar</button>'}
+ return`<div class="card cli ped-lk" data-ped="abrirlink" role="button" tabindex="0" aria-label="Link de agendamento"><div><div class="nm">🔗 Link de agendamento</div><div class="sub">${sub}</div></div>${bt}</div>`;
 }
 const dispensado=()=>{try{return localStorage.getItem(DICA_K)==='1'}catch(e){return false}};
 
@@ -124,7 +137,7 @@ function conteudo(){
   <div class="hint">“Fechou” abre o atendimento já preenchido. “Não fechou” tira o pedido da lista. Os dados da cliente que não fechou são apagados em 7 dias.</div>`;
 }
 function abrir(){vista={tipo:'lista'};App().openSheet('<div id="ped-folha">'+conteudo()+'</div>')}
-function redesenhar(){const r=$('#ped-folha');if(r)r.innerHTML=conteudo();const g=$('#ped-ajustes');if(g)g.innerHTML=secaoAjustes()}
+function redesenhar(){const r=$('#ped-folha');if(r)r.innerHTML=conteudo();const g=$('#ped-link-folha');if(g)g.innerHTML=linkHTML()}
 
 function marcarLocal(id,status){
  const s=est();if(!s)return;
@@ -172,13 +185,13 @@ async function fechou(id,atendimento){
  refrescar();
 }
 
-/* ---------- link em Ajustes ---------- */
-function secaoAjustes(){
+/* ---------- folha do link (só o link, fora dos Ajustes) ---------- */
+function linkHTML(){
  const a=area(),A=AR(a),s=est(a),m=s&&s.meu;
- const topo=`<div class="sec2">Link de agendamento · ${A.icone} ${A.nome}</div>`;
+ const topo=`<h2>🔗 Link de agendamento · ${A.icone} ${A.nome}</h2>`;
  if(!s)return topo+'<div class="hint">Carregando…</div>';
  if(App().semAcesso()===true)return topo+'<div class="hint">Libere este sisteminha pra criar o link de agendamento.</div>';
- if(!m)return topo+`<div class="hint">Não consegui carregar agora. Confira a internet e abra os Ajustes de novo.</div>`;
+ if(!m)return topo+`<div class="hint">Não consegui carregar agora. Confira a internet e abra de novo.</div>`;
  const intro=`A cliente abre o link, escolhe o serviço e duas datas e o pedido cai na sua Agenda, com mensagem pronta pra você responder. Ela vê só o nome do seu studio e o seu primeiro nome.`;
  if(!m.existe)return topo+`<div class="hint">${intro}</div><div class="actions" style="margin-top:8px"><button type="button" class="btn" data-ped="criar">🔗 Criar meu link de ${esc(A.nome.toLowerCase())}</button></div>`;
  const chave=CHAVE_OK.test(m.chave||'')?m.chave:'';
@@ -193,16 +206,16 @@ function secaoAjustes(){
   <div class="hint">Trocar o link faz o link antigo parar de funcionar (útil se ele foi parar onde não devia). Pausar não apaga nada.</div>
   ${uso}`;
 }
-function ajustes(){
- const s=est();if(!s)carregar(area());
- return`<div id="ped-ajustes">${secaoAjustes()}</div>`;
+function abrirLink(){
+ if(!est())carregar(area());
+ App().openSheet('<div id="ped-link-folha">'+linkHTML()+'</div>');
 }
 async function acaoLink(acao,el){
  const a=area();
  const fazer=async()=>{
   try{
    const r=await rpc('agendar_link',{p_area:a,p_acao:acao});
-   if(r&&r.ok){S[a]=S[a]||{lista:[],em:Date.now()};S[a].meu=r;redesenhar();
+   if(r&&r.ok){S[a]=S[a]||{lista:[],em:Date.now()};S[a].meu=r;redesenhar();if(['hoje','agenda'].includes(App().aba()))App().render();
     App().toast(acao==='criar'?'Link criado ✓':acao==='trocar'?'Link novo criado. O antigo parou de funcionar.':acao==='pausar'?'Pedidos pausados':'Pedidos liberados ✓');
     if(acao==='criar')setTimeout(()=>{const u=$('#ped-url');if(u&&u.scrollIntoView)u.scrollIntoView({block:'center',behavior:'smooth'})},150);
    }else App().toast(r&&r.erro==='sem_acesso'?'Libere este sisteminha pra criar o link.':'Não consegui agora. Tente de novo.');
@@ -225,14 +238,14 @@ document.addEventListener('click',async e=>{
   case'agendar':agendar(id,+el.dataset.q);break;
   case'perdida':descartar(id,el);break;
   case'dispensar':try{localStorage.setItem(DICA_K,'1')}catch(_){}App().render();break;
-  case'ajustes':App().openSettings();setTimeout(()=>{const g=$('#ped-ajustes');if(g&&g.scrollIntoView)g.scrollIntoView({block:'start',behavior:'smooth'})},350);break;
+  case'abrirlink':App().som('tap');abrirLink();break;
   case'criar':case'pausar':case'ativar':case'trocar':acaoLink(k,el);break;
   case'copiar':if(chave){const ok=await App().copiar(urlDe(chave));App().toast(ok?'Link copiado ✓':'Não consegui copiar. Segure no link pra copiar.')}break;
   case'enviar':if(chave)App().openWA(App().waURL('',msgLink(chave)));break;
  }
 });
 document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ped-card')){e.preventDefault();abrir()}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ped-card,.ped-lk')){e.preventDefault();e.target.matches('.ped-lk')?abrirLink():abrir()}
 });
 
 /* ---------- ciclo de vida ---------- */
@@ -243,5 +256,5 @@ function checar(){
  ultimo=Date.now();
  carregar(area());
 }
-window.Ped={cartao,ajustes,aoEntrar,sair,checar,fechou,estado:()=>S};
+window.Ped={cartao,cartaoLink,abrirLink,aoEntrar,sair,checar,fechou,estado:()=>S};
 })();
