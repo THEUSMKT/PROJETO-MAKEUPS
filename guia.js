@@ -29,7 +29,7 @@ const temVip=()=>!!(window.Vip&&Vip.disponivel);
 const FALAS={
  make:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>maquiagem</b>: sua agenda, suas clientes e seu dinheiro num lugar só. Posso te mostrar tudinho?',
-  telas:['Suas quatro telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. E a de <b>Números</b> mostra quanto entrou.'],
+  telas:['Suas telas','Aqui embaixo ficam as três principais: a <b>Hoje</b> mostra o seu dia, a <b>Agenda</b> mostra a semana e a de <b>Clientes</b> guarda a ficha de cada cliente. As outras, como a de <b>Números</b>, ficam no menu lá em cima.'],
   receita:['Receita da make 💄','Aqui eu guardo o tom, o tipo de pele, as alergias e os produtos usados em cada cliente. Na próxima vez, é só repetir.'],
   recall:['Cliente sumida? 🥺','Com <b>Chamar de volta</b>, eu aviso quem está há um tempo sem voltar ou faz aniversário, com a mensagem pronta no WhatsApp.'],
   horas:'depois de quantos dias eu sugiro <b>chamar a cliente de volta</b>',
@@ -38,7 +38,7 @@ const FALAS={
  },
  cabelo:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>cabelo</b>: agenda, fórmulas, cronograma capilar e seu dinheiro. Posso te mostrar tudinho?',
-  telas:['Suas cinco telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. A de <b>Salão</b> tem as ferramentas. E a de <b>Números</b> mostra quanto entrou.'],
+  telas:['Suas telas','Aqui embaixo ficam as três principais: a <b>Hoje</b> mostra o seu dia, a <b>Agenda</b> mostra a semana e a de <b>Clientes</b> guarda a ficha de cada cliente. As outras, como a de <b>Salão</b> e a de <b>Números</b>, ficam no menu lá em cima.'],
   studio:['A aba Salão ✂️','Aqui ficam o <b>cronograma capilar</b>, as fórmulas anotadas e as ferramentas VIP: a calculadora de custo e lucro, o antes e depois e o encaixe na pausa da tinta.'],
   receita:['Ficha e fórmula 🎨','Aqui eu guardo o tipo de fio, as alergias e a fórmula de cada química. Na próxima vez, é só repetir.'],
   recall:['Hora do retoque 🔁','Com <b>Retoque e aniversário</b>, eu aviso quem está chegando na hora de retocar a raiz, com a mensagem pronta no WhatsApp.'],
@@ -48,7 +48,7 @@ const FALAS={
  },
  unhas:{
   ola:'Este é o <b>Painel da Beleza</b>, no sisteminha de <b>unhas</b>: agenda, cores de cada cliente, seus esmaltes e seu dinheiro. Posso te mostrar tudinho?',
-  telas:['Suas cinco telas','A <b>Hoje</b> mostra o seu dia. A <b>Agenda</b> mostra a semana. A de <b>Clientes</b> guarda a ficha de cada cliente. A de <b>Esmaltes</b> é a sua maleta. E a de <b>Números</b> mostra quanto entrou.'],
+  telas:['Suas telas','Aqui embaixo ficam as três principais: a <b>Hoje</b> mostra o seu dia, a <b>Agenda</b> mostra a semana e a de <b>Clientes</b> guarda a ficha de cada cliente. As outras, como a de <b>Esmaltes</b> e a de <b>Números</b>, ficam no menu lá em cima.'],
   studio:['A aba Esmaltes 🧴','Anote o que tem na maleta, marque o que está acabando e mande a <b>lista de compras</b>. As ferramentas VIP também ficam aqui.'],
   receita:['Cor e formato 💅','Aqui eu guardo o formato, a cor e a decoração de cada cliente. Na próxima vez, é só repetir igualzinho.'],
   recall:['Hora da manutenção 🔁','Com <b>Manutenção e aniversário</b>, eu aviso quem está chegando na hora de voltar, com a mensagem pronta no WhatsApp.'],
@@ -67,7 +67,7 @@ function roteiro(){
   texto:curto?`Esse é o de <b>${AREAS[k].nome.toLowerCase()}</b>. Te mostro rapidinho só o que muda?`:F.ola,
   botoes:[['pular','Agora não'],['ir','Vamos! ✨']]},
  {id:'telas',aba:'hoje',alvo:q('#nav'),humor:'sorrindo',olhar:[0,.9],titulo:F.telas[0],texto:F.telas[1]},
- ...(F.studio?[{id:'studio-tab',aba:'studio',alvo:q('#nav .tab[data-tab="studio"]'),humor:'animado',olhar:[.3,.9],titulo:F.studio[0],texto:F.studio[1]}]:[]),
+ ...(F.studio?[{id:'studio-tab',aba:'studio',alvo:q('#btn-menu'),modo:'perto',humor:'animado',olhar:[-.9,-.9],titulo:F.studio[0],texto:F.studio[1]}]:[]),
  {id:'areas',aba:'hoje',alvo:q('#area-chip'),modo:'perto',humor:'piscando',olhar:[-.8,-.9],titulo:'Seus sisteminhas 🔁',
   texto:'Aqui você troca entre <b>Maquiagem</b>, <b>Cabelo</b> e <b>Unhas</b>. Um deles é grátis pra sempre; os outros dá pra liberar quando quiser.'},
  {id:'mais',aba:'hoje',alvo:q('#fab'),humor:'piscando',olhar:[.8,.8],titulo:'O botão +',
@@ -399,7 +399,7 @@ const onde={
  instalar:{tela:'ajustes',alvo:q('#inst-sec'),titulo:'App na tela inicial',texto:'Toque em <b>iPhone</b> ou <b>Android</b> para ver como colocar o app na tela do celular.',toque:true},
  som:{aba:'hoje',alvo:q('#btn-sound'),titulo:'Botão do som',texto:'Toque para ligar ou desligar os sons.',toque:true},
  areas:{aba:'hoje',alvo:q('#area-chip'),modo:'perto',titulo:'Seus sisteminhas',texto:'Toque aqui pra trocar de sisteminha.',olhar:[-.8,-.9],toque:true,fechaNoToque:'#area-chip'},
- studio:{aba:'studio',alvo:q('#nav .tab[data-tab="studio"]'),titulo:'É nessa aba',texto:'As ferramentas ficam aqui.',olhar:[.3,.9],toque:true},
+ studio:{aba:'studio',alvo:q('#btn-menu'),modo:'perto',titulo:'É nessa aba',texto:'As ferramentas ficam aqui.',olhar:[-.9,-.9],toque:true},
  vip:{aba:'hoje',alvo:q('#btn-vip'),titulo:'A coroa 👑',texto:'Toque nela para abrir a <b>Área VIP</b>.',olhar:[.9,-.9],toque:true,fechaNoToque:'#btn-vip'}
 };
 /* perguntas que mudam de um sisteminha pro outro */

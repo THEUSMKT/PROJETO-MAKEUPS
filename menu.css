@@ -1,0 +1,96 @@
+/* menu.css — menu lateral (☰) e a tela Vantagens VIP */
+
+/* botão do menu, no canto de cima à esquerda */
+#btn-menu{position:relative}
+#btn-menu.novo::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:2px solid rgba(var(--ouro-rgb),.85);animation:menu-pulsa 1.6s ease-out infinite;pointer-events:none}
+@keyframes menu-pulsa{0%{transform:scale(.9);opacity:.95}100%{transform:scale(1.28);opacity:0}}
+header .ttl{overflow:hidden}
+header .ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+header{gap:6px}
+header .ibtn{width:38px;height:38px}
+
+/* quando a tela aberta não é uma das 3 da barra de baixo, o destaque da barra some */
+nav .pill{transition:opacity .25s}
+nav.fora .pill{opacity:0}
+
+/* gaveta */
+.mback{position:fixed;inset:0;background:rgba(10,4,9,.66);opacity:0;pointer-events:none;transition:opacity .28s;z-index:22}
+.mback.on{opacity:1;pointer-events:auto}
+.menu{position:fixed;top:0;bottom:0;left:max(0px,calc(50vw - 260px));width:min(310px,86%);z-index:23;display:flex;flex-direction:column;gap:6px;
+ padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#2a0a1d,#1a0512 60%);border-right:1px solid rgba(var(--ouro-rgb),.34);border-radius:0 26px 26px 0;
+ box-shadow:24px 0 60px -20px rgba(var(--acc-rgb),.6);transform:translateX(-106%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s;overflow-y:auto}
+.menu.on{transform:translateX(0);visibility:visible;transition:transform .38s var(--ease),visibility 0s}
+.menu-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.menu-top b{font-family:var(--chique);font-size:24px;font-weight:700}
+.menu-area{font-size:12px;color:var(--mu);margin:0 2px 6px}
+.menu-item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;cursor:pointer;transition:transform .15s var(--ease),background .2s}
+.menu-item:active{transform:scale(.97)}
+.menu-item>i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--acc-rgb),.16);border:1px solid rgba(var(--acc-rgb),.3);color:var(--acc2);font-style:normal}
+.menu-item>i svg{width:22px;height:22px}
+.menu-item>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.menu-item b{font-size:16px;font-weight:700}
+.menu-item small{font-size:12px;color:var(--mu)}
+.menu-item.on{border-color:rgba(var(--acc-rgb),.65);background:rgba(var(--acc-rgb),.18)}
+.menu-item em{font-style:normal;flex:none;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:linear-gradient(160deg,#ffe9bd,#e8b862);color:#4a2c05}
+/* o item VIP brilha */
+.menu-item.vip{position:relative;overflow:hidden;border-color:rgba(var(--ouro-rgb),.7);background:linear-gradient(135deg,rgba(var(--ouro-rgb),.22),rgba(var(--acc-rgb),.14))}
+.menu-item.vip>i{background:linear-gradient(160deg,#ffe9bd,#e8b862);border-color:rgba(255,255,255,.5);color:#4a2c05;box-shadow:0 0 18px rgba(var(--ouro-rgb),.55)}
+.menu-item.vip b{letter-spacing:.03em;background:linear-gradient(100deg,#fff 10%,var(--ouro) 60%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu-item.vip::after,.vant-hero::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:vant-brilho 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes vant-brilho{0%,55%{left:-45%}100%{left:130%}}
+.menu-item.vip.on{box-shadow:0 0 0 2px rgba(var(--ouro-rgb),.5)}
+
+/* tela Vantagens VIP */
+.vant-hero{position:relative;overflow:hidden;text-align:center;padding:20px 16px 18px;border-radius:24px;border:1px solid rgba(var(--ouro-rgb),.6);background:radial-gradient(120% 90% at 50% 0%,rgba(var(--ouro-rgb),.28),rgba(var(--acc-rgb),.12) 60%,rgba(255,255,255,.02))}
+.vant-coroa{width:92px;height:92px;filter:drop-shadow(0 0 14px rgba(var(--ouro-rgb),.75));animation:vant-flutua 3.2s ease-in-out infinite}
+@keyframes vant-flutua{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.vant-faisca{position:absolute;color:var(--ouro);font-size:16px;animation:vant-pisca 2.4s ease-in-out infinite;pointer-events:none}
+.vant-faisca:nth-of-type(1){top:16px;left:22%}
+.vant-faisca:nth-of-type(2){top:34px;right:20%;animation-delay:.8s;font-size:12px}
+.vant-faisca:nth-of-type(3){top:78px;left:14%;animation-delay:1.5s;font-size:11px}
+@keyframes vant-pisca{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.vant-hero h2{margin:6px 0 2px;font-family:var(--chique);font-size:26px;letter-spacing:.04em;background:linear-gradient(100deg,#fff 10%,var(--ouro) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vant-hero p{margin:0;font-size:13.5px;color:var(--mu)}
+.vant-sit{margin-top:12px;display:inline-block;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid rgba(var(--ouro-rgb),.55);background:rgba(0,0,0,.22)}
+.vant-sit.ok{background:linear-gradient(160deg,#ffe9bd,#e8b862);color:#4a2c05;border-color:rgba(255,255,255,.5)}
+.vant-comprar{width:100%;margin-top:12px}
+.vant-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.vant-resumo div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 2px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:11px;color:var(--mu)}
+.vant-resumo div b{font-size:13px;color:var(--tx)}
+.vant-resumo div i{font-style:normal;font-size:18px}
+.vant-resumo .ok{border-color:rgba(var(--ouro-rgb),.8);background:linear-gradient(180deg,rgba(var(--ouro-rgb),.22),rgba(var(--ouro-rgb),.05))}
+.vant-resumo .ok span{color:var(--ouro);font-weight:700}
+.vant-grupo{margin:16px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.vant-grupo.ok{color:var(--ouro)}
+.vant-item{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;text-align:left}
+button.vant-item{cursor:pointer;transition:transform .15s var(--ease)}
+button.vant-item:active{transform:scale(.98)}
+.vant-item>i{font-style:normal;font-size:24px;flex:none}
+.vant-item>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vant-item b{font-size:15px}
+.vant-item small{font-size:12px;color:var(--mu)}
+.vant-item .tag{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.vant-item.ativa{border-color:rgba(var(--ouro-rgb),.55);background:linear-gradient(135deg,rgba(var(--ouro-rgb),.14),rgba(255,255,255,.03))}
+.vant-item.ativa .tag{background:linear-gradient(160deg,#ffe9bd,#e8b862);color:#4a2c05}
+.vant-item.trava .tag{background:rgba(255,255,255,.08);color:var(--mu);border:1px solid var(--line)}
+.vant-outro{margin-top:18px;padding:14px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.vant-outro h3{margin:0 0 2px;font-family:var(--chique);font-size:19px}
+.vant-outro .sub{font-size:12.5px;color:var(--mu);margin-bottom:4px}
+.vant-outro .btn{width:100%;margin-top:10px}
+.vant-acoes{display:grid;gap:8px;margin-top:16px}
+.vant-vazio{margin-top:10px}
+
+/* nos outros sisteminhas a lista fica enxuta: só o nome e a situação */
+.vant-outro .vant-item{padding:9px 11px;margin-top:6px}
+.vant-outro .vant-item small{display:none}
+.vant-outro .vant-item>i{font-size:20px}
+.vant-outro .vant-item b{font-size:14px}
+
+/* celulares bem pequenos (320px): botões e título um pouco menores pra tudo caber */
+@media (max-width:340px){
+ header{padding-left:10px;padding-right:10px;gap:4px}
+ header .ibtn{width:34px;height:34px}
+ header .ibtn svg{width:18px;height:18px}
+ header h1{font-size:22px}
+}

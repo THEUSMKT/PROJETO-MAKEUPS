@@ -416,8 +416,44 @@ function csv(){
  if(!(App().isIOS()&&App().isStandalone()))App().toast('Planilha baixada ✓');
 }
 
+/* ---------- tela VANTAGENS VIP: o que está ativo e o que dá pra ativar ---------- */
+const COROA_G='<svg class="vant-coroa" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vant-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="#f6d29b"/><stop offset="1" stop-color="#c8913a"/></linearGradient></defs><path d="M8 22l12 12 12-18 12 18 12-12-4.5 27H12.5z" fill="url(#vant-g)" stroke="#fff1c9" stroke-width="1.5" stroke-linejoin="round"/><rect x="13" y="51" width="38" height="5" rx="2.5" fill="url(#vant-g)"/><circle cx="8" cy="22" r="3.2" fill="#fff6dc"/><circle cx="32" cy="14" r="3.8" fill="#fff6dc"/><circle cx="56" cy="22" r="3.2" fill="#fff6dc"/></svg>';
+const itemVant=(v,a,tem,toque)=>{
+ const miolo=`<i>${v.ic}</i><span><b>${v.n}</b><small>${v.d}</small></span><em class="tag">${tem?'✓ Ativa':'🔒 Com VIP'}</em>`;
+ return toque?`<button type="button" class="vant-item ${tem?'ativa':'trava'}" data-vip="${v.k}">${miolo}</button>`
+  :`<div class="vant-item ${tem?'ativa':'trava'}">${miolo}</div>`;
+};
+function vantagens(){
+ if(!disponivel||!dados)return`<div class="card vant-vazio"><b>Não consegui ver o seu VIP agora</b><div class="sub">Confira a internet e tente de novo.</div><div class="actions"><button type="button" class="btn sm" data-vip="recarregar">Tentar de novo</button></div></div>`;
+ const atual=areaAtual(),A=AREAS[atual],eVip=ativo(atual),ate=vipAte(atual),preco=reais(PRECOS.vip[atual]);
+ const resumo=ORDEM.map(a=>`<div class="${ativo(a)?'ok':''}"><i>${AREAS[a].icone}</i><b>${AREAS[a].nome}</b><span>${ativo(a)?'👑 VIP ativo':'🔒 sem VIP'}</span></div>`).join('');
+ const sit=eVip?'👑 VIP ativo até '+porExtenso(ate):ate?'Seu VIP '+A.nome+' terminou em '+porExtenso(ate):'Você ainda não é VIP '+A.nome;
+ const outros=ORDEM.filter(a=>a!==atual).map(a=>{
+  const B=AREAS[a],tem=ativo(a);
+  return`<div class="vant-outro"><h3>${B.icone} VIP ${B.nome}</h3><div class="sub">${tem?'👑 Ativo até '+porExtenso(vipAte(a)):'Sem VIP · '+reais(PRECOS.vip[a])+'/mês'}</div>
+   ${B.vip.map(v=>itemVant(v,a,tem,false)).join('')}
+   ${tem?trocarBtn(a,'Abrir '+B.nome,'ghost'):`<button type="button" class="btn sm" data-vip="pedir" data-tipo="vip" data-a="${a}">👑 Quero o VIP ${B.nome} · ${reais(PRECOS.vip[a])}/mês</button>`}</div>`;
+ }).join('');
+ const faltaAlgum=ORDEM.some(a=>!ativo(a));
+ return`<div class="vant">
+  <div class="vant-hero"><span class="vant-faisca" aria-hidden="true">✦</span><span class="vant-faisca" aria-hidden="true">✦</span><span class="vant-faisca" aria-hidden="true">✦</span>
+   ${COROA_G}<h2>VANTAGENS VIP</h2>
+   <p>${eVip?'Tudo o que você já tem no VIP '+A.nome:'Tudo o que o VIP '+A.nome+' libera pra você'}</p>
+   <div class="vant-sit${eVip?' ok':''}">${sit}</div></div>
+  <button type="button" class="btn vant-comprar" data-vip="comprar">👑 ${eVip?'Quero mais 1 mês':'Quero o VIP agora'} · ${preco}/mês</button>
+  <div class="hint">O pagamento e a liberação são combinados pelo WhatsApp.</div>
+  <div class="vant-resumo">${resumo}</div>
+  <div class="vant-grupo${eVip?' ok':''}">${eVip?'✅ Ativas no seu VIP '+A.nome:'🔓 Podem ser ativadas com o VIP '+A.nome}</div>
+  ${A.vip.map(v=>itemVant(v,atual,eVip,true)).join('')}
+  ${outros}
+  ${faltaAlgum?`<div class="vant-outro"><h3>👑 Tudo Liberado</h3><div class="sub">Os 3 sisteminhas + os 3 VIPs</div><button type="button" class="btn" data-vip="pedir" data-tipo="tudo">Quero tudo · ${reais(PRECOS.tudo)}/mês</button></div>`:''}
+  <div class="vant-acoes"><button type="button" class="btn ghost" data-vip="abrir">🎁 Convidar amigas e ganhar VIP de graça</button><button type="button" class="btn ghost" data-vip="planos">💳 Ver todos os planos</button></div>
+ </div>`;
+}
+
 /* ---------- toques ---------- */
-const ABRE={abrir:()=>abrir(),sisteminhas,planos,oferta:el=>oferta(el.dataset.a),mensagens,temas,relatorio:()=>relatorio(0),orcamento:el=>orcamento(el.dataset.id)};
+const ABRE={abrir:()=>abrir(),vantagens:()=>{if(!disponivel){App().toast('A Área VIP ainda não está disponível. Tente mais tarde.');return}App().go('vantagens')},
+ recarregar:()=>carregar(true).then(()=>App().render()),sisteminhas,planos,oferta:el=>oferta(el.dataset.a),mensagens,temas,relatorio:()=>relatorio(0),orcamento:el=>orcamento(el.dataset.id)};
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-vip]');if(!el||el.disabled)return;
  const k=el.dataset.vip,A=App(),extra=MK.extras[A.area()];
@@ -439,7 +475,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#o-previa,#vip')&&$('#o-previa'))desenharOrcamento()});
 
-window.Vip={linkNovo:()=>linkNovo,convite,presente,resgatar,carregar,sair,ativo,acesso,gratis,vipAte,aplicar,mensagem,tema,abrir,exigir,sisteminhas,planos,oferta,orcamento,relatorio,
+window.Vip={linkNovo:()=>linkNovo,convite,presente,resgatar,carregar,sair,ativo,acesso,gratis,vipAte,aplicar,mensagem,tema,abrir,vantagens,exigir,sisteminhas,planos,oferta,orcamento,relatorio,
  quebrar,baixar,mandarImagem,areaDoLink:()=>areaDoLink,
  get disponivel(){return disponivel},get dados(){return dados}};
 })();

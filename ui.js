@@ -9,7 +9,7 @@ const DAY=864e5;
 const {AREAS,ORDEM}=MK.areas;
 const ROSA='#ff1f8f',ROSA_ANTIGO='#e8749a';
 const PRESETS=[ROSA,'#e87ba4','#d4a373','#a78bfa','#b0405e','#5b7fd6','#2fb39a'];
-const TITLES={hoje:'Hoje',agenda:'Agenda',clientes:'Clientes',numeros:'Números',vitrine:'Vitrine'};
+const TITLES={hoje:'Hoje',agenda:'Agenda',clientes:'Clientes',numeros:'Números',vitrine:'Vitrine',vantagens:'VIP'};
 const SEGS=[['semana','Semana'],['proximos','Próximos'],['aguardando','Aguardando'],['historico','Histórico']];
 const TONES=['Frio','Neutro','Quente'],SKINS=['Seca','Normal','Mista','Oleosa','Sensível'];
 
@@ -21,6 +21,8 @@ const IC={
  clientes:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6.2 4.2 1.8 4.7 4.5"/>'),
  numeros:svg('<path d="M5 20V11M12 20V4M19 20v-7"/>'),
  vitrine:svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a1 1 0 0 0-1 1c0 2.3 1.5 3.9 3.8 4.3M16 6h2.5a1 1 0 0 1 1 1c0 2.3-1.5 3.9-3.8 4.3"/><path d="M12 13v4M8.5 20h7M10 17h4"/>'),
+ menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),
+ coroa:svg('<path d="M4 8l4 4 4-6 4 6 4-4-1.6 9H5.6z"/><path d="M6 20h12"/>'),
  gear:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
  volOn:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
  volOff:svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/>'),
@@ -36,10 +38,12 @@ let P=null,CL=[],AP=[],WN={},PR=[];
 let area='make';
 const AR=()=>AREAS[area];
 const X=()=>MK.extras[area]||null; // recursos próprios do sisteminha (cabelo.js, unhas.js)
-const abas=()=>(AR().extra?['hoje','agenda','clientes','studio','numeros']:['hoje','agenda','clientes','numeros']).concat(window.Vitrine?['vitrine']:[]);
+/* todas as telas do sisteminha; só as 3 primeiras ficam na barra de baixo, as outras abrem pelo menu ☰ */
+const abas=()=>(AR().extra?['hoje','agenda','clientes','studio','numeros']:['hoje','agenda','clientes','numeros']).concat(window.Vitrine?['vitrine']:[]).concat(window.Vip?['vantagens']:[]);
+const NAV=3,abasNav=()=>abas().slice(0,NAV),abasMenu=()=>abas().slice(NAV);
 const tituloDe=t=>t==='studio'?AR().extra.titulo:TITLES[t];
 const kindDe=k=>AR().kinds[k]||AR().kinds.outro;
-let tab='hoje',tabIdx=0,animateNext=false,q='';
+let tab='hoje',tabIdx=0,navIdx=0,animateNext=false,q='';
 const view={seg:'semana',segPrev:0,week:0};
 let soundOn=(()=>{try{return localStorage.getItem('make-sound')!=='0'}catch(e){return true}})();
 let authMode='in',booted=false,lastLoad=0;
@@ -364,14 +368,14 @@ function render(){
  if(!P)return;
  if(!(sheetOpen&&F&&F._settings))applyBrand();
  $('#shopname').textContent=P.brand_name||(MK.session()&&MK.session().user&&MK.session().user.email)||'';
- $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;pintarMusica();
+ $('#btn-sound').innerHTML=soundOn?IC.volOn:IC.volOff;$('#btn-set').innerHTML=IC.gear;$('#btn-menu').innerHTML=IC.menu;pintarMenu();pintarMusica();
  pintarArea();
- const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros'||tab==='vitrine'||(tab==='studio'&&!(X()&&X().fab)));
+ const fab=$('#fab');fab.innerHTML=IC.plus;fab.classList.toggle('hide',tab==='numeros'||tab==='vitrine'||tab==='vantagens'||(tab==='studio'&&!(X()&&X().fab)));
  const sc=$('#s-'+tab);
- const fn={hoje:rHoje,agenda:rAgenda,clientes:rClientes,numeros:rNumeros,studio:()=>X()?X().render():'',vitrine:()=>window.Vitrine?Vitrine.render():''}[tab];
+ const fn={hoje:rHoje,agenda:rAgenda,clientes:rClientes,numeros:rNumeros,studio:()=>X()?X().render():'',vitrine:()=>window.Vitrine?Vitrine.render():'',vantagens:()=>window.Vip?Vip.vantagens():''}[tab];
  if(window.Guia)Guia.aoRender(tab);
  const keepQ=document.activeElement&&sc.contains(document.activeElement)&&/^(q|q-prod)$/.test(document.activeElement.id)?document.activeElement.id:'';
- sc.innerHTML=(tab==='vitrine'?'':faixaTrava())+fn();
+ sc.innerHTML=(tab==='vitrine'||tab==='vantagens'?'':faixaTrava())+fn();
  if(tab==='vitrine'&&window.Vitrine)Vitrine.depois(sc);
  countUp(sc);
  if(tab==='agenda')slide($('.seg .pill',sc),view.segPrev,SEGS.findIndex(s=>s[0]===view.seg));
@@ -384,8 +388,10 @@ function go(name,quiet){
  $$('.screen').forEach(s=>s.classList.remove('on','inR','inL'));
  const sc=$('#s-'+name);sc.classList.add('on');
  if(!quiet&&prev!==i){sc.classList.add(i>prev?'inR':'inL');animateNext=true;SND.tab()}
- $$('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
- slide($('nav .pill'),quiet?-1:prev,i);
+ const nv=abasNav(),ni=nv.indexOf(name),np=navIdx;navIdx=ni;
+ $$('.tab').forEach((t,j)=>t.classList.toggle('on',j===ni));
+ $('#nav').classList.toggle('fora',ni<0);
+ if(ni>=0)slide($('nav .pill'),quiet||np<0?-1:np,ni);
  $('#title').textContent=tituloDe(name);
  view.segPrev=SEGS.findIndex(s=>s[0]===view.seg);
  render();animateNext=false;if(!quiet&&prev!==i)sc.scrollTop=0;
@@ -867,6 +873,7 @@ function openNewPassword(){
  openSheet(`<h2>Nova senha</h2><label for="n-pass">Digite a nova senha</label><div class="senha"><input id="n-pass" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="mínimo 6 caracteres">${botaoOlho('n-pass')}</div><div class="err" id="n-err" role="alert"></div><div class="actions"><button class="btn" data-act="save-pass">Salvar senha</button></div>`);
 }
 async function logout(aviso){
+ fecharMenu();
  if(window.Guia)Guia.aoSair();
  if(window.Vip)Vip.sair();
  if(window.Seq)Seq.sair();
@@ -935,6 +942,7 @@ async function enterApp(){
 }
 /* troca de sisteminha sem sair da conta */
 async function trocarArea(a){
+ fecharMenu();
  if(!AREAS[a]||!P)return;
  if(a===area){closeSheet();return}
  await flushNote();
@@ -959,7 +967,7 @@ function montarNav(){
  const nav=$('#nav');
  if(navDe!==area){
   navDe=area;$$('.tab',nav).forEach(b=>b.remove());
-  const t=abas();nav.style.setProperty('--tabs',t.length);
+  const t=abasNav();nav.style.setProperty('--tabs',t.length);
   nav.insertAdjacentHTML('beforeend',t.map(k=>`<button class="tab" data-act="tab" data-tab="${k}">${k==='studio'?IC[area]:IC[k]}<span>${tituloDe(k)}</span></button>`).join(''));
  }
 }
@@ -978,6 +986,36 @@ async function exportar(){
  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='painel-da-beleza-meus-dados.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 
+/* ---------- menu lateral (☰): as telas que não cabem na barra de baixo ---------- */
+const MENU_SUB={numeros:'Quanto entrou no mês',vitrine:'Placar e cartão da profissional',vantagens:'O que o VIP libera'};
+const menuSub=k=>k==='studio'?(area==='cabelo'?'Cronograma, fórmulas e ferramentas':'Sua maleta e lista de compras'):MENU_SUB[k]||'';
+let menuAberto=false,menuVisto=true;
+try{menuVisto=localStorage.getItem('make-menu-visto')==='1'}catch(_){}
+function menuHTML(){
+ const itens=abasMenu().map(k=>{
+  const vip=k==='vantagens',ic=vip?IC.coroa:(k==='studio'?IC[area]:IC[k]);
+  const selo=vip&&window.Vip&&Vip.ativo(area)?'<em>VIP</em>':'';
+  return`<button type="button" class="menu-item${vip?' vip':''}${tab===k?' on':''}" data-act="menu-ir" data-tab="${k}"><i>${ic}</i><span><b>${vip?'VANTAGENS VIP':tituloDe(k)}</b><small>${menuSub(k)}</small></span>${selo}</button>`;
+ }).join('');
+ return`<div class="menu-top"><b>Menu</b><button type="button" class="ibtn" data-act="menu-fechar" aria-label="Fechar o menu">✕</button></div><div class="menu-area">${AR().icone} ${AR().nome} · mais telas</div>${itens}`;
+}
+function abrirMenu(){
+ if(menuAberto)return;menuAberto=true;
+ const m=$('#menu');m.innerHTML=menuHTML();m.setAttribute('aria-hidden','false');
+ $('#mback').classList.add('on');m.classList.add('on');
+ const b=$('#btn-menu');b.setAttribute('aria-expanded','true');b.classList.remove('novo');
+ if(!menuVisto){menuVisto=true;try{localStorage.setItem('make-menu-visto','1')}catch(_){}}
+ SND.open();
+ setTimeout(()=>{const f=$('.menu-item',m);if(f&&menuAberto)f.focus({preventScroll:true})},80);
+}
+function fecharMenu(){
+ if(!menuAberto)return;menuAberto=false;
+ const m=$('#menu');m.classList.remove('on');m.setAttribute('aria-hidden','true');$('#mback').classList.remove('on');
+ const b=$('#btn-menu');b.setAttribute('aria-expanded','false');
+}
+const pintarMenu=()=>{const b=$('#btn-menu');if(b)b.classList.toggle('novo',!menuVisto)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuAberto){fecharMenu();const b=$('#btn-menu');b&&b.focus()}});
+
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
  // um botão de cabelo, unhas ou VIP dentro de um cartão clicável não abre o cartão junto
@@ -986,6 +1024,11 @@ document.addEventListener('click',async e=>{
  const A=()=>AP.find(x=>x.id===id);
  switch(act){
   case'tab':if(el.dataset.tab!==tab)go(el.dataset.tab);else SND.tap();break;
+  case'menu':if(menuAberto)fecharMenu();else abrirMenu();break;
+  case'menu-fechar':fecharMenu();break;
+  case'menu-ir':{const k=el.dataset.tab;fecharMenu();
+   if(k==='vantagens'&&window.Vip&&!Vip.disponivel){toast('As vantagens VIP ainda não estão disponíveis. Tente de novo mais tarde.');break}
+   if(k!==tab)go(k);else SND.tap();break}
   case'atualizar':atualizarApp(el);break;
   case'musica':if(window.Musica){const era=Musica.querido;if(!era)toast('Preparando a musiquinha… 🎵');Musica.alternar().then(ok=>{if(!era&&ok===false)toast('Não consegui tocar a música neste aparelho 😕')})}break;
   case'sound':soundOn=!soundOn;try{localStorage.setItem('make-sound',soundOn?'1':'0')}catch(_){}render();if(soundOn)SND.tab();break;

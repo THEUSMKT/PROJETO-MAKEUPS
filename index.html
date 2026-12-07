@@ -306,6 +306,7 @@ header{flex-wrap:wrap;row-gap:4px}
 <link rel="stylesheet" href="sequencia.css">
 <link rel="stylesheet" href="vitrine.css">
 <link rel="stylesheet" href="pedidos.css">
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 <div class="bg"></div>
@@ -343,8 +344,9 @@ header{flex-wrap:wrap;row-gap:4px}
 
 <div class="app" id="app" hidden>
   <header>
+    <button class="ibtn" data-act="menu" id="btn-menu" aria-label="Abrir o menu" aria-haspopup="dialog" aria-expanded="false"></button>
     <div class="ttl"><h1 id="title">Hoje</h1></div>
-    <button class="ibtn" data-vip="abrir" id="btn-vip" aria-label="Área VIP" hidden></button>
+    <button class="ibtn" data-vip="vantagens" id="btn-vip" aria-label="Vantagens VIP" hidden></button>
     <button class="ibtn" data-act="musica" id="btn-musica" aria-label="Ligar a música de fundo" aria-pressed="false"></button>
     <button class="ibtn" data-act="sound" id="btn-sound" aria-label="Som"></button>
     <button class="ibtn" data-act="settings" id="btn-set" aria-label="Ajustes"></button>
@@ -357,12 +359,15 @@ header{flex-wrap:wrap;row-gap:4px}
     <section class="screen" id="s-studio"></section>
     <section class="screen" id="s-numeros"></section>
     <section class="screen" id="s-vitrine"></section>
+    <section class="screen" id="s-vantagens"></section>
   </main>
   <div class="fade"></div>
   <button class="nvajuda" id="nvajuda" data-act="ajuda" aria-label="Posso ajudar? Abrir a ajuda da Nuvi"><span class="nvajuda-n" id="nvajuda-n"></span><span class="nvajuda-t">Posso ajudar? 😊</span></button>
   <button class="fab" data-act="new" id="fab" aria-label="Novo"></button>
   <nav id="nav"><div class="pill"></div></nav>
 </div>
+<div class="mback" id="mback" data-act="menu-fechar"></div>
+<aside class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"></aside>
 <div class="back" id="back" data-act="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-top"><button type="button" class="sheet-voltar" data-act="close" aria-label="Voltar">← Voltar</button></div><div id="sheet-body"></div></div>
 <div class="toast" id="toast" role="status"></div>
