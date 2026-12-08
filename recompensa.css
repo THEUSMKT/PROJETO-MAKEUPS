@@ -1,0 +1,27 @@
+.plim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(10,4,9,.8);overflow:hidden}
+.plim-caixa{position:relative;z-index:1;width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 18px;border-radius:26px;background:linear-gradient(180deg,#3a0d28,#1a0512);border:1px solid rgba(var(--ouro-rgb),.5);animation:plim-sobe .35s var(--ease)}
+.plim-caixa .btn{flex:none;width:100%;margin-top:8px}
+.plim-fala{font-weight:650}
+.plim-ganho{font:700 40px/1.1 var(--chique);color:var(--ouro)}
+.plim-pote{position:relative;width:84px;height:106px;overflow:hidden;border:3px solid var(--ouro);border-top-width:7px;border-radius:12px 12px 28px 28px}
+.plim-pote i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--ouro),#d9a85c);transition:height 1.1s var(--ease)}
+.plim-total{font-size:20px;font-weight:750}
+.plim-total span{display:block;font-size:12px;font-weight:500;color:var(--mu)}
+.plim-marco{font-weight:750;color:var(--ok)}
+.plim-falta{font-size:13.5px;color:var(--mu)}
+.plim-moeda{position:absolute;top:-24px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3d6,var(--ouro) 55%,#c8923f);animation:plim-cai 1.3s ease-in both;pointer-events:none}
+@keyframes plim-sobe{from{opacity:0;transform:scale(.85)}}
+@keyframes plim-cai{to{transform:translateY(105vh) rotateY(720deg)}}
+.meta-falta{margin-top:4px;font-size:13px;font-weight:650;color:var(--ouro)}
+.meta-falta:empty{display:none}
+.ronda-barra{height:8px;margin:10px 0 6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.ronda-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--accB),var(--acc2))}
+.ronda .card{margin-top:10px}
+.ronda-nome{display:block;font-size:19px;margin:2px 0}
+.ronda-msg{margin:10px 0 0;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.retro-img{display:block;width:min(230px,70%);margin:12px auto 0;border-radius:16px;border:1px solid var(--line)}
+.seq-folga .chips{margin-top:8px}
+.trouxe .big{margin:4px 0}
+.cad-it{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cad-sim{display:flex;gap:8px;align-items:center;margin:0}
+.cad-sim input{width:20px;height:20px}

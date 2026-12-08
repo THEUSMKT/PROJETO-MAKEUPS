@@ -57,6 +57,8 @@ async function http(path,{method='GET',body,headers={},auth=true,_retry}={}){
   return data;
 }
 MK.http=http;
+/* foto do caderninho: ligar só depois de publicar a função ler-caderno e guardar a chave da API no Supabase */
+MK.foto=!!CFG.foto;
 
 /* ---------- autenticação ---------- */
 const AUTH_ERR={

@@ -228,6 +228,7 @@ function abrir(travado){
  App().openSheet(`<div id="vip"><h2>VIP ${A.nome} 👑</h2>
   ${travado?`<div class="vip-trava">🔒 <b>${esc(travado)}</b> é só pra VIP ${A.nome}.${emCasa&&prox?' Convide pelo seu link ou assine e libere!':' Assine e libere!'}</div>`:''}
   <div class="card accent vip-status">${situacao}</div>
+  ${eVip?'':App().trouxe()}
   <button type="button" class="btn vip-comprar" data-vip="comprar">👑 ${eVip?'Quero mais 1 mês':'Quero o VIP agora'} · ${preco}</button>
   <div class="hint">${preco} por mês. O pagamento e a liberação são combinados pelo WhatsApp.</div>
   <div class="sec2">O que o VIP ${A.nome} libera</div>
@@ -237,7 +238,7 @@ function abrir(travado){
   ${central()}
   <div class="vip-escada">${DEGRAUS.map(([q,m])=>`<div class="${n>=q?'feito':''}"><b>${q}</b><span>${q===1?'amiga':'amigas'}</span><em>${m} ${m===1?'mês':'meses'}</em></div>`).join('')}</div>
   <div class="hint">${n} confirmada${n===1?'':'s'}${dados.pendentes?` · ${dados.pendentes} esperando confirmar o e-mail`:''}. ${prox?`${faltam} pra chegar em ${prox[1]} ${prox[1]===1?'mês':'meses'}.`:'Você chegou no máximo de meses grátis: 3! 🏆'}</div>
-  <div class="hint">Vale quando ela cria a conta pelo seu link e confirma o e-mail. Os meses grátis vão somando, até 3 no total, no VIP ${AREAS[g].nome}.</div>
+  <div class="hint">Vale quando ela cria a conta pelo seu link e confirma o e-mail, e ela também ganha 7 dias de VIP. Os meses grátis vão somando, até 3 no total, no VIP ${AREAS[g].nome}.</div>
   <div class="actions"><button type="button" class="btn ghost" data-vip="sisteminhas">Meus sisteminhas</button><button type="button" class="btn ghost" data-vip="planos">💳 Planos</button></div>
  </div>`);
 }

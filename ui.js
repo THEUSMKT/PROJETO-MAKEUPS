@@ -211,6 +211,72 @@ function birthdays(){
 const lastComReceita=cid=>AP.filter(x=>x.client_id===cid&&x.recipe&&x.recipe.trim()).sort((x,y)=>+st(y)-+st(x))[0]||null;
 const lastRecipe=cid=>{const a=lastComReceita(cid);return a?a.recipe:''};
 
+/* ---------- dinheiro do mês, comemoração e ronda ---------- */
+const noMes=()=>{const n=new Date();return AP.filter(a=>live(a)&&st(a).getMonth()===n.getMonth()&&st(a).getFullYear()===n.getFullYear())};
+const recebidoDe=a=>a.paid?+a.price||0:a.deposit_paid?+a.deposit||0:0;
+function comemorar(a,ganho){
+ if(!window.Rec||!(ganho>0))return false;
+ const L=noMes(),recebido=L.reduce((s,x)=>s+recebidoDe(x),0),previsto=L.reduce((s,x)=>s+(+x.price||0),0);
+ // o pote é do mês: pagamento de atendimento de outro mês não entra nele
+ const n=new Date(),doMes=st(a).getMonth()===n.getMonth()&&st(a).getFullYear()===n.getFullYear();
+ Rec.plim({ganho,recebido,antes:doMes?recebido-ganho:recebido,meta:meta(),ticket:L.length?previsto/L.length:0,som:()=>SND.done(),vib});
+ return true;
+}
+/* o que entrou de clientes que vieram pelo app (link ou retorno) neste sisteminha */
+function trouxe(){
+ const L=AP.filter(a=>live(a)&&!a.demo&&a.detalhes&&a.detalhes.origem&&recebidoDe(a)>0);
+ return{total:L.reduce((s,a)=>s+recebidoDe(a),0),n:L.length,link:L.filter(a=>a.detalhes.origem==='link').length};
+}
+const cartaoTrouxe=()=>{const t=trouxe();return t.total>0?`<div class="card accent trouxe"><div class="sub">O app já te trouxe</div><div class="big">${brl(t.total)}</div><div class="sub">${t.n} ${t.n===1?'atendimento':'atendimentos'} pelo seu link de agendamento ou por um "chamar de volta"</div></div>`:''};
+/* 3 atendimentos concluídos: o banco decide se ela ganha os 7 dias (uma vez por conta) */
+let pedindoVip=false;
+async function vitoriaVip(){
+ if(pedindoVip||AP.filter(a=>a.status==='concluido'&&!a.demo).length<3)return;
+ const k='make-vitoria-'+((P&&P.id)||'');
+ try{if(localStorage.getItem(k))return}catch(e){}
+ pedindoVip=true;
+ try{
+  const r=await MK.http('/rest/v1/rpc/vip_vitoria',{method:'POST',body:{}});
+  if(r&&(r.ok||r.ja))try{localStorage.setItem(k,'1')}catch(e){}
+  if(r&&r.ok){
+   if(window.Vip)await Vip.carregar(true);
+   clearTimeout(toast.t);$('#toast').classList.remove('on'); /* o aviso de "Concluído" não pode ficar por cima do presente */
+   F=null;openSheet(`<h2>Presente por 3 atendimentos 👑</h2><div class="sub">Você ganhou <b>7 dias de VIP ${esc(AREAS[r.area]?AREAS[r.area].nome:'')}</b>. Experimente à vontade, com as suas clientes.</div><div class="actions"><button type="button" class="btn" data-vip="vantagens">Ver o que liberou</button><button type="button" class="btn ghost" data-act="close">Depois</button></div>`);
+   render();
+  }
+ }catch(e){} // banco ainda sem a função ou sem internet: tenta no próximo concluído
+ pedindoVip=false;
+}
+async function importar(lista){
+ if(barrado())return 0;
+ const novas=[],aps=[],agora=new Date().toISOString();
+ for(const d of lista){
+  let c=findClient(d.nome,d.fone)||novas.find(x=>x.name.toLowerCase()===d.nome.toLowerCase());
+  if(!c){c={id:uuid(),area,ficha:{},name:d.nome,phone:d.fone||null,birthday:null,skin_tone:null,undertone:null,skin_type:null,allergies:null,notes:null,recall_at:null,demo:false,created_at:agora};novas.push(c)}
+  const kind=Object.keys(AR().kinds).find(k=>d.serv.toLowerCase().includes(AR().kinds[k].label.toLowerCase()))||(AR().kinds.outro?'outro':AR().inicial);
+  aps.push({id:uuid(),area,detalhes:{},client_id:c.id,client_name:c.name,kind,service:d.serv||kindDe(kind).label,starts_at:mkDate(d.data,d.hora).toISOString(),duration_min:kindDe(kind).min,travel_min:0,location:null,price:d.valor,deposit:0,deposit_paid:false,paid:false,reminded_at:null,status:'confirmado',recipe:null,kit_checked:[],wedding:null,notes:null,demo:false,created_at:agora});
+ }
+ const semData=({created_at,...r})=>r;
+ const ok=await mut(()=>{CL.push(...novas);AP.push(...aps)},async()=>{for(const c of novas)await MK.db.ins('clients',c);for(const a of aps)await MK.db.ins('appointments',semData(a))});
+ if(ok===false)return 0;
+ if(window.Seq)Seq.primeiraVitoria();
+ return aps.length;
+}
+function itensRonda(){
+ if(semAcesso())return[];
+ const now=Date.now(),lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()+2);
+ const out=AP.filter(a=>live(a)&&a.status!=='concluido'&&!a.reminded_at&&+st(a)>now&&st(a)<lim).sort(byStart)
+  .map(a=>({k:'l'+a.id,tipo:'Lembrete',nome:a.client_name,sub:dayLabel(st(a))+' às '+hhmm(st(a))+' · '+svcOf(a),texto:()=>msgRemind(a),fone:phoneOf(a),marcar:()=>{const t=new Date().toISOString();return mut(()=>{a.reminded_at=t},()=>MK.db.upd('appointments',a.id,{reminded_at:t}))}}));
+ birthdays().filter(b=>b.diff===0&&b.c.phone).forEach(({c})=>{if(!jaMandou('b'+c.id))out.push({k:'b'+c.id,tipo:'Aniversário 🎂',nome:c.name,sub:'Faz aniversário hoje',texto:()=>msgBday(c),fone:c.phone,marcar:()=>{}})});
+ toRecall().filter(r=>r.c.phone).slice(0,5).forEach(r=>out.push({k:'r'+r.c.id,tipo:'Chamar de volta',nome:r.c.name,sub:AR().retorno.linha(r),texto:()=>msgRecall(r.c,r.age,r.kind),fone:r.c.phone,marcar:()=>{const t=new Date().toISOString();return mut(()=>{r.c.recall_at=t},()=>MK.db.upd('clients',r.c.id,{recall_at:t}))}}));
+ return out;
+}
+const jaMandou=k=>{try{return localStorage.getItem('make-ronda-'+k)===dayKey(new Date())}catch(e){return false}};
+function abrirRonda(){
+ if(!window.Rec)return;
+ Rec.ronda(itensRonda(),{abrir:h=>{F=null;openSheet(h)},fechar:closeSheet,som:n=>SND[n](),mandar:it=>{openWA(waURL(it.fone,it.texto()));try{localStorage.setItem('make-ronda-'+it.k,dayKey(new Date()))}catch(e){}it.marcar()}});
+}
+
 /* ---------- cartões ---------- */
 function badges(a){
  const b=[];
@@ -248,12 +314,18 @@ function rHoje(){
  let h='',i=0;
  h+=`<div class="card hero${R(i++)}"><div class="sub">${greet}</div><h2>${dLong(now)}</h2>
   <div class="stats"><div class="stat"><b data-count="${today.length}">0</b><span>hoje</span></div><div class="stat"><b data-count="${tom.length}">0</b><span>amanhã</span></div><div class="stat ${receber?'ok':''}"><b data-count="${receber}" data-money="1">0</b><span>a receber hoje</span></div></div></div>`;
+ const sq=window.Seq&&Seq.estado();
+ if(sq&&sq.primeira===false&&!semAcesso()&&!AP.some(a=>!a.demo))h+=`<div class="card accent cli"><div><b>🎁 Sua primeira vitória</b><div class="sub">Marque 1 atendimento e ganhe um baú agora</div></div><button type="button" class="btn sm" data-act="new">Marcar</button></div>`;
+ const topoExtra=h.length; // a próxima cliente entra aqui, antes dos outros cartões
  if(window.Ped)h+=Ped.cartao();
+ const ronda=itensRonda();
+ if(ronda.length)h+=`<div class="card cli ronda-card${R(i++)}" data-act="ronda"><div><b>☀️ Ronda do dia</b><div class="sub">${ronda.length} ${ronda.length===1?'mensagem esperando':'mensagens esperando'} por você</div></div><button class="btn sm" data-act="ronda">Começar</button></div>`;
  if(window.Seq)h+=Seq.cartao();
  if(!isStandalone()&&!localStorage.getItem('make-install-x')&&MK.configured)h+=`<div class="card install${R(i++)}"><div class="inst-topo"><div><b>Coloque na tela inicial</b><div class="sub">Abre direto, igual aplicativo.</div></div><button class="x" data-act="install-x" aria-label="Dispensar">×</button></div>${botoesInstalar()}</div>`;
  if(!AP.length&&!CL.length&&!semAcesso())h+=`<div class="card demo${R(i++)}"><p>${AR().demoTexto}</p><button class="btn sm" data-act="seed">Ver exemplo</button></div>`;
  const nxt=today.find(a=>a.status!=='concluido'&&+en(a)>+now);
  if(nxt){
+  const antes=h.length;
   const s=st(nxt),going=+s<=+now;
   const leave=mod('deslocamento')&&nxt.travel_min>0&&!going?new Date(+s-(nxt.travel_min+10)*60000):null;
   h+=`<div class="card accent${R(i++)}" data-id="${esc(nxt.id)}" data-act="edit"><div class="sub">${going?'Em andamento':'Próxima · em '+until(+s-+now)}</div>
@@ -261,6 +333,7 @@ function rHoje(){
    <div class="sub">${esc(svcOf(nxt))}${nxt.location?' · '+esc(nxt.location):''}</div>
    ${leave?`<div class="badges"><span class="badge acc">Sair de casa às ${hhmm(leave)}</span></div>`:''}
    ${nxt.location?`<div class="actions" style="margin-top:10px"><button class="btn ghost" data-act="route" data-id="${esc(nxt.id)}">Abrir rota</button></div>`:''}</div>`;
+  h=h.slice(0,topoExtra)+h.slice(antes)+h.slice(topoExtra,antes);
  }
  if(today.length){h+='<h3 class="sec">Hoje</h3>';today.forEach(a=>h+=card(a,i++))}
  if(tom.length){h+='<h3 class="sec">Amanhã</h3>';tom.forEach(a=>h+=card(a,i++))}
@@ -287,6 +360,7 @@ function rAgenda(){
  const idx=SEGS.findIndex(s=>s[0]===view.seg);
  let h=`<div class="seg" style="--n:4"><div class="pill" style="transform:translateX(${idx*100}%)"></div>${SEGS.map(([k,l])=>`<button data-act="seg" data-seg="${k}" class="${view.seg===k?'on':''}">${l}${k==='semana'?'':`<i>${sets[k].length}</i>`}</button>`).join('')}</div>`;
  if(window.Ped)h+=Ped.cartao(true)+Ped.cartaoLink();
+ if(window.Cad)h+=Cad.botao();
  if(view.seg==='semana')return h+rSemana();
  const list=sets[view.seg];let i=0;
  if(!list.length)return h+empty(view.seg==='proximos'?'Nenhum atendimento marcado ainda.':view.seg==='aguardando'?'Ninguém aguardando confirmação 🎉':'Seu histórico aparece aqui.',view.seg==='proximos'?'Novo atendimento':'','new');
@@ -335,8 +409,11 @@ function rNumeros(){
  const recebido=inM.reduce((s,a)=>s+rec(a),0),previsto=inM.reduce((s,a)=>s+(+a.price||0),0),areceber=inM.reduce((s,a)=>s+due(a),0);
  const n=inM.length,ticket=n?previsto/n:0,goal=meta();
  let h=`<div class="card accent"><div class="sub">Recebido em ${MESES[now.getMonth()]}</div><div class="big" data-count="${recebido}" data-money="1">0</div>
-  ${goal>0?`<div class="meter"><i style="width:${animateNext?0:Math.min(100,recebido/goal*100)}%" data-w="${Math.min(100,recebido/goal*100)}"></i></div><div class="hint">${Math.round(recebido/goal*100)}% da meta de ${brl(goal)}</div>`:'<div class="hint">Defina uma meta mensal em Ajustes para acompanhar aqui.</div>'}
+  ${goal>0?`<div class="meter"><i style="width:${animateNext?0:Math.min(100,recebido/goal*100)}%" data-w="${Math.min(100,recebido/goal*100)}"></i></div><div class="hint">${Math.round(recebido/goal*100)}% da meta de ${brl(goal)}</div><div class="meta-falta">${window.Rec?Rec.falta(recebido,goal,ticket):''}</div>`:'<div class="hint">Defina uma meta mensal em Ajustes para acompanhar aqui.</div>'}
   <div class="kpis"><div class="kpi"><b>${brl(previsto)}</b><span>previsto no mês</span></div><div class="kpi"><b>${brl(areceber)}</b><span>ainda a receber</span></div><div class="kpi"><b>${n}</b><span>atendimentos</span></div><div class="kpi"><b>${brl(ticket)}</b><span>ticket médio</span></div></div></div>`;
+ h+=cartaoTrouxe();
+ const feitos=inM.filter(a=>a.status==='concluido').length;
+ if(feitos)h+=`<button type="button" class="card vip-entrada" data-act="retro"><i>✨</i><span><b>Meu mês em imagem</b><small>Pra postar nos stories, sem mostrar valores</small></span><em>›</em></button>`;
  if(X()&&X().numeros)h+=X().numeros(inM);
  if(area==='make'&&window.Vip&&Vip.disponivel)h+=`<button type="button" class="card vip-entrada" data-vip="relatorio"><i>📊</i><span><b>Relatório do mês</b><small>Melhores clientes, serviços e planilha</small></span><em>${Vip.ativo()?'›':'👑'}</em></button>`;
  const months=[];for(let k=5;k>=0;k--){const a=new Date(now.getFullYear(),now.getMonth()-k,1),b=new Date(now.getFullYear(),now.getMonth()-k+1,1);months.push({l:MESES[a.getMonth()].slice(0,3),v:act.filter(x=>st(x)>=a&&st(x)<b).reduce((s,x)=>s+(+x.price||0),0)})}
@@ -512,6 +589,9 @@ async function saveAppt(){
   paid:F.paid,status:F.status,recipe:proprio?proprio.recipe:mod('receita')?($('#f-recipe').value.trim()||null):(old?old.recipe:null),
   kit_checked:mod('vespera')?$$('#kit input:checked').map(i=>i.dataset.kit):(old?old.kit_checked:[]),wedding,notes:$('#f-notes').value.trim()||null,
   reminded_at:old&&old.starts_at===start.toISOString()?old.reminded_at:null,demo:old?old.demo:false,created_at:old?old.created_at:new Date().toISOString()};
+ // de onde veio: do link de agendamento ou de um "chamar de volta" dos últimos 30 dias
+ const origem=old?old.detalhes&&old.detalhes.origem:F.pedido?'link':client.recall_at&&Date.now()-+new Date(client.recall_at)<30*DAY?'retorno':null;
+ if(origem)row.detalhes={...row.detalhes,origem};
  if(row.paid){row.deposit_paid=row.deposit_paid||row.deposit>0}
  // avisos de choque / trânsito (confirma na 2ª vez)
  if(row.status!=='cancelado'&&!F.ack){const cf=conflicts(row);if(cf.length){F.ack=true;$('#cf').textContent='⚠ '+cf.join(' · ');$('#f-save').textContent='Salvar mesmo assim';SND.warn();vib(30);return}}
@@ -531,6 +611,8 @@ async function saveAppt(){
  if(ok===false)return;
  closeSheet();SND.save();vib(12);toast(old?'Atendimento salvo ✓':'Agendado ✓');
  if(pedido&&window.Ped)Ped.fechou(pedido,row.id);
+ if(!old&&window.Seq)Seq.primeiraVitoria();
+ if(row.status==='concluido')vitoriaVip();
  if(!old&&tab!=='agenda'&&tab!=='hoje')go('agenda');
 }
 
@@ -1054,8 +1136,10 @@ document.addEventListener('click',async e=>{
   case'client':openClient(el.dataset.cid);SND.tap();break;
   case'book':{const cid=el.dataset.cid;closeSheet();setTimeout(()=>openAppt(null,{cid}),sheetOpen?0:120);break}
   case'confirm':{const a=A();if(!a)break;const ok=await mut(()=>{a.status='confirmado'},()=>MK.db.upd('appointments',a.id,{status:'confirmado'}));if(ok!==false){SND.save();vib(12);toast('Confirmado ✓')}break}
-  case'done':{const a=A();if(!a)break;const ok=await mut(()=>{a.status='concluido'},()=>MK.db.upd('appointments',a.id,{status:'concluido'}));if(ok!==false){SND.done();vib([12,40,12]);toast(due(a)>0?`Concluído ✓ Falta receber ${brl(due(a))}`:'Concluído ✓')}break}
-  case'paid':{const a=A();if(!a)break;const ok=await mut(()=>{a.paid=true;a.deposit_paid=true},()=>MK.db.upd('appointments',a.id,{paid:true,deposit_paid:true}));if(ok!==false){SND.done();vib(12);toast('Recebido ✓')}break}
+  case'done':{const a=A();if(!a)break;const ok=await mut(()=>{a.status='concluido'},()=>MK.db.upd('appointments',a.id,{status:'concluido'}));if(ok!==false){SND.done();vib([12,40,12]);toast(due(a)>0?`Concluído ✓ Falta receber ${brl(due(a))}`:'Concluído ✓');vitoriaVip()}break}
+  case'ronda':SND.tap();abrirRonda();break;
+  case'retro':{SND.tap();const L=noMes().filter(a=>a.status==='concluido');if(window.Rec)Rec.retro({mes:MESES[new Date().getMonth()],atendimentos:L.length,clientes:new Set(L.map(a=>a.client_id||a.client_name)).size,marca:brandN(),abrir:h=>{F=null;openSheet(h)},toast});break}
+  case'paid':{const a=A();if(!a)break;const ganho=due(a);const ok=await mut(()=>{a.paid=true;a.deposit_paid=true},()=>MK.db.upd('appointments',a.id,{paid:true,deposit_paid:true}));if(ok!==false&&!comemorar(a,ganho)){SND.done();vib(12);toast('Recebido ✓')}break}
   case'remind':{const a=A();if(a){SND.tap();openWA(waURL(phoneOf(a),msgRemind(a)));const t=new Date().toISOString();mut(()=>{a.reminded_at=t},()=>MK.db.upd('appointments',a.id,{reminded_at:t}));toast('Marcada como lembrada ✓')}break}
   case'wk':{const d=+el.dataset.d;view.week=d===0?0:view.week+d;SND.tab();render();$('#s-agenda').scrollTop=0;break}
   case'new-day':{SND.tap();openAppt(null,{date:el.dataset.date});break}
@@ -1064,7 +1148,7 @@ document.addEventListener('click',async e=>{
   case'pix':openPix(id);break;
   case'pix-copy':{const ok=await copyText(F.pix);SND.save();toast(ok?'Código copiado ✓':'Não consegui copiar. Segure e copie o texto.');break}
   case'pix-wa':{const a=AP.find(x=>x.id===F.pixId);if(a)openWA(waURL(phoneOf(a),`Oi, ${first(a.client_name)}! Segue o Pix copia e cola ${F.sinal?'do sinal ':''}(${brl(F.amount)}):\n\n${F.pix}\n\nAssim que pagar, me avisa 💗`));break}
-  case'pix-paid':{const a=AP.find(x=>x.id===F.pixId);if(!a)break;const sinal=F.sinal;const ok=await mut(()=>{if(sinal)a.deposit_paid=true;else{a.paid=true;a.deposit_paid=true}},()=>MK.db.upd('appointments',a.id,sinal?{deposit_paid:true}:{paid:true,deposit_paid:true}));if(ok!==false){closeSheet();SND.done();toast('Pagamento registrado ✓')}break}
+  case'pix-paid':{const a=AP.find(x=>x.id===F.pixId);if(!a)break;const sinal=F.sinal,ganho=sinal?+a.deposit||0:due(a);const ok=await mut(()=>{if(sinal)a.deposit_paid=true;else{a.paid=true;a.deposit_paid=true}},()=>MK.db.upd('appointments',a.id,sinal?{deposit_paid:true}:{paid:true,deposit_paid:true}));if(ok!==false){closeSheet();if(!comemorar(a,ganho)){SND.done();toast('Pagamento registrado ✓')}}break}
   case'recall':case'bday':{const c=cl(el.dataset.cid);if(!c)break;SND.tap();
    if(act==='recall'){const r=toRecall().find(x=>x.c.id===c.id);openWA(waURL(c.phone,msgRecall(c,r?r.age:diasRetorno(),r&&r.kind)));const now=new Date().toISOString();await mut(()=>{c.recall_at=now},()=>MK.db.upd('clients',c.id,{recall_at:now}))}
    else openWA(waURL(c.phone,msgBday(c)));break}
@@ -1167,6 +1251,7 @@ MK.app={
  /* para os sisteminhas de cabelo e unhas */
  area:()=>area,trocarArea,cfg,salvarCfg,mod,semAcesso,barrado,vazio,
  clientes:()=>CL,produtos:()=>PR,cliente:cl,form:()=>F,mut,novoForm:v=>{F=v},
+ trouxe:cartaoTrouxe,importar,barrado,
  marca:brandN,waURL,copiar:copyText,armar:arm,acharCliente:findClient,ultimoComReceita:lastComReceita,
  novoAtendimento:openAppt,abrirCliente:openClient,rota:()=>go(tab,true),vib,
  inicio:st,fim:en,vivo:live,diaCurto:dShort,diaNome:dayLabel,

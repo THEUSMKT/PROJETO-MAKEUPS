@@ -199,12 +199,13 @@ function linkHTML(){
  const cheio=lim!=null&&usados>=lim;
  const uso=m.vip?`<div class="hint">👑 Com o VIP de ${esc(A.nome)}, os pedidos não têm limite.</div>`
   :`<div class="hint">${usados} de ${lim} pedidos neste mês${cheio?'. <b>Chegou no limite: novos pedidos não entram até o mês virar.</b> O VIP deste sisteminha libera sem limite.':'. O VIP libera sem limite.'}</div>${cheio?'<div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-vip="abrir">👑 Ver o VIP</button></div>':''}`;
+ const barrados=!m.vip&&+m.barrados>0?`<div class="hint"><b>${+m.barrados===1?'1 pessoa abriu':+m.barrados+' pessoas abriram'} seu link depois do limite</b> e não conseguiram pedir horário.</div>`:'';
  return topo+`<div class="hint">${intro}</div>
   <div class="ped-link${m.ativo?'':' pausado'}"><div class="ped-url" id="ped-url">${chave?esc(urlDe(chave).replace(/^https?:\/\//,'')):'—'}</div><span class="badge ${m.ativo?'ok':'warn'}">${m.ativo?'recebendo pedidos':'pausado'}</span></div>
   <div class="actions" style="margin-top:8px"><button type="button" class="btn" data-ped="copiar">📋 Copiar link</button><button type="button" class="btn ghost" data-ped="enviar">💬 Mandar no WhatsApp</button></div>
   <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-ped="${m.ativo?'pausar':'ativar'}">${m.ativo?'⏸️ Pausar pedidos':'▶️ Voltar a receber'}</button><button type="button" class="btn ghost" data-ped="trocar">🔄 Trocar o link</button></div>
   <div class="hint">Trocar o link faz o link antigo parar de funcionar (útil se ele foi parar onde não devia). Pausar não apaga nada.</div>
-  ${uso}`;
+  ${uso}${barrados}`;
 }
 function abrirLink(){
  if(!est())carregar(area());

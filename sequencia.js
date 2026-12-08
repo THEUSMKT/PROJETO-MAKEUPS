@@ -85,11 +85,24 @@ function pintarCartao(){
  if(h&&App().aba()==='hoje'&&!App().folhaAberta()&&!$('#app').hidden)App().render();
 }
 
+/* o primeiro atendimento de verdade vale um baú (o banco confere e dá uma vez só) */
+let pedindo=false;
+async function primeiraVitoria(){
+ if(pedindo||!S||S.primeira!==false)return;
+ pedindo=true;
+ try{
+  const r=await rpc('nuvi_primeira_vitoria');definir(r);
+  if(r&&r.ganhou_bau){App().render();setTimeout(()=>{if(livre())folhaBau(false);else App().toast('🎁 Você ganhou um baú pelo primeiro atendimento!')},1200)}
+ }catch(e){}
+ pedindo=false;
+}
+
 /* ---------- Ajustes ---------- */
 function ajustes(){
  if(!S)return '';
  return `<div class="sec2">Nuvi 🔥</div>
  <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-seq="roupas">👗 Guarda-roupa da Nuvi · ${S.tem.length}/${S.total}</button></div>
+ ${Array.isArray(S.folgas)?`<div class="mod seq-folga"><div><b>Meus dias de folga</b><span>Nesses dias a sequência não zera. Até 3.</span><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<button type="button" class="chip${S.folgas.includes(i)?' on':''}" data-seq="folga" data-dia="${i}" aria-pressed="${S.folgas.includes(i)}">${d}</button>`).join('')}</div></div></div>`:''}
  <div class="mod"><div><b>Lembrete da sequência</b><span>Aviso às 18h se você ainda não abriu o app no dia. Precisa dos avisos ligados neste aparelho.</span></div><button type="button" class="sw${S.lembrete?' on':''}" data-seq="lembrete" aria-pressed="${!!S.lembrete}" aria-label="Lembrete da sequência"></button></div>`;
 }
 async function alternarLembrete(el){
@@ -98,6 +111,19 @@ async function alternarLembrete(el){
  el.classList.toggle('on',novo);el.setAttribute('aria-pressed',String(novo));
  try{const r=await rpc('nuvi_lembrete',{ligado:novo});S.lembrete=r.lembrete;guardar();App().som('tap');App().toast(novo?'Lembrete das 18h ligado ✓':'Lembrete das 18h desligado')}
  catch(e){el.classList.toggle('on',!novo);el.setAttribute('aria-pressed',String(!novo));App().toast('Sem conexão. Tente de novo.')}
+}
+
+let salvandoFolga=false;
+async function alternarFolga(el){
+ if(!S||!Array.isArray(S.folgas)||salvandoFolga)return;
+ const d=+el.dataset.dia,tinha=S.folgas.includes(d);
+ if(!tinha&&S.folgas.length>=3){App().toast('Dá pra escolher até 3 dias de folga.');return}
+ salvandoFolga=true;
+ try{
+  const r=await rpc('nuvi_folgas',{dias:tinha?S.folgas.filter(x=>x!==d):[...S.folgas,d]});definir(r);
+  el.classList.toggle('on',!tinha);el.setAttribute('aria-pressed',String(!tinha));App().som('tap');
+ }catch(e){App().toast('Sem conexão. Tente de novo.')}
+ salvandoFolga=false;
 }
 
 /* ---------- uma nuvinha de prévia dentro da folha ---------- */
@@ -173,7 +199,8 @@ let gr=null; // nuvinha de prévia do guarda-roupa
 function folhaRoupas(){
  if(!S){App().toast('Conecte na internet pra abrir o guarda-roupa.');return}
  if(window.Nuvi&&Nuvi.injetarCssRoupas)Nuvi.injetarCssRoupas();
- const todos=itens(),v=S.vestida||{};
+ // peça de coleção só aparece na época dela ou se já é dela
+ const todos=itens().filter(x=>!x.temporada||tem(x.id)||(S.temporada||[]).includes(x.id)),v=S.vestida||{};
  const grade=LUGARES.map(([lug,rot])=>{
   const lista=todos.filter(x=>x.slot===lug);if(!lista.length)return '';
   return `<div class="sec2">${rot}</div><div class="gr-grade">${lista.map(x=>{
@@ -231,7 +258,8 @@ document.addEventListener('click',e=>{
  else if(k==='vestir')vestir(el.dataset.slot,el.dataset.id,el);
  else if(k==='vestir-novo')vestirNovo(el.dataset.slot,el.dataset.id);
  else if(k==='lembrete')alternarLembrete(el);
+ else if(k==='folga')alternarFolga(el);
 });
 
-window.Seq={aoEntrar,checar:aoEntrar,sair,cartao,ajustes,estado:()=>S,abrirBau:()=>folhaBau(false),abrirRoupas:folhaRoupas};
+window.Seq={primeiraVitoria,aoEntrar,checar:aoEntrar,sair,cartao,ajustes,estado:()=>S,abrirBau:()=>folhaBau(false),abrirRoupas:folhaRoupas};
 })();
