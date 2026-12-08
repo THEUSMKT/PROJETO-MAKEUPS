@@ -64,6 +64,52 @@ function ronda(itens,d){if(!itens.length)return;R={itens,d,i:0,mandadas:0};passo
 const OURO='#f6d29b',SERIF='Georgia,"Times New Roman",serif',SANS='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const fraseDoMes=n=>n<=3?'Cada atendimento conta ✨':n<=10?'Um passo de cada vez, sempre com carinho 💗':n<=25?'Agenda cheia, coração cheio 💖':'Mês de agenda lotada! 🔥';
 const horasTxt=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+/* a Nuvi da imagem: corpo + rostinho + a roupinha que a profissional deixou equipada no armariozinho (a mesma do app).
+   O rosto e as peças são vetores da própria Nuvi (nuvi.js): monto uma Nuvi escondida, pego o desenho dela e pinto no canvas. */
+const NV={x0:-1.3,larg:2.6,alto:2.3,topo:2.2,pata:{r:.5,e:[-.18,.336],d:[.618,.401]},vb:[-1.6,-.7,3.2,3]};
+function carregar(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i.naturalWidth?i:null);i.onerror=()=>ok(null);i.src=src})}
+function nuviVetores(){
+ return new Promise(fim=>{
+  const N=window.Nuvi;let host=null,api=null,feito=false;
+  const sair=v=>{if(feito)return;feito=true;try{api&&api.destruir&&api.destruir()}catch(e){}try{host&&host.remove()}catch(e){}fim(v)};
+  try{
+   if(!N||!N.nuvem){sair([null,null]);return}
+   host=document.createElement('div');host.setAttribute('aria-hidden','true');
+   host.style.cssText='position:fixed;left:-9999px;top:0;width:260px;pointer-events:none';
+   const el=document.createElement('div');host.appendChild(el);document.body.appendChild(host);
+   api=N.nuvem(el,{humor:'feliz',cena:false,toque:false,falar:false,rotulo:'Nuvi'});
+   const css=(document.getElementById('nv-roupas-css')||{}).textContent||'';
+   const foto=sel=>{
+    const e=el.querySelector(sel);if(!e)return null;
+    const c=e.cloneNode(true);
+    c.setAttribute('viewBox',NV.vb.join(' '));c.setAttribute('width','640');c.setAttribute('height','600');
+    const st=document.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=css+'\n*{animation:none!important}';
+    c.insertBefore(st,c.firstChild);
+    return carregar('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c)));
+   };
+   /* dá um instante pra Nuvi escondida desenhar o rosto e vestir a roupa */
+   setTimeout(()=>{
+    try{Promise.all([foto('.nv-rosto'),foto('.nv-enfeite')]).then(sair,()=>sair([null,null]))}catch(e){sair([null,null])}
+   },90);
+  }catch(e){sair([null,null])}
+ });
+}
+async function nuviDaImagem(){
+ const [corpo,pe,pd,arte,v]=await Promise.all([carregar('img/nuvi-corpo.webp'),carregar('img/nuvi-pata-e.webp'),carregar('img/nuvi-pata-d.webp'),carregar('img/nuvi-arte.webp'),nuviVetores()]);
+ const rosto=v&&v[0],enfeite=v&&v[1];
+ return corpo&&pe&&pd&&rosto&&enfeite?{corpo,pe,pd,rosto,enfeite}:{arte};
+}
+function desenharNuvi(x,n,cx,topo,h){
+ if(!n)return;
+ if(n.corpo){
+  const w=h*NV.larg/NV.alto,bx=cx-w/2,u=w/NV.larg;
+  x.drawImage(n.corpo,bx,topo,w,h);
+  x.drawImage(n.rosto,bx+(NV.vb[0]-NV.x0)*u,topo+NV.vb[1]*u,NV.vb[2]*u,NV.vb[3]*u);
+  x.drawImage(n.enfeite,bx+(NV.vb[0]-NV.x0)*u,topo+NV.vb[1]*u,NV.vb[2]*u,NV.vb[3]*u);
+  [['pe',NV.pata.e],['pd',NV.pata.d]].forEach(([k,[px,py]])=>{
+   const r=NV.pata.r;x.drawImage(n[k],bx+(px-r-NV.x0)/NV.larg*w,topo+(NV.topo-(py+r))/NV.alto*h,2*r/NV.larg*w,2*r/NV.alto*h)});
+ }else if(n.arte){const w=h*n.arte.naturalWidth/n.arte.naturalHeight;x.drawImage(n.arte,cx-w/2,topo,w,h)}
+}
 function desenhar(o,nuvi,comValor){
  const W=1080,H=1920,cs=getComputedStyle(document.documentElement);
  const ACC=(cs.getPropertyValue('--acc2')||'').trim()||'#ff6db5',RGB=(cs.getPropertyValue('--acc-rgb')||'').trim()||'255,31,143';
@@ -78,7 +124,7 @@ function desenhar(o,nuvi,comValor){
   do{x.font=`${o2.peso||700} ${o2.italico?'italic ':''}${n}px ${o2.serif?SERIF:SANS}`;n-=2}while(x.measureText(s).width>max&&n>20);x.fillText(s,px,y)};
  const caixa=(bx,by,w,h,r)=>{x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+w,by,bx+w,by+h,r);x.arcTo(bx+w,by+h,bx,by+h,r);x.arcTo(bx,by+h,bx,by,r);x.arcTo(bx,by,bx+w,by,r);x.closePath()};
  [[150,330,40],[935,300,34],[175,640,30],[920,610,44]].forEach(([sx,sy,z])=>t('✦',sx,sy,z,'rgba(246,210,155,.85)',{peso:400}));
- if(nuvi&&nuvi.naturalWidth){const h=215,w=h*nuvi.naturalWidth/nuvi.naturalHeight;x.drawImage(nuvi,W/2-w/2,232,w,h)}
+ desenharNuvi(x,nuvi,W/2,172,285);
  t('Meu '+o.mes,W/2,525,80,OURO,{serif:1});
  t((o.icone?o.icone+' ':'')+o.area+' · '+o.ano,W/2,572,32,'#ffe3f1',{peso:600});
  t(String(o.atendimentos),W/2,786,200,'#fff4fa',{serif:1});
@@ -131,14 +177,12 @@ function pintarRetro(){
  c.toBlob(b=>{retro.arquivo=b&&new File([b],'meu-mes.png',{type:'image/png'})},'image/png');
 }
 function retro(o){
- const img=new Image();
- const pronto=()=>{
+ nuviDaImagem().catch(()=>({})).then(img=>{
   retro.o=o;retro.nuvi=img;retro.valor=false;retro.toast=o.toast;
   const c=desenhar(o,img,false);
   o.abrir(folhaRetro(c.toDataURL('image/png'),o,false));
   c.toBlob(b=>{retro.arquivo=b&&new File([b],'meu-mes.png',{type:'image/png'})},'image/png');
- };
- img.onload=pronto;img.onerror=pronto;img.src='img/nuvi-inteiro.webp';
+ });
 }
 
 document.addEventListener('click',async e=>{
