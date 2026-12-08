@@ -60,27 +60,83 @@ function passo(){
 }
 function ronda(itens,d){if(!itens.length)return;R={itens,d,i:0,mandadas:0};passo()}
 
-/* imagem do mês pros stories (sem valores em dinheiro) */
-function desenhar({mes,atendimentos,clientes,marca},nuvi){
- const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#5a0b36');g.addColorStop(.5,'#14030d');g.addColorStop(1,'#3a0723');
- x.fillStyle=g;x.fillRect(0,0,1080,1920);x.textAlign='center';
- const t=(s,y,tam,cor,serif)=>{x.fillStyle=cor;let n=tam;do{x.font=`700 ${n}px ${serif?'Georgia,serif':'system-ui,sans-serif'}`;n-=4}while(x.measureText(s).width>960&&n>24);x.fillText(s,540,y)};
- if(nuvi&&nuvi.naturalWidth){const w=360,h=w*nuvi.naturalHeight/nuvi.naturalWidth;x.drawImage(nuvi,540-w/2,220,w,h)}
- t('Meu '+mes,760,84,'#f6d29b',true);
- t(String(atendimentos),1070,300,'#fff4fa',true);
- t(atendimentos===1?'atendimento feito':'atendimentos feitos',1170,60,'#ff6db5');
- t(clientes===1?'1 cliente cuidada com carinho':clientes+' clientes cuidadas com carinho',1340,52,'#fff4fa');
- t(marca,1620,64,'#f6d29b',true);
- t('Painel da Beleza',1800,36,'#d3a6c0');
+/* imagem do mês pros stories (1080x1920). Valores em dinheiro só aparecem se a pessoa ligar */
+const OURO='#f6d29b',SERIF='Georgia,"Times New Roman",serif',SANS='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const fraseDoMes=n=>n<=3?'Cada atendimento conta ✨':n<=10?'Um passo de cada vez, sempre com carinho 💗':n<=25?'Agenda cheia, coração cheio 💖':'Mês de agenda lotada! 🔥';
+const horasTxt=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+function desenhar(o,nuvi,comValor){
+ const W=1080,H=1920,cs=getComputedStyle(document.documentElement);
+ const ACC=(cs.getPropertyValue('--acc2')||'').trim()||'#ff6db5',RGB=(cs.getPropertyValue('--acc-rgb')||'').trim()||'255,31,143';
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#5a0b36');g.addColorStop(.5,'#14030d');g.addColorStop(1,'#3a0723');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ const brilho=(cx,cy,r,cor)=>{const f=x.createRadialGradient(cx,cy,0,cx,cy,r);f.addColorStop(0,cor+'.5)');f.addColorStop(1,cor+'0)');x.fillStyle=f;x.fillRect(0,0,W,H)};
+ brilho(W/2,330,620,'rgba('+RGB+',');brilho(W,H,700,'rgba('+RGB+',');
+ x.strokeStyle=OURO;x.lineWidth=3;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1;x.strokeRect(54,54,W-108,H-108);
+ /* texto centrado/alinhado que encolhe até caber */
+ const t=(s,px,y,tam,cor,o2={})=>{const al=o2.al||'center',max=o2.max||900;let n=tam;x.textAlign=al;x.textBaseline='alphabetic';x.fillStyle=cor;
+  do{x.font=`${o2.peso||700} ${o2.italico?'italic ':''}${n}px ${o2.serif?SERIF:SANS}`;n-=2}while(x.measureText(s).width>max&&n>20);x.fillText(s,px,y)};
+ const caixa=(bx,by,w,h,r)=>{x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+w,by,bx+w,by+h,r);x.arcTo(bx+w,by+h,bx,by+h,r);x.arcTo(bx,by+h,bx,by,r);x.arcTo(bx,by,bx+w,by,r);x.closePath()};
+ [[150,330,40],[935,300,34],[175,640,30],[920,610,44]].forEach(([sx,sy,z])=>t('✦',sx,sy,z,'rgba(246,210,155,.85)',{peso:400}));
+ if(nuvi&&nuvi.naturalWidth){const h=215,w=h*nuvi.naturalWidth/nuvi.naturalHeight;x.drawImage(nuvi,W/2-w/2,232,w,h)}
+ t('Meu '+o.mes,W/2,525,80,OURO,{serif:1});
+ t((o.icone?o.icone+' ':'')+o.area+' · '+o.ano,W/2,572,32,'#ffe3f1',{peso:600});
+ t(String(o.atendimentos),W/2,786,200,'#fff4fa',{serif:1});
+ t(o.atendimentos===1?'atendimento feito':'atendimentos feitos',W/2,846,50,ACC);
+ /* três quadradinhos: clientes, novas e que voltaram (os que forem zero somem) */
+ const caixas=[[o.clientes,o.clientes===1?'cliente atendida':'clientes atendidas']];
+ if(o.novas>0)caixas.push([o.novas,o.novas===1?'cliente nova':'clientes novas']);
+ if(o.voltaram>0)caixas.push([o.voltaram,o.voltaram===1?'voltou':'voltaram']);
+ const gap=24,cw=Math.min(280,(880-(caixas.length-1)*gap)/caixas.length),x0=W/2-(caixas.length*cw+(caixas.length-1)*gap)/2;
+ caixas.forEach(([n,l],k)=>{const bx=x0+k*(cw+gap);caixa(bx,890,cw,132,26);x.fillStyle='rgba(255,255,255,.06)';x.fill();x.strokeStyle='rgba(246,210,155,.5)';x.lineWidth=2;x.stroke();
+  t(String(n),bx+cw/2,962,64,'#fff4fa',{serif:1});t(l,bx+cw/2,1004,27,'#ffd6ea',{peso:600,max:cw-24})});
+ /* destaques (até 4), em pílulas */
+ const L=[];
+ if(comValor&&o.recebido>0)L.push('💰 '+brl(o.recebido)+' recebidos');
+ if(o.servico)L.push('⭐ Mais pedido: '+(o.servico.nome.length>30?o.servico.nome.slice(0,29).trim()+'…':o.servico.nome)+' ('+o.servico.n+'x)');
+ if(o.diaCheio)L.push('📅 Dia mais cheio: '+o.diaCheio.sem+', '+o.diaCheio.dia+' ('+o.diaCheio.n+' atendimentos)');
+ if(o.anterior>0&&o.atendimentos>o.anterior)L.push('📈 '+(o.atendimentos-o.anterior)+' a mais que em '+o.mesAnterior);
+ if(o.link>0)L.push('🔗 '+(o.link===1?'1 cliente veio pelo meu link':o.link+' clientes vieram pelo meu link'));
+ if(o.seguidos>=3)L.push('🔥 '+o.seguidos+' dias seguidos atendendo');
+ if(o.minutos>=60)L.push('⏱️ '+horasTxt(o.minutos)+' de atendimento');
+ if(L.length<3&&o.primeiro)L.push('🌟 Primeiro atendimento do mês: dia '+o.primeiro);
+ const linhas=L.slice(0,4),passo=64;
+ linhas.forEach((s,k)=>{const y=1058+k*passo;x.font='600 36px '+SANS;let n=36;while(x.measureText(s).width>840&&n>22){n-=2;x.font='600 '+n+'px '+SANS}
+  if(x.measureText(s).width>840){while(s.length>4&&x.measureText(s+'…').width>840)s=s.slice(0,-1);s=s.trim()+'…'}
+  const w=Math.min(900,x.measureText(s).width+80);caixa(W/2-w/2,y,w,54,27);x.fillStyle='rgba(255,255,255,.075)';x.fill();
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(s,W/2,y+29);x.textBaseline='alphabetic'});
+ /* calendário: os dias em que teve atendimento ficam acesos (mais forte quanto mais cheio); fica sempre colado no rodapé */
+ const dias=o.dias||[],trab=dias.filter(n=>n>0).length,pitch=104,cx0=W/2-3*pitch,ex=cx0-30,dx=cx0+6*pitch+30;
+ const linhasCal=Math.ceil((o.primeiroDow+o.diasNoMes)/7),passoL=linhasCal>5?40:46,ultimo=1651,primeira=ultimo-(linhasCal-1)*passoL;
+ t('Dias de atendimento',ex,primeira-94,32,OURO,{al:'left',serif:1,max:520});
+ t(trab+(trab===1?' dia':' dias'),dx,primeira-94,32,ACC,{al:'right',max:300});
+ 'DSTQQSS'.split('').forEach((l,k)=>t(l,cx0+k*pitch,primeira-44,24,'rgba(211,166,192,.9)',{peso:600}));
+ for(let d=1;d<=o.diasNoMes;d++){
+  const pos=o.primeiroDow+d-1,col=pos%7,lin=Math.floor(pos/7),cx=cx0+col*pitch,cy=primeira+lin*passoL,n=dias[d]||0;
+  x.beginPath();x.arc(cx,cy,18,0,Math.PI*2);
+  if(n>0){x.fillStyle=ACC;x.globalAlpha=n>=3?1:n===2?.82:.62;x.fill();x.globalAlpha=1;t(String(d),cx,cy+8,22,'#2a0518',{peso:800,max:32})}
+  else{x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();t(String(d),cx,cy+8,22,d>o.hoje?'rgba(255,255,255,.22)':'rgba(255,255,255,.42)',{peso:600,max:32})}
+ }
+ t(fraseDoMes(o.atendimentos),W/2,1730,38,'#ffe3f1',{serif:1,italico:1,peso:400,max:860});
+ t(o.marca,W/2,1796,58,OURO,{serif:1,max:900});
+ t('Painel da Beleza',W/2,1838,28,'#d3a6c0',{peso:600});
  return c;
+}
+function folhaRetro(url,o,ligado){
+ return `<div id="retro"><h2>Seu mês em imagem ✨</h2><img class="retro-img" src="${url}" alt="Resumo do mês: ${o.atendimentos} atendimentos"><div class="actions"><button type="button" class="btn" data-rec="compartilhar">Compartilhar</button></div><div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" data-rec="valor" aria-pressed="${ligado}">${ligado?'💰 Valores aparecendo · tocar pra esconder':'💰 Mostrar quanto recebi no mês'}</button></div><div class="hint">Se não abrir o compartilhamento, segure a imagem pra salvar.</div></div>`;
+}
+function pintarRetro(){
+ const o=retro.o,c=desenhar(o,retro.nuvi,retro.valor);
+ const im=document.querySelector('#retro .retro-img');if(im)im.src=c.toDataURL('image/png');
+ c.toBlob(b=>{retro.arquivo=b&&new File([b],'meu-mes.png',{type:'image/png'})},'image/png');
 }
 function retro(o){
  const img=new Image();
  const pronto=()=>{
-  const c=desenhar(o,img);
-  o.abrir(`<div id="retro"><h2>Seu mês em imagem ✨</h2><img class="retro-img" src="${c.toDataURL('image/png')}" alt="Resumo do mês: ${o.atendimentos} atendimentos"><div class="actions"><button type="button" class="btn" data-rec="compartilhar">Compartilhar</button></div><div class="hint">Se não abrir o compartilhamento, segure a imagem pra salvar.</div></div>`);
-  c.toBlob(b=>{retro.arquivo=b&&new File([b],'meu-mes.png',{type:'image/png'});retro.toast=o.toast},'image/png');
+  retro.o=o;retro.nuvi=img;retro.valor=false;retro.toast=o.toast;
+  const c=desenhar(o,img,false);
+  o.abrir(folhaRetro(c.toDataURL('image/png'),o,false));
+  c.toBlob(b=>{retro.arquivo=b&&new File([b],'meu-mes.png',{type:'image/png'})},'image/png');
  };
  img.onload=pronto;img.onerror=pronto;img.src='img/nuvi-inteiro.webp';
 }
@@ -90,6 +146,7 @@ document.addEventListener('click',async e=>{
  const k=el.dataset.rec;
  if(k==='mandar'&&R){const it=R.itens[R.i];if(!it)return;R.d.mandar(it);R.mandadas++;R.i++;passo()}
  else if(k==='pular'&&R){R.d.som('tap');R.i++;passo()}
+ else if(k==='valor'&&retro.o){retro.valor=!retro.valor;pintarRetro();el.setAttribute('aria-pressed',retro.valor);el.textContent=retro.valor?'💰 Valores aparecendo · tocar pra esconder':'💰 Mostrar quanto recebi no mês'}
  else if(k==='compartilhar'){
   const f=retro.arquivo;
   try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}

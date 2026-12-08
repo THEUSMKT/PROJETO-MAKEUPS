@@ -214,6 +214,31 @@ const lastRecipe=cid=>{const a=lastComReceita(cid);return a?a.recipe:''};
 /* ---------- dinheiro do mês, comemoração e ronda ---------- */
 const noMes=()=>{const n=new Date();return AP.filter(a=>live(a)&&st(a).getMonth()===n.getMonth()&&st(a).getFullYear()===n.getFullYear())};
 const recebidoDe=a=>a.paid?+a.price||0:a.deposit_paid?+a.deposit||0:0;
+/* números do mês pra imagem de compartilhar (tudo calculado aqui, sem ir ao banco) */
+function dadosMes(){
+ const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),m0=new Date(y,mo,1),m1=new Date(y,mo+1,1),p0=new Date(y,mo-1,1);
+ const vivos=AP.filter(live),L=vivos.filter(a=>a.status==='concluido'&&st(a)>=m0&&st(a)<m1);
+ const diasNoMes=new Date(y,mo+1,0).getDate(),dias=Array(diasNoMes+1).fill(0);
+ L.forEach(a=>{dias[st(a).getDate()]++});
+ const chave=a=>a.client_id||a.client_name,gente=new Set(L.map(chave));
+ let novas=0;gente.forEach(k=>{if(!vivos.some(a=>chave(a)===k&&st(a)<m0))novas++});
+ const minutos=L.reduce((t,a)=>t+(+a.duration_min||0),0);
+ const sem=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+ const serv={};L.forEach(a=>{const nome=svcOf(a),k=sem(nome);if(!k)return;(serv[k]=serv[k]||{nome:nome.trim(),n:0}).n++});
+ const top=Object.values(serv).sort((a,b)=>b.n-a.n)[0];
+ let cheio=0;dias.forEach((c,d)=>{if(d&&c>(dias[cheio]||0))cheio=d});
+ const dow=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+ let seguidos=0,corrida=0;dias.forEach((c,d)=>{if(d&&c>0){corrida++;seguidos=Math.max(seguidos,corrida)}else corrida=0});
+ const primeiro=dias.findIndex((c,d)=>d&&c>0);
+ const recebido=vivos.filter(a=>st(a)>=m0&&st(a)<m1).reduce((t,a)=>t+recebidoDe(a),0);
+ return{mes:MESES[mo],mesAnterior:MESES[(mo+11)%12],ano:y,primeiroDow:m0.getDay(),diasNoMes,hoje:n.getDate(),dias,
+  atendimentos:L.length,clientes:gente.size,novas,voltaram:gente.size-novas,minutos,seguidos,primeiro:primeiro>0?primeiro:0,
+  servico:top&&top.n>=2?{nome:top.nome,n:top.n}:null,
+  diaCheio:cheio&&dias[cheio]>=2?{dia:cheio,sem:dow[new Date(y,mo,cheio).getDay()],n:dias[cheio]}:null,
+  link:L.filter(a=>a.detalhes&&a.detalhes.origem==='link').length,
+  anterior:vivos.filter(a=>a.status==='concluido'&&st(a)>=p0&&st(a)<m0).length,
+  recebido,area:AR().nome,icone:AR().icone,marca:brandN()};
+}
 function comemorar(a,ganho){
  if(!window.Rec||!(ganho>0))return false;
  const L=noMes(),recebido=L.reduce((s,x)=>s+recebidoDe(x),0),previsto=L.reduce((s,x)=>s+(+x.price||0),0);
@@ -413,7 +438,7 @@ function rNumeros(){
   <div class="kpis"><div class="kpi"><b>${brl(previsto)}</b><span>previsto no mês</span></div><div class="kpi"><b>${brl(areceber)}</b><span>ainda a receber</span></div><div class="kpi"><b>${n}</b><span>atendimentos</span></div><div class="kpi"><b>${brl(ticket)}</b><span>ticket médio</span></div></div></div>`;
  h+=cartaoTrouxe();
  const feitos=inM.filter(a=>a.status==='concluido').length;
- if(feitos)h+=`<button type="button" class="card vip-entrada" data-act="retro"><i>✨</i><span><b>Meu mês em imagem</b><small>Pra postar nos stories, sem mostrar valores</small></span><em>›</em></button>`;
+ if(feitos)h+=`<button type="button" class="card vip-entrada" data-act="retro"><i>✨</i><span><b>Meu mês em imagem</b><small>Pra postar nos stories (valores só se você quiser)</small></span><em>›</em></button>`;
  if(X()&&X().numeros)h+=X().numeros(inM);
  if(area==='make'&&window.Vip&&Vip.disponivel)h+=`<button type="button" class="card vip-entrada" data-vip="relatorio"><i>📊</i><span><b>Relatório do mês</b><small>Melhores clientes, serviços e planilha</small></span><em>${Vip.ativo()?'›':'👑'}</em></button>`;
  const months=[];for(let k=5;k>=0;k--){const a=new Date(now.getFullYear(),now.getMonth()-k,1),b=new Date(now.getFullYear(),now.getMonth()-k+1,1);months.push({l:MESES[a.getMonth()].slice(0,3),v:act.filter(x=>st(x)>=a&&st(x)<b).reduce((s,x)=>s+(+x.price||0),0)})}
@@ -1138,7 +1163,7 @@ document.addEventListener('click',async e=>{
   case'confirm':{const a=A();if(!a)break;const ok=await mut(()=>{a.status='confirmado'},()=>MK.db.upd('appointments',a.id,{status:'confirmado'}));if(ok!==false){SND.save();vib(12);toast('Confirmado ✓')}break}
   case'done':{const a=A();if(!a)break;const ok=await mut(()=>{a.status='concluido'},()=>MK.db.upd('appointments',a.id,{status:'concluido'}));if(ok!==false){SND.done();vib([12,40,12]);toast(due(a)>0?`Concluído ✓ Falta receber ${brl(due(a))}`:'Concluído ✓');vitoriaVip()}break}
   case'ronda':SND.tap();abrirRonda();break;
-  case'retro':{SND.tap();const L=noMes().filter(a=>a.status==='concluido');if(window.Rec)Rec.retro({mes:MESES[new Date().getMonth()],atendimentos:L.length,clientes:new Set(L.map(a=>a.client_id||a.client_name)).size,marca:brandN(),abrir:h=>{F=null;openSheet(h)},toast});break}
+  case'retro':{SND.tap();if(window.Rec)Rec.retro(Object.assign(dadosMes(),{abrir:h=>{F=null;openSheet(h)},toast}));break}
   case'paid':{const a=A();if(!a)break;const ganho=due(a);const ok=await mut(()=>{a.paid=true;a.deposit_paid=true},()=>MK.db.upd('appointments',a.id,{paid:true,deposit_paid:true}));if(ok!==false&&!comemorar(a,ganho)){SND.done();vib(12);toast('Recebido ✓')}break}
   case'remind':{const a=A();if(a){SND.tap();openWA(waURL(phoneOf(a),msgRemind(a)));const t=new Date().toISOString();mut(()=>{a.reminded_at=t},()=>MK.db.upd('appointments',a.id,{reminded_at:t}));toast('Marcada como lembrada ✓')}break}
   case'wk':{const d=+el.dataset.d;view.week=d===0?0:view.week+d;SND.tab();render();$('#s-agenda').scrollTop=0;break}
